@@ -29,9 +29,17 @@ jobs:
           PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
         run: |
           set -euo pipefail
-          if [ -z "$DB_URL" ] || [ -z "$PASSPHRASE" ]; then
-            echo "::error::Configure os segredos SUPABASE_DB_URL e BACKUP_PASSPHRASE"; exit 1
-          fi
+          missing=0
+          [ -n "$DB_URL" ] || { echo "::error::Segredo SUPABASE_DB_URL não encontrado (Settings → Secrets and variables → Actions → aba Secrets → Repository secrets)"; missing=1; }
+          [ -n "$PASSPHRASE" ] || { echo "::error::Segredo BACKUP_PASSPHRASE não encontrado (Settings → Secrets and variables → Actions → aba Secrets → Repository secrets)"; missing=1; }
+          [ "$missing" = 0 ] || exit 1
+          case "$DB_URL" in
+            postgresql://*|postgres://*) ;;
+            *) echo "::error::SUPABASE_DB_URL não começa com postgresql:// — copie o endereço do Session pooler"; exit 1 ;;
+          esac
+          case "$DB_URL" in
+            *YOUR-PASSWORD*) echo "::error::SUPABASE_DB_URL ainda contém [YOUR-PASSWORD]: troque pela senha do banco"; exit 1 ;;
+          esac
           umask 077
           /usr/lib/postgresql/17/bin/pg_dump "$DB_URL" --schema=public --schema=auth \
             --no-owner --no-privileges --format=custom --file=vyron.dump
