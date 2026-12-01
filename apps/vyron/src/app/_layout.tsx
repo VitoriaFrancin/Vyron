@@ -29,6 +29,8 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="perfil" options={{ presentation: 'modal' }} />
         <Stack.Screen name="tarefa/[id]" />
+        <Stack.Screen name="evento/[id]" />
+        <Stack.Screen name="agenda" />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="(auth)/login" />

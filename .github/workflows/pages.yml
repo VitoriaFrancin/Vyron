@@ -37,8 +37,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @vyron/app export:web
-      - name: Página 404 (rotas desconhecidas)
-        run: cp apps/vyron/dist/+not-found.html apps/vyron/dist/404.html
+      - name: Rotas do app (SPA) — GitHub Pages devolve 404.html para qualquer caminho
+        run: cp apps/vyron/dist/index.html apps/vyron/dist/404.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: apps/vyron/dist

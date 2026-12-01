@@ -1,13 +1,28 @@
-import { addDays, civilFromIso, civilToIso, type CivilDate, formatLongDate, fromLocal, groupOpenTasks, today as todayIn, weekRange } from '@vyron/core';
-import { useMemo, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import {
+  addDays,
+  civilFromIso,
+  civilToIso,
+  type CivilDate,
+  dayRange,
+  formatLongDate,
+  fromLocal,
+  groupOpenTasks,
+  today as todayIn,
+  weekRange,
+} from '@vyron/core';
+import { router, useLocalSearchParams } from 'expo-router';
+import { CalendarDays, CalendarPlus, ChevronLeft, ChevronRight } from 'lucide-react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { type Task, useTasks } from '@/features/planner/api';
+import { EventRow } from '@/features/planner/EventRow';
+import { useOccurrences } from '@/features/planner/events';
 import { QuickAdd } from '@/features/planner/QuickAdd';
 import { TaskRow } from '@/features/planner/TaskRow';
 import { useProfile } from '@/features/profile/useProfile';
-import { Card, Screen, Text, WeekStrip, type WeekDay } from '@/ui/components';
-import { colors, space } from '@/ui/tokens';
+import { Button, Card, Screen, Text, WeekStrip, type WeekDay } from '@/ui/components';
+import { colors, radius, space } from '@/ui/tokens';
 
 const WEEKDAY = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 
@@ -29,10 +44,16 @@ export default function DiaScreen() {
   const tz = useProfile().data?.timezone ?? 'America/Sao_Paulo';
   const today = todayIn(tz);
   const todayIso = civilToIso(today);
-  const [selected, setSelected] = useState(todayIso);
+  const params = useLocalSearchParams<{ date?: string }>();
+  const [selected, setSelected] = useState(params.date ?? todayIso);
+  useEffect(() => {
+    if (params.date) setSelected(params.date);
+  }, [params.date]);
   const tasks = useTasks();
+  const selectedCivil = civilFromIso(selected);
 
-  const week = weekRange(today, tz);
+  const week = weekRange(selectedCivil, tz);
+  const occurrences = useOccurrences(dayRange(selectedCivil, tz));
   const all = tasks.data ?? [];
   const roots = all.filter((t) => !t.parent_task_id);
   const childrenCount = useMemo(() => {
@@ -60,8 +81,54 @@ export default function DiaScreen() {
   );
 
   return (
-    <Screen title="Dia" subtitle={formatLongDate(fromLocal({ ...civilFromIso(selected), hour: 12, minute: 0, second: 0 }, tz), tz)}>
-      <WeekStrip days={days} selected={selected} onSelect={setSelected} />
+    <Screen
+      title="Dia"
+      subtitle={formatLongDate(fromLocal({ ...selectedCivil, hour: 12, minute: 0, second: 0 }, tz), tz)}
+      right={
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Ver o mês"
+          onPress={() => router.push({ pathname: '/agenda', params: { date: selected } })}
+          style={styles.iconBtn}
+        >
+          <CalendarDays color={colors.textMuted} size={20} />
+        </Pressable>
+      }
+    >
+      <View style={styles.weekNav}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Semana anterior" hitSlop={8} onPress={() => setSelected(civilToIso(addDays(selectedCivil, -7)))}>
+          <ChevronLeft color={colors.textMuted} size={22} />
+        </Pressable>
+        <View style={{ flex: 1 }}>
+          <WeekStrip days={days} selected={selected} onSelect={setSelected} />
+        </View>
+        <Pressable accessibilityRole="button" accessibilityLabel="Próxima semana" hitSlop={8} onPress={() => setSelected(civilToIso(addDays(selectedCivil, 7)))}>
+          <ChevronRight color={colors.textMuted} size={22} />
+        </Pressable>
+      </View>
+      {!isToday ? (
+        <Pressable onPress={() => setSelected(todayIso)} accessibilityRole="button" style={styles.todayLink}>
+          <Text variant="label" tone="accent">
+            Voltar para hoje
+          </Text>
+        </Pressable>
+      ) : null}
+
+      <View style={styles.section}>
+        <View style={styles.sectionHeader}>
+          <Text variant="overline" tone="muted">
+            Agenda{occurrences.data ? ` · ${occurrences.data.length}` : ''}
+          </Text>
+          <Button compact variant="ghost" icon={CalendarPlus} label="Evento" onPress={() => router.push({ pathname: '/evento/[id]', params: { id: 'novo', date: selected } })} />
+        </View>
+        {occurrences.isError ? <Text tone="danger">Não foi possível carregar a agenda.</Text> : null}
+        {occurrences.data?.map((o) => <EventRow key={`${o.event.id}-${o.originalStart.toISOString()}`} occ={o} tz={tz} />)}
+        {occurrences.data && occurrences.data.length === 0 ? (
+          <Text variant="label" tone="faint">
+            Nenhum compromisso.
+          </Text>
+        ) : null}
+      </View>
       <QuickAdd dueDate={selected} placeholder={isToday ? 'Nova tarefa para hoje…' : 'Nova tarefa para este dia…'} />
 
       {tasks.isPending ? <ActivityIndicator color={colors.accent} /> : null}
@@ -102,5 +169,18 @@ export default function DiaScreen() {
 
 const styles = StyleSheet.create({
   section: { gap: space.sm },
+  sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  weekNav: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  todayLink: { alignSelf: 'center', paddingVertical: space.xs },
+  iconBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface2,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   empty: { textAlign: 'center', paddingVertical: space.xl },
 });
