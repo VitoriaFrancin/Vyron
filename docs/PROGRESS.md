@@ -37,15 +37,15 @@
 | Estética (decisão 2026-12-01): preto + azul petróleo, ciano só para a IA, Sora + Instrument Serif itálico, pílulas, números com centavos apagados, núcleo luminoso do Vyron | ✅ aprovado e aplicado em todas as telas; barra de abas flutuante no celular, menu lateral no desktop |
 | Ícone e splash do Vyron | ✅ núcleo petróleo/ciano (ícone, ícone adaptativo Android, splash, favicon). Acabamento animado do núcleo fica para o final |
 
-## Fase 2 — Planner — 🔄 em andamento
+## Fase 2 — Planner — 🟡 código completo; aguardando publicação das Edge Functions (segredo `SUPABASE_ACCESS_TOKEN`) e teste no aparelho
 | Item | Status |
 |---|---|
 | Banco: projetos, tarefas/subtarefas, histórico de status, eventos (RRULE), exceções, lembretes, agendas externas | ✅ migration `20261202090000_planner.sql` aplicada; 16 testes pgTAP no CI |
 | Regras de domínio em @vyron/core (recorrência, agenda do dia/semana/mês, prioridades) | ✅ fuso via Intl, RRULE (subconjunto, recusa o resto), exceções, agrupamento e rótulos de tarefas; 80 testes |
 | Telas: Dia (tarefas + agenda), projetos, edição | ✅ Agenda do dia, navegação por semana, visão do mês, eventos com repetição e exceções, projetos (escolha, filtro, gerenciamento). Antes: Tarefas: faixa da semana, criação rápida no dia selecionado, atrasadas/hoje/sem data/concluídas, concluir com atualização otimista, edição (título, notas, data, hora, prioridade), subtarefas, exclusão com confirmação — testado no navegador com Supabase simulado. |
 | Lembretes por notificação | 🟡 pg_cron (1/min) → Edge Function `reminders-dispatch` autenticada por segredo no Vault; antecedência na tarefa/evento; eventos recorrentes reagendam a próxima ocorrência. Publicação das funções via CI aguarda segredo `SUPABASE_ACCESS_TOKEN` |
-| Leitura do Google Calendar (iCal) | — |
-| Ferramentas MCP do Planner + permissões por módulo | — |
+| Leitura do Google Calendar (iCal) | ✅ leitor iCal em @vyron/core (13 testes), `calendar-sync` restrito a calendar.google.com, sincronização a cada hora e manual; eventos importados somente leitura |
+| Ferramentas MCP do Planner + permissões por módulo | ✅ `vyron_get_context`, `planner_get_schedule`, `planner_list_tasks`, `planner_create_task`, `planner_update_task`, `planner_create_event`; permissão por módulo (padrão desligado) checada a cada chamada; chamadas registradas em `ai_tool_calls`; teste Deno de listagem/recusa no CI. Sem ferramentas de exclusão |
 
 ## Pendências
 - Advisor de performance (INFO): chaves estrangeiras compostas sem índice próprio — irrelevante no volume de uma usuária; revisar na fase de otimização.
