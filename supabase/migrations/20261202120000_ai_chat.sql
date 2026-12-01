@@ -57,3 +57,4 @@ end $$;
 
 -- Mensagens são imutáveis (só inclusão e exclusão da conversa inteira).
 drop policy "ai_messages: alterar pelo app" on public.ai_messages;
+revoke update on public.ai_messages from authenticated, anon;
