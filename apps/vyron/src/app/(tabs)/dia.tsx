@@ -18,15 +18,18 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { type Task, useTasks } from '@/features/planner/api';
 import { EventRow } from '@/features/planner/EventRow';
 import { useOccurrences } from '@/features/planner/events';
+import { useProjects } from '@/features/planner/projects';
 import { QuickAdd } from '@/features/planner/QuickAdd';
 import { TaskRow } from '@/features/planner/TaskRow';
 import { useProfile } from '@/features/profile/useProfile';
-import { Button, Card, Screen, Text, WeekStrip, type WeekDay } from '@/ui/components';
+import { Button, Card, Chip, Screen, Text, WeekStrip, type WeekDay } from '@/ui/components';
 import { colors, radius, space } from '@/ui/tokens';
 
 const WEEKDAY = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 
-function Section({ title, tasks, today, childrenCount }: { title: string; tasks: Task[]; today: CivilDate; childrenCount: Map<string, number> }) {
+type ProjectMap = Map<string, { name: string; color: string }>;
+
+function Section({ title, tasks, today, childrenCount, projects }: { title: string; tasks: Task[]; today: CivilDate; childrenCount: Map<string, number>; projects: ProjectMap }) {
   if (tasks.length === 0) return null;
   return (
     <View style={styles.section}>
@@ -34,7 +37,7 @@ function Section({ title, tasks, today, childrenCount }: { title: string; tasks:
         {title} · {tasks.length}
       </Text>
       {tasks.map((t) => (
-        <TaskRow key={t.id} task={t} today={today} subtasks={childrenCount.get(t.id) ?? 0} />
+        <TaskRow key={t.id} task={t} today={today} subtasks={childrenCount.get(t.id) ?? 0} project={t.project_id ? projects.get(t.project_id) : undefined} />
       ))}
     </View>
   );
@@ -54,8 +57,11 @@ export default function DiaScreen() {
 
   const week = weekRange(selectedCivil, tz);
   const occurrences = useOccurrences(dayRange(selectedCivil, tz));
+  const projects = useProjects();
+  const [projectFilter, setProjectFilter] = useState<string | null>(null);
+  const projectMap: ProjectMap = useMemo(() => new Map((projects.data ?? []).map((p) => [p.id, p])), [projects.data]);
   const all = tasks.data ?? [];
-  const roots = all.filter((t) => !t.parent_task_id);
+  const roots = all.filter((t) => !t.parent_task_id && (projectFilter === null || t.project_id === projectFilter));
   const childrenCount = useMemo(() => {
     const m = new Map<string, number>();
     for (const t of all) if (t.parent_task_id && t.status !== 'canceled') m.set(t.parent_task_id, (m.get(t.parent_task_id) ?? 0) + 1);
@@ -131,6 +137,15 @@ export default function DiaScreen() {
       </View>
       <QuickAdd dueDate={selected} placeholder={isToday ? 'Nova tarefa para hoje…' : 'Nova tarefa para este dia…'} />
 
+      {projects.data && projects.data.length > 0 ? (
+        <View style={styles.filters}>
+          <Chip label="Todos" selected={projectFilter === null} onPress={() => setProjectFilter(null)} />
+          {projects.data.map((p) => (
+            <Chip key={p.id} label={p.name} selected={projectFilter === p.id} onPress={() => setProjectFilter(projectFilter === p.id ? null : p.id)} />
+          ))}
+        </View>
+      ) : null}
+
       {tasks.isPending ? <ActivityIndicator color={colors.accent} /> : null}
       {tasks.isError ? (
         <Card title="Erro">
@@ -141,10 +156,10 @@ export default function DiaScreen() {
       {tasks.data ? (
         isToday ? (
           <>
-            <Section title="Atrasadas" tasks={groups.overdue} today={today} childrenCount={childrenCount} />
-            <Section title="Hoje" tasks={groups.today} today={today} childrenCount={childrenCount} />
-            <Section title="Sem data" tasks={groups.someday} today={today} childrenCount={childrenCount} />
-            <Section title="Concluídas hoje" tasks={doneOfSelected} today={today} childrenCount={childrenCount} />
+            <Section title="Atrasadas" tasks={groups.overdue} today={today} childrenCount={childrenCount} projects={projectMap} />
+            <Section title="Hoje" tasks={groups.today} today={today} childrenCount={childrenCount} projects={projectMap} />
+            <Section title="Sem data" tasks={groups.someday} today={today} childrenCount={childrenCount} projects={projectMap} />
+            <Section title="Concluídas hoje" tasks={doneOfSelected} today={today} childrenCount={childrenCount} projects={projectMap} />
             {groups.overdue.length + groups.today.length + groups.someday.length + doneOfSelected.length === 0 ? (
               <Text tone="muted" style={styles.empty}>
                 Nada para hoje. Adicione uma tarefa acima ou peça ao Vyron.
@@ -153,8 +168,8 @@ export default function DiaScreen() {
           </>
         ) : (
           <>
-            <Section title="Tarefas do dia" tasks={ofSelected} today={today} childrenCount={childrenCount} />
-            <Section title="Concluídas" tasks={doneOfSelected} today={today} childrenCount={childrenCount} />
+            <Section title="Tarefas do dia" tasks={ofSelected} today={today} childrenCount={childrenCount} projects={projectMap} />
+            <Section title="Concluídas" tasks={doneOfSelected} today={today} childrenCount={childrenCount} projects={projectMap} />
             {ofSelected.length + doneOfSelected.length === 0 ? (
               <Text tone="muted" style={styles.empty}>
                 Nenhuma tarefa neste dia.
@@ -172,6 +187,7 @@ const styles = StyleSheet.create({
   sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   weekNav: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   todayLink: { alignSelf: 'center', paddingVertical: space.xs },
+  filters: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   iconBtn: {
     width: 44,
     height: 44,

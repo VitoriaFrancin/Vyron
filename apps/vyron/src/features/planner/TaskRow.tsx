@@ -7,10 +7,11 @@ import { Text } from '@/ui/components';
 import { colors, radius, space } from '@/ui/tokens';
 
 import { type Task, useSetTaskStatus } from './api';
+import { projectColor } from './ProjectPicker';
 
 const PRIORITY_COLOR = ['transparent', colors.textMuted, colors.warning, colors.danger];
 
-export function TaskRow({ task, today, subtasks = 0 }: { task: Task; today: CivilDate; subtasks?: number }) {
+export function TaskRow({ task, today, subtasks = 0, project }: { task: Task; today: CivilDate; subtasks?: number; project?: { name: string; color: string } }) {
   const setStatus = useSetTaskStatus();
   const done = task.status === 'done';
   const label = dueLabel(task.due_date, task.due_time, today);
@@ -32,11 +33,16 @@ export function TaskRow({ task, today, subtasks = 0 }: { task: Task; today: Civi
         <Text style={done ? styles.strike : undefined} tone={done ? 'faint' : 'default'} numberOfLines={2}>
           {task.title}
         </Text>
-        {label || subtasks > 0 ? (
+        {label || subtasks > 0 || project ? (
           <View style={styles.meta}>
             {label ? (
               <Text variant="caption" tone={overdue ? 'danger' : 'muted'}>
                 {label}
+              </Text>
+            ) : null}
+            {project ? (
+              <Text variant="caption" style={{ color: projectColor(project.color) }} numberOfLines={1}>
+                ● {project.name}
               </Text>
             ) : null}
             {subtasks > 0 ? (

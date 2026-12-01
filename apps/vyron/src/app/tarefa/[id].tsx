@@ -6,6 +6,7 @@ import { ActivityIndicator, Alert, Platform, StyleSheet, View } from 'react-nati
 
 import { useCreateTask, useDeleteTask, useTask, useTasks, useUpdateTask } from '@/features/planner/api';
 import { DateField, TimeField } from '@/features/planner/DateTimeFields';
+import { ProjectPicker } from '@/features/planner/ProjectPicker';
 import { TaskRow } from '@/features/planner/TaskRow';
 import { useProfile } from '@/features/profile/useProfile';
 import { Button, Card, Chip, Screen, Text, TextField } from '@/ui/components';
@@ -36,6 +37,7 @@ export default function TarefaScreen() {
   const [priority, setPriority] = useState(0);
   const [dueDate, setDueDate] = useState<string | null>(null);
   const [dueTime, setDueTime] = useState<string | null>(null);
+  const [projectId, setProjectId] = useState<string | null>(null);
   const [subtitle, setSubtitle] = useState('');
   const [saved, setSaved] = useState(false);
 
@@ -46,6 +48,7 @@ export default function TarefaScreen() {
     setPriority(task.data.priority);
     setDueDate(task.data.due_date);
     setDueTime(task.data.due_time?.slice(0, 5) ?? null);
+    setProjectId(task.data.project_id);
   }, [task.data]);
 
   const input = {
@@ -54,7 +57,7 @@ export default function TarefaScreen() {
     priority,
     due_date: dueDate,
     due_time: dueDate ? dueTime : null,
-    project_id: task.data?.project_id ?? null,
+    project_id: projectId,
     parent_task_id: task.data?.parent_task_id ?? null,
   };
   const validation = taskInputSchema.safeParse(input);
@@ -138,6 +141,15 @@ export default function TarefaScreen() {
             />
           ))}
         </View>
+        {!task.data.parent_task_id ? (
+          <ProjectPicker
+            value={projectId}
+            onChange={(v) => {
+              setProjectId(v);
+              setSaved(false);
+            }}
+          />
+        ) : null}
         {update.isError ? <Text tone="danger">Não foi possível salvar.</Text> : null}
         {saved ? <Text tone="success">Salvo.</Text> : null}
         <Button
