@@ -4,8 +4,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 
-import type { Ctx } from './lib.ts';
-import { registerPlannerTools } from './tools/planner.ts';
+import { ALL_TOOLS, type Ctx, executeTool } from '../_shared/ai/index.ts';
 
 // Banco falso: sem permissão para nada (a ferramenta deve recusar sem tocar em dados).
 const fakeDb = {
@@ -13,6 +12,7 @@ const fakeDb = {
     const chain: Record<string, unknown> = {};
     for (const m of ['select', 'eq', 'is', 'in', 'lt', 'lte', 'or', 'order', 'limit', 'ilike']) chain[m] = () => chain;
     chain.maybeSingle = async () => ({ data: null, error: null });
+    chain.then = (resolve: (v: unknown) => void) => resolve({ data: [], error: null });
     chain.insert = async (row: unknown) => {
       if (table === 'ai_tool_calls') calls.push(row);
       return { error: null };
@@ -24,7 +24,10 @@ const calls: unknown[] = [];
 
 Deno.test('ferramentas do Planner: listagem e recusa sem permissão', async () => {
   const server = new McpServer({ name: 'vyron', version: 'test' });
-  registerPlannerTools(server, { db: fakeDb as never, userId: 'u', timezone: 'America/Sao_Paulo' } as Ctx);
+  const ctx = { db: fakeDb as never, userId: 'u', timezone: 'America/Sao_Paulo' } as Ctx;
+  for (const def of ALL_TOOLS) {
+    server.registerTool(def.name, { title: def.title, description: def.description, inputSchema: def.input.shape }, (i: unknown) => executeTool(def, ctx, i));
+  }
   const [a, b] = InMemoryTransport.createLinkedPair();
   await server.connect(a);
   const client = new Client({ name: 'teste', version: '1' });
@@ -32,7 +35,7 @@ Deno.test('ferramentas do Planner: listagem e recusa sem permissão', async () =
 
   const { tools } = await client.listTools();
   const names = tools.map((t) => t.name).sort();
-  if (names.join() !== 'planner_create_event,planner_create_task,planner_get_schedule,planner_list_tasks,planner_update_task') {
+  if (names.join() !== 'planner_create_event,planner_create_task,planner_get_schedule,planner_list_tasks,planner_update_task,vyron_get_context') {
     throw new Error(`ferramentas inesperadas: ${names}`);
   }
   const create = tools.find((t) => t.name === 'planner_create_task')!;

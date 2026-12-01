@@ -36,6 +36,8 @@ jobs:
       # verify_jwt desligado só onde a própria função autentica (OAuth do MCP, segredo do cron).
       - name: vyron-mcp
         run: supabase functions deploy vyron-mcp --no-verify-jwt --import-map supabase/functions/deno.json --use-api --remote=$PROJECT_REF --yes
+      - name: ai-chat
+        run: supabase functions deploy ai-chat --import-map supabase/functions/deno.json --use-api --remote=$PROJECT_REF --yes
       - name: reminders-dispatch
         run: supabase functions deploy reminders-dispatch --no-verify-jwt --import-map supabase/functions/deno.json --use-api --remote=$PROJECT_REF --yes
       - name: calendar-sync

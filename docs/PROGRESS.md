@@ -47,6 +47,19 @@
 | Leitura do Google Calendar (iCal) | ✅ leitor iCal em @vyron/core (13 testes), `calendar-sync` restrito a calendar.google.com, sincronização a cada hora e manual; eventos importados somente leitura |
 | Ferramentas MCP do Planner + permissões por módulo | ✅ `vyron_get_context`, `planner_get_schedule`, `planner_list_tasks`, `planner_create_task`, `planner_update_task`, `planner_create_event`; permissão por módulo (padrão desligado) checada a cada chamada; chamadas registradas em `ai_tool_calls`; teste Deno de listagem/recusa no CI. Sem ferramentas de exclusão |
 
+## Chat do Vyron dentro do app (decisão 2026-12-02)
+A assinatura do Claude não pode ser usada dentro de outro app. Decisão: chat interno com provedores gratuitos —
+**Mistral** (uso para treinamento desligado na conta) e **Groq** de reserva —, sem dados de saúde/finanças.
+O conector MCP no app do Claude continua funcionando em paralelo.
+
+| Item | Status |
+|---|---|
+| Ferramentas definidas uma vez (`_shared/ai`), usadas pelo MCP e pelo chat | ✅ |
+| `ai-chat`: Mistral → Groq com troca automática, ids normalizados, até 6 rodadas, limite diário, histórico | ✅ 5 testes Deno com provedores simulados |
+| Banco: `ai_conversations`, `ai_messages` (imutáveis), `ai_usage`; só o app acessa | ✅ migration + 4 testes pgTAP |
+| App: aba Vyron vira chat; permissões em tela própria | ✅ testado no navegador (simulado) |
+| Chaves `MISTRAL_API_KEY` / `GROQ_API_KEY` nos segredos das Edge Functions | — aguardando |
+
 ## Pendências
 - Advisor de performance (INFO): chaves estrangeiras compostas sem índice próprio — irrelevante no volume de uma usuária; revisar na fase de otimização.
 - Backup semanal criptografado (`.github/workflows/backup.yml`) aguardando segredos `SUPABASE_DB_URL` e `BACKUP_PASSPHRASE`.
