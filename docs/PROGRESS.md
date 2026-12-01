@@ -13,7 +13,7 @@
 | `packages/core` importado em Edge Function (Deno) | ✅ código idêntico roda no Deno (HTTP 200, mesmos resultados). Exige imports com extensão `.ts`. Cópia via `pnpm sync:core` para `supabase/functions/_shared/core`, verificada no CI |
 | Conector MCP no app Claude com OAuth | ✅ 2026-12-01: conta criada, OAuth autorizado, ferramentas chamadas pelo Claude com o token do usuário (`vyron_whoami` retornou a conta; `finance_simulate_installments` calculou com @vyron/core e rejeitou formato inválido). Falta confirmar no app Android do Claude |
 | Push de confirmação no Android | — |
-| APK automático | 🟡 workflow `android-apk.yml` criado; aguardando primeira execução |
+| APK automático | ✅ primeira compilação OK (40 MB, ~27 min). Falta instalar no aparelho |
 
 ## Problemas e observações
 - GitHub Pages diferencia maiúsculas: o repositório é `Vyron`, então o site é `https://vitoriafrancin.github.io/Vyron/` (baseUrl `/Vyron`). O Site URL do Supabase precisa usar o mesmo caminho.
@@ -23,6 +23,17 @@
 - `expo-doctor`: 2 verificações não rodaram (sem acesso a exp.host no ambiente de desenvolvimento), não são falhas do projeto.
 - Lint (ESLint) ainda não configurado no CI — Fase 1.
 - Ícones e splash ainda são os do template do Expo — trocar pela identidade do Vyron na Fase 1.
+
+## Fase 1 — Fundação — 🔄 em andamento
+| Item | Status |
+|---|---|
+| Banco: profiles, user_preferences, consents, ai_module_permissions, audit_logs, ai_tool_calls, ai_pending_actions | ✅ migration `20261201200000_fundacao.sql` aplicada; RLS em todas |
+| IA não pode autoconfirmar ações, mudar permissões nem consentimentos (claim `client_id`) | ✅ testado (`supabase/tests/rls_fundacao.sql`) |
+| Auditoria grava ator a partir do token (não do pedido) | ✅ testado |
+| Advisor de segurança | ✅ só aviso de proteção contra senha vazada (recurso do plano Pro) |
+| Testes de RLS em pgTAP no CI | — |
+| App: login, sessão, navegação (shell), design system base | — |
+| Ícone e splash do Vyron | — |
 
 ## Pendências de segurança
 - Cadastro público ainda aberto no Supabase (`disable_signup: false`) — desligar.
