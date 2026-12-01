@@ -28,7 +28,7 @@ jobs:
       - name: Edge Functions (Deno) — tipos e testes
         working-directory: supabase/functions
         run: |
-          npx --yes deno@2.1.4 check --config deno.json ai-chat/index.ts vyron-mcp/index.ts reminders-dispatch/index.ts calendar-sync/index.ts push-test/index.ts
+          npx --yes deno@2.1.4 check --config deno.json ai-chat/index.ts daily-summary/index.ts vyron-mcp/index.ts reminders-dispatch/index.ts calendar-sync/index.ts push-test/index.ts
           npx --yes deno@2.1.4 test --config deno.json --allow-env vyron-mcp/ ai-chat/
 
   database:

@@ -21,7 +21,7 @@ export const contextTool = defineTool({
       today_label: formatLongDate(now, ctx.timezone),
       now_local: `${String(l.hour).padStart(2, '0')}:${String(l.minute).padStart(2, '0')}`,
       permissions: Object.fromEntries(perms),
-      modules_available: ['planner'],
+      modules_available: ['planner', 'routines'],
     });
   },
 });

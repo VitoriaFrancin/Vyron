@@ -7,6 +7,8 @@ import {
   formatLongDate,
   fromLocal,
   groupOpenTasks,
+  isScheduled,
+  weekday,
   today as todayIn,
   weekRange,
 } from '@vyron/core';
@@ -21,6 +23,9 @@ import { useOccurrences } from '@/features/planner/events';
 import { useProjects } from '@/features/planner/projects';
 import { QuickAdd } from '@/features/planner/QuickAdd';
 import { TaskRow } from '@/features/planner/TaskRow';
+import { useHabitLogs, useHabits, useRoutineLogs, useRoutines } from '@/features/habits/api';
+import { HabitRow } from '@/features/habits/HabitRow';
+import { RoutineCard } from '@/features/habits/RoutineCard';
 import { useProfile } from '@/features/profile/useProfile';
 import { Button, Card, Chip, Screen, Text, WeekStrip, type WeekDay } from '@/ui/components';
 import { colors, radius, space } from '@/ui/tokens';
@@ -57,6 +62,13 @@ export default function DiaScreen() {
 
   const week = weekRange(selectedCivil, tz);
   const occurrences = useOccurrences(dayRange(selectedCivil, tz));
+  const habits = useHabits();
+  const habitLogs = useHabitLogs(selected, selected);
+  const routines = useRoutines();
+  const routineLogs = useRoutineLogs(selected);
+  const habitsToday = (habits.data ?? []).filter((h) => isScheduled(h, selectedCivil) && h.created_at.slice(0, 10) <= selected);
+  const routinesToday = (routines.data ?? []).filter((r) => r.weekdays.includes(weekday(selectedCivil)));
+  const valueOf = (id: string) => habitLogs.data?.find((l) => l.habit_id === id)?.value ?? 0;
   const projects = useProjects();
   const [projectFilter, setProjectFilter] = useState<string | null>(null);
   const projectMap: ProjectMap = useMemo(() => new Map((projects.data ?? []).map((p) => [p.id, p])), [projects.data]);
@@ -136,6 +148,52 @@ export default function DiaScreen() {
         ) : null}
       </View>
       <QuickAdd dueDate={selected} placeholder={isToday ? 'Nova tarefa para hoje…' : 'Nova tarefa para este dia…'} />
+
+      <View style={styles.section}>
+        <View style={styles.sectionHeader}>
+          <Text variant="overline" tone="muted">
+            Rotinas{routinesToday.length ? ` · ${routinesToday.length}` : ''}
+          </Text>
+          <Pressable accessibilityRole="link" onPress={() => router.push('/rotinas')}>
+            <Text variant="caption" tone="accent">
+              Gerenciar
+            </Text>
+          </Pressable>
+        </View>
+        {routinesToday.map((r) => (
+          <RoutineCard key={r.id} routine={r} date={selected} doneItems={routineLogs.data ?? new Set()} />
+        ))}
+        {routines.data && routinesToday.length === 0 ? (
+          <Text variant="label" tone="faint">
+            {routines.data.length ? 'Nenhuma rotina neste dia da semana.' : 'Nenhuma rotina criada.'}
+          </Text>
+        ) : null}
+      </View>
+
+      <View style={styles.section}>
+        <View style={styles.sectionHeader}>
+          <Text variant="overline" tone="muted">
+            Hábitos{habitsToday.length ? ` · ${habitsToday.filter((h) => valueOf(h.id) >= h.target).length}/${habitsToday.length}` : ''}
+          </Text>
+          <Pressable accessibilityRole="link" onPress={() => router.push('/habitos')}>
+            <Text variant="caption" tone="accent">
+              Gerenciar
+            </Text>
+          </Pressable>
+        </View>
+        {selected > todayIso ? (
+          <Text variant="label" tone="faint">
+            Hábitos são marcados no próprio dia.
+          </Text>
+        ) : (
+          habitsToday.map((h) => <HabitRow key={h.id} habit={h} date={selected} value={valueOf(h.id)} />)
+        )}
+        {habits.data && habitsToday.length === 0 ? (
+          <Text variant="label" tone="faint">
+            {habits.data.length ? 'Nenhum hábito programado para este dia.' : 'Nenhum hábito criado.'}
+          </Text>
+        ) : null}
+      </View>
 
       {projects.data && projects.data.length > 0 ? (
         <View style={styles.filters}>

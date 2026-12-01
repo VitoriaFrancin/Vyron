@@ -60,6 +60,22 @@ O conector MCP no app do Claude continua funcionando em paralelo.
 | App: aba Vyron vira chat; permissões em tela própria | ✅ testado no navegador (simulado) |
 | Chaves `MISTRAL_API_KEY` / `GROQ_API_KEY` nos segredos das Edge Functions | — aguardando |
 
+## Fase 3 — Rotinas, hábitos e Início — 🟡 código completo; aguardando teste no aparelho
+Escolhas da usuária (2026-12-02): hábitos sim/não, quantidade com meta e dias fixos; rotinas com checklist ordenado,
+horário + lembrete e por dia da semana; progresso com sequência, mapa de calor do ano e consistência %;
+Início com anel do dia, resumo do Vyron e agenda/tarefas de hoje. Fora: "X vezes por semana", modo passo a passo,
+sugestões da IA sobre hábitos, marcar hábitos no Início.
+
+| Item | Status |
+|---|---|
+| @vyron/core: sequência, melhor sequência, consistência, mapa de calor, anel, resumo local | ✅ 13 testes |
+| Banco: habits, habit_logs, routines, routine_items, routine_item_logs, daily_summaries; lembretes de hábito/rotina | ✅ 10 testes pgTAP |
+| Aba Dia: rotinas (checklist) e hábitos (círculo ou −/+) do dia selecionado | ✅ testado no navegador (simulado) |
+| Telas: lista de hábitos (mapa de calor, sequência, % do mês), hábito (estatísticas + edição), rotinas, rotina (passos ordenáveis) | ✅ |
+| Lembretes: hábito (não avisa se já cumprido) e rotina; reagenda o próximo dia programado | ✅ |
+| Início: anel do dia, resumo do Vyron (IA 1x/dia ou local), agenda e tarefas prioritárias | ✅ |
+| IA: `habits_get_day`, `habits_log` (permissão "Rotinas e hábitos") | ✅ testes Deno |
+
 ## Pendências
 - Advisor de performance (INFO): chaves estrangeiras compostas sem índice próprio — irrelevante no volume de uma usuária; revisar na fase de otimização.
 - Backup semanal criptografado (`.github/workflows/backup.yml`) aguardando segredos `SUPABASE_DB_URL` e `BACKUP_PASSPHRASE`.

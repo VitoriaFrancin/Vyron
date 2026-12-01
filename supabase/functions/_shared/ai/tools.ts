@@ -22,7 +22,7 @@ export const defineTool = <S extends z.ZodObject>(def: ToolDef<S>) => def as unk
 export const ok = (data: unknown): ToolResult => ({ content: [{ type: 'text', text: JSON.stringify(data) }] });
 export const fail = (message: string): ToolResult => ({ content: [{ type: 'text', text: message }], isError: true });
 
-const MODULE_LABEL: Record<string, string> = { planner: 'Planner' };
+const MODULE_LABEL: Record<string, string> = { planner: 'Planner', routines: 'módulo de Rotinas e hábitos' };
 
 async function sha256(text: string): Promise<string> {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));

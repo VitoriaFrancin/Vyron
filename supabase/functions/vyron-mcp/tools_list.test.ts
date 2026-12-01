@@ -35,7 +35,7 @@ Deno.test('ferramentas do Planner: listagem e recusa sem permissão', async () =
 
   const { tools } = await client.listTools();
   const names = tools.map((t) => t.name).sort();
-  if (names.join() !== 'planner_create_event,planner_create_task,planner_get_schedule,planner_list_tasks,planner_update_task,vyron_get_context') {
+  if (names.join() !== 'habits_get_day,habits_log,planner_create_event,planner_create_task,planner_get_schedule,planner_list_tasks,planner_update_task,vyron_get_context') {
     throw new Error(`ferramentas inesperadas: ${names}`);
   }
   const create = tools.find((t) => t.name === 'planner_create_task')!;

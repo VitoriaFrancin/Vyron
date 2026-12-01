@@ -19,8 +19,12 @@ import {
 } from '../core/index.ts';
 import { type Ctx, defineTool, fail, ok, type ToolDef } from './tools.ts';
 
-const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe('Data no formato AAAA-MM-DD');
-const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).describe('Hora HH:MM (24 h)');
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe(
+  'Data no formato AAAA-MM-DD',
+);
+const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).describe(
+  'Hora HH:MM (24 h)',
+);
 const TASK_COLS = 'id, title, status, priority, due_date, due_time, project_id, parent_task_id, notes';
 const READ = { module: 'planner', level: 'read' } as const;
 const WRITE = { module: 'planner', level: 'write' } as const;
@@ -30,89 +34,127 @@ const fmt = (d: Date, tz: string) => {
   return `${civilToIso(l)} ${String(l.hour).padStart(2, '0')}:${String(l.minute).padStart(2, '0')}`;
 };
 
-async function projectIdByName(ctx: Ctx, name: string | undefined): Promise<string | null | 'not_found'> {
+async function projectIdByName(
+  ctx: Ctx,
+  name: string | undefined,
+): Promise<string | null | 'not_found'> {
   if (!name) return null;
-  const { data } = await ctx.db.from('projects').select('id, name').is('archived_at', null).ilike('name', name.trim());
+  const { data } = await ctx.db.from('projects').select('id, name').is(
+    'archived_at',
+    null,
+  ).ilike('name', name.trim());
   return data?.[0]?.id ?? 'not_found';
+}
+
+/** Agenda (com repetições) e tarefas abertas até o fim do período. Usado pela ferramenta e pelo resumo do dia. */
+export async function loadSchedule(
+  ctx: Ctx,
+  start_date: string | undefined,
+  days: number,
+) {
+  const first = start_date ? civilFromIso(start_date) : today(ctx.timezone);
+  const last = addDays(first, days - 1);
+  const range = {
+    from: dayRange(first, ctx.timezone).from,
+    to: dayRange(last, ctx.timezone).to,
+  };
+
+  const { data: events, error: e1 } = await ctx.db
+    .from('calendar_events')
+    .select('id, title, location, starts_at, ends_at, all_day, timezone, rrule')
+    .is('deleted_at', null)
+    .lt('starts_at', range.to.toISOString())
+    .or(`rrule.not.is.null,ends_at.gte.${range.from.toISOString()}`);
+  if (e1) throw e1;
+  const ids = (events ?? []).filter((e) => e.rrule).map((e) => e.id);
+  const { data: exceptions } = ids.length
+    ? await ctx.db.from('event_exceptions').select(
+      'event_id, original_start, canceled, new_starts_at, new_ends_at',
+    ).in('event_id', ids)
+    : {
+      data: [] as {
+        event_id: string;
+        original_start: string;
+        canceled: boolean;
+        new_starts_at: string | null;
+        new_ends_at: string | null;
+      }[],
+    };
+  const agenda = [];
+  for (const ev of events ?? []) {
+    let occ;
+    try {
+      occ = expandOccurrences(
+        {
+          startsAt: new Date(ev.starts_at),
+          endsAt: new Date(ev.ends_at),
+          timezone: ev.timezone,
+          rrule: ev.rrule,
+        },
+        range,
+        (exceptions ?? [])
+          .filter((x) => x.event_id === ev.id)
+          .map((x) => ({
+            originalStart: new Date(x.original_start),
+            canceled: x.canceled,
+            newStartsAt: x.new_starts_at ? new Date(x.new_starts_at) : null,
+            newEndsAt: x.new_ends_at ? new Date(x.new_ends_at) : null,
+          })),
+      );
+    } catch {
+      occ = expandOccurrences({
+        startsAt: new Date(ev.starts_at),
+        endsAt: new Date(ev.ends_at),
+        timezone: ev.timezone,
+      }, range);
+    }
+    for (const o of occ) {
+      agenda.push({
+        event_id: ev.id,
+        title: ev.title,
+        location: ev.location,
+        all_day: ev.all_day,
+        start: ev.all_day ? civilToIso(toLocal(o.start, ctx.timezone)) : fmt(o.start, ctx.timezone),
+        end: ev.all_day ? null : fmt(o.end, ctx.timezone),
+        recurring: Boolean(ev.rrule),
+      });
+    }
+  }
+  agenda.sort((a, b) => a.start.localeCompare(b.start));
+
+  const { data: tasks, error: e2 } = await ctx.db
+    .from('tasks')
+    .select(TASK_COLS)
+    .is('deleted_at', null)
+    .in('status', ['todo', 'doing'])
+    .lte('due_date', civilToIso(last))
+    .order('due_date');
+  if (e2) throw e2;
+  const firstIso = civilToIso(first);
+  return {
+    timezone: ctx.timezone,
+    period: { start: firstIso, end: civilToIso(last) },
+    agenda,
+    tasks_due: (tasks ?? []).filter((t) => t.due_date! >= firstIso),
+    overdue_tasks: (tasks ?? []).filter((t) => t.due_date! < firstIso),
+  };
 }
 
 const getSchedule = defineTool({
   name: 'planner_get_schedule',
   title: 'Agenda e tarefas de um período',
-  description:
-    'Compromissos (com repetições já calculadas) e tarefas com prazo no período, mais tarefas atrasadas. ' +
+  description: 'Compromissos (com repetições já calculadas) e tarefas com prazo no período, mais tarefas atrasadas. ' +
     'Use para "como está meu dia/semana", "o que tenho amanhã", planejar a rotina. Datas e horas no fuso da usuária.',
   input: z.object({
-    start_date: isoDate.optional().describe('Primeiro dia (AAAA-MM-DD). Padrão: hoje'),
-    days: z.number().int().min(1).max(14).default(1).describe('Quantidade de dias (1 a 14)'),
+    start_date: isoDate.optional().describe(
+      'Primeiro dia (AAAA-MM-DD). Padrão: hoje',
+    ),
+    days: z.number().int().min(1).max(14).default(1).describe(
+      'Quantidade de dias (1 a 14)',
+    ),
   }),
   perm: READ,
-  run: async (ctx, { start_date, days }) => {
-    const first = start_date ? civilFromIso(start_date) : today(ctx.timezone);
-    const last = addDays(first, days - 1);
-    const range = { from: dayRange(first, ctx.timezone).from, to: dayRange(last, ctx.timezone).to };
-
-    const { data: events, error: e1 } = await ctx.db
-      .from('calendar_events')
-      .select('id, title, location, starts_at, ends_at, all_day, timezone, rrule')
-      .is('deleted_at', null)
-      .lt('starts_at', range.to.toISOString())
-      .or(`rrule.not.is.null,ends_at.gte.${range.from.toISOString()}`);
-    if (e1) throw e1;
-    const ids = (events ?? []).filter((e) => e.rrule).map((e) => e.id);
-    const { data: exceptions } = ids.length
-      ? await ctx.db.from('event_exceptions').select('event_id, original_start, canceled, new_starts_at, new_ends_at').in('event_id', ids)
-      : { data: [] as { event_id: string; original_start: string; canceled: boolean; new_starts_at: string | null; new_ends_at: string | null }[] };
-    const agenda = [];
-    for (const ev of events ?? []) {
-      let occ;
-      try {
-        occ = expandOccurrences(
-          { startsAt: new Date(ev.starts_at), endsAt: new Date(ev.ends_at), timezone: ev.timezone, rrule: ev.rrule },
-          range,
-          (exceptions ?? [])
-            .filter((x) => x.event_id === ev.id)
-            .map((x) => ({
-              originalStart: new Date(x.original_start),
-              canceled: x.canceled,
-              newStartsAt: x.new_starts_at ? new Date(x.new_starts_at) : null,
-              newEndsAt: x.new_ends_at ? new Date(x.new_ends_at) : null,
-            })),
-        );
-      } catch {
-        occ = expandOccurrences({ startsAt: new Date(ev.starts_at), endsAt: new Date(ev.ends_at), timezone: ev.timezone }, range);
-      }
-      for (const o of occ) {
-        agenda.push({
-          event_id: ev.id,
-          title: ev.title,
-          location: ev.location,
-          all_day: ev.all_day,
-          start: ev.all_day ? civilToIso(toLocal(o.start, ctx.timezone)) : fmt(o.start, ctx.timezone),
-          end: ev.all_day ? null : fmt(o.end, ctx.timezone),
-          recurring: Boolean(ev.rrule),
-        });
-      }
-    }
-    agenda.sort((a, b) => a.start.localeCompare(b.start));
-
-    const { data: tasks, error: e2 } = await ctx.db
-      .from('tasks')
-      .select(TASK_COLS)
-      .is('deleted_at', null)
-      .in('status', ['todo', 'doing'])
-      .lte('due_date', civilToIso(last))
-      .order('due_date');
-    if (e2) throw e2;
-    const firstIso = civilToIso(first);
-    return ok({
-      timezone: ctx.timezone,
-      period: { start: firstIso, end: civilToIso(last) },
-      agenda,
-      tasks_due: (tasks ?? []).filter((t) => t.due_date! >= firstIso),
-      overdue_tasks: (tasks ?? []).filter((t) => t.due_date! < firstIso),
-    });
-  },
+  run: async (ctx, { start_date, days }) => ok(await loadSchedule(ctx, start_date, days)),
 });
 
 const listTasks = defineTool({
@@ -126,8 +168,12 @@ const listTasks = defineTool({
   perm: READ,
   run: async (ctx, { status, project_name }) => {
     const projectId = await projectIdByName(ctx, project_name);
-    if (projectId === 'not_found') return fail(`Projeto "${project_name}" não encontrado.`);
-    let q = ctx.db.from('tasks').select(TASK_COLS).is('deleted_at', null).limit(100);
+    if (projectId === 'not_found') {
+      return fail(`Projeto "${project_name}" não encontrado.`);
+    }
+    let q = ctx.db.from('tasks').select(TASK_COLS).is('deleted_at', null).limit(
+      100,
+    );
     q = status === 'open' ? q.in('status', ['todo', 'doing']) : q.eq('status', 'done').order('completed_at', { ascending: false });
     if (projectId) q = q.eq('project_id', projectId);
     const { data, error } = await q;
@@ -139,35 +185,58 @@ const listTasks = defineTool({
 const createTask = defineTool({
   name: 'planner_create_task',
   title: 'Criar tarefa',
-  description:
-    'Cria uma tarefa no Planner. Confirme com a usuária quando título ou data forem ambíguos. ' +
+  description: 'Cria uma tarefa no Planner. Confirme com a usuária quando título ou data forem ambíguos. ' +
     'Datas relativas ("amanhã", "sexta") devem ser convertidas para AAAA-MM-DD no fuso dela (veja vyron_get_context).',
   input: z.object({
     title: z.string().min(1).max(200),
     notes: z.string().max(5000).optional(),
     due_date: isoDate.optional(),
     due_time: hhmm.optional(),
-    priority: z.number().int().min(0).max(3).default(0).describe('0 nenhuma, 1 baixa, 2 média, 3 alta'),
-    project_name: z.string().max(80).optional().describe('Nome de um projeto existente'),
+    priority: z.number().int().min(0).max(3).default(0).describe(
+      '0 nenhuma, 1 baixa, 2 média, 3 alta',
+    ),
+    project_name: z.string().max(80).optional().describe(
+      'Nome de um projeto existente',
+    ),
   }),
   perm: WRITE,
   run: async (ctx, input) => {
     const projectId = await projectIdByName(ctx, input.project_name);
-    if (projectId === 'not_found') return fail(`Projeto "${input.project_name}" não encontrado. Crie no app ou use outro nome.`);
+    if (projectId === 'not_found') {
+      return fail(
+        `Projeto "${input.project_name}" não encontrado. Crie no app ou use outro nome.`,
+      );
+    }
     const { project_name: _ignored, ...rest } = input;
-    const parsed = taskInputSchema.safeParse({ ...rest, project_id: projectId });
-    if (!parsed.success) return fail(`Dados inválidos: ${parsed.error.issues.map((i) => i.message).join('; ')}`);
-    const { data, error } = await ctx.db.from('tasks').insert(parsed.data).select(TASK_COLS).single();
+    const parsed = taskInputSchema.safeParse({
+      ...rest,
+      project_id: projectId,
+    });
+    if (!parsed.success) {
+      return fail(
+        `Dados inválidos: ${parsed.error.issues.map((i) => i.message).join('; ')}`,
+      );
+    }
+    const { data, error } = await ctx.db.from('tasks').insert(parsed.data)
+      .select(TASK_COLS).single();
     if (error) throw error;
-    await ctx.db.from('audit_logs').insert({ action: 'task_created', entity: 'tasks', entity_id: data.id });
-    return ok({ created: data, note: 'A usuária pode desfazer apagando a tarefa no app.' });
+    await ctx.db.from('audit_logs').insert({
+      action: 'task_created',
+      entity: 'tasks',
+      entity_id: data.id,
+    });
+    return ok({
+      created: data,
+      note: 'A usuária pode desfazer apagando a tarefa no app.',
+    });
   },
 });
 
 const updateTask = defineTool({
   name: 'planner_update_task',
   title: 'Atualizar tarefa',
-  description: 'Conclui, reabre ou altera uma tarefa existente (título, prazo, prioridade). Use o id vindo de planner_list_tasks ou planner_get_schedule.',
+  description:
+    'Conclui, reabre ou altera uma tarefa existente (título, prazo, prioridade). Use o id vindo de planner_list_tasks ou planner_get_schedule.',
   input: z.object({
     task_id: z.uuid(),
     status: z.enum(['todo', 'doing', 'done', 'canceled']).optional(),
@@ -178,7 +247,9 @@ const updateTask = defineTool({
   }),
   perm: WRITE,
   run: async (ctx, input) => {
-    const { data: current, error: e1 } = await ctx.db.from('tasks').select(TASK_COLS).eq('id', input.task_id).is('deleted_at', null).maybeSingle();
+    const { data: current, error: e1 } = await ctx.db.from('tasks').select(
+      TASK_COLS,
+    ).eq('id', input.task_id).is('deleted_at', null).maybeSingle();
     if (e1) throw e1;
     if (!current) return fail('Tarefa não encontrada.');
     const merged = {
@@ -192,15 +263,26 @@ const updateTask = defineTool({
     };
     if (!merged.due_date) merged.due_time = null;
     const parsed = taskInputSchema.safeParse(merged);
-    if (!parsed.success) return fail(`Dados inválidos: ${parsed.error.issues.map((i) => i.message).join('; ')}`);
+    if (!parsed.success) {
+      return fail(
+        `Dados inválidos: ${parsed.error.issues.map((i) => i.message).join('; ')}`,
+      );
+    }
     const { data, error } = await ctx.db
       .from('tasks')
-      .update({ ...parsed.data, ...(input.status ? { status: input.status } : {}) })
+      .update({
+        ...parsed.data,
+        ...(input.status ? { status: input.status } : {}),
+      })
       .eq('id', input.task_id)
       .select(TASK_COLS)
       .single();
     if (error) throw error;
-    await ctx.db.from('audit_logs').insert({ action: 'task_updated', entity: 'tasks', entity_id: data.id });
+    await ctx.db.from('audit_logs').insert({
+      action: 'task_updated',
+      entity: 'tasks',
+      entity_id: data.id,
+    });
     return ok({ updated: data });
   },
 });
@@ -216,7 +298,9 @@ const createEvent = defineTool({
     end_time: hhmm.optional(),
     location: z.string().max(300).optional(),
     notes: z.string().max(5000).optional(),
-    repeat: z.enum(Object.keys(REPEAT_PRESETS) as [RepeatPreset, ...RepeatPreset[]]).default('none'),
+    repeat: z.enum(
+      Object.keys(REPEAT_PRESETS) as [RepeatPreset, ...RepeatPreset[]],
+    ).default('none'),
     repeat_until: isoDate.optional(),
   }),
   perm: WRITE,
@@ -225,14 +309,20 @@ const createEvent = defineTool({
     const allDay = !input.start_time;
     const at = (t: string) => {
       const [h, m] = t.split(':').map(Number);
-      return fromLocal({ ...day, hour: h!, minute: m!, second: 0 }, ctx.timezone);
+      return fromLocal(
+        { ...day, hour: h!, minute: m!, second: 0 },
+        ctx.timezone,
+      );
     };
     const startsAt = allDay ? fromLocal({ ...day, hour: 0, minute: 0, second: 0 }, ctx.timezone) : at(input.start_time!);
     const endsAt = allDay
-      ? fromLocal({ ...addDays(day, 1), hour: 0, minute: 0, second: 0 }, ctx.timezone)
+      ? fromLocal(
+        { ...addDays(day, 1), hour: 0, minute: 0, second: 0 },
+        ctx.timezone,
+      )
       : input.end_time
-        ? at(input.end_time)
-        : new Date(startsAt.getTime() + 3600_000);
+      ? at(input.end_time)
+      : new Date(startsAt.getTime() + 3600_000);
     const parsed = eventInputSchema.safeParse({
       title: input.title,
       notes: input.notes ?? null,
@@ -243,12 +333,34 @@ const createEvent = defineTool({
       timezone: ctx.timezone,
       rrule: buildRRule(input.repeat, input.repeat_until),
     });
-    if (!parsed.success) return fail(`Dados inválidos: ${parsed.error.issues.map((i) => i.message).join('; ')}`);
-    const { data, error } = await ctx.db.from('calendar_events').insert(parsed.data).select('id, title, starts_at, ends_at, rrule').single();
+    if (!parsed.success) {
+      return fail(
+        `Dados inválidos: ${parsed.error.issues.map((i) => i.message).join('; ')}`,
+      );
+    }
+    const { data, error } = await ctx.db.from('calendar_events').insert(
+      parsed.data,
+    ).select('id, title, starts_at, ends_at, rrule').single();
     if (error) throw error;
-    await ctx.db.from('audit_logs').insert({ action: 'event_created', entity: 'calendar_events', entity_id: data.id });
-    return ok({ created: { ...data, start: fmt(startsAt, ctx.timezone), end: fmt(endsAt, ctx.timezone) } });
+    await ctx.db.from('audit_logs').insert({
+      action: 'event_created',
+      entity: 'calendar_events',
+      entity_id: data.id,
+    });
+    return ok({
+      created: {
+        ...data,
+        start: fmt(startsAt, ctx.timezone),
+        end: fmt(endsAt, ctx.timezone),
+      },
+    });
   },
 });
 
-export const plannerTools: ToolDef[] = [getSchedule, listTasks, createTask, updateTask, createEvent];
+export const plannerTools: ToolDef[] = [
+  getSchedule,
+  listTasks,
+  createTask,
+  updateTask,
+  createEvent,
+];

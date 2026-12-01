@@ -81,4 +81,6 @@ export const TOOL_LABELS: Record<string, string> = {
   planner_create_task: 'criou tarefa',
   planner_update_task: 'atualizou tarefa',
   planner_create_event: 'criou compromisso',
+  habits_get_day: 'consultou hábitos',
+  habits_log: 'registrou hábito',
 };

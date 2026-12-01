@@ -9,7 +9,7 @@ type Perm = { module: string; can_read: boolean; can_write: boolean };
 
 const MODULES = [
   { key: 'planner', label: 'Planner', detail: 'Tarefas, projetos e agenda', available: true },
-  { key: 'routines', label: 'Rotinas e hábitos', detail: 'Fase 3', available: false },
+  { key: 'routines', label: 'Rotinas e hábitos', detail: 'Ver e marcar hábitos e passos', available: true },
   { key: 'finance', label: 'Finanças', detail: 'Fase 5 · sempre com confirmação', available: false },
   { key: 'medications', label: 'Medicamentos', detail: 'Fase 6 · dado de saúde', available: false },
   { key: 'fitness', label: 'Treinos', detail: 'Fase 7 · dado de saúde', available: false },

@@ -5,8 +5,9 @@ import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 
 import { createClient } from '@supabase/supabase-js';
 
+import { weekdaysToRRule } from '../_shared/core/domain/habits/habits.ts';
 import { nextOccurrenceStart, reminderAt } from '../_shared/core/domain/planner/reminders.ts';
-import { toLocal } from '../_shared/core/domain/planner/time.ts';
+import { civilToIso, fromLocal, toLocal, today } from '../_shared/core/domain/planner/time.ts';
 import { sendPush } from '../_shared/fcm/fcm.ts';
 
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
@@ -19,7 +20,24 @@ const hhmm = (d: Date, tz: string) => {
   return `${String(l.hour).padStart(2, '0')}:${String(l.minute).padStart(2, '0')}`;
 };
 
-type Reminder = { id: string; user_id: string; task_id: string | null; event_id: string | null; remind_at: string; offset_minutes: number };
+type Reminder = {
+  id: string;
+  user_id: string;
+  task_id: string | null;
+  event_id: string | null;
+  habit_id: string | null;
+  routine_id: string | null;
+  remind_at: string;
+  offset_minutes: number;
+};
+
+/** Próximo lembrete de algo que se repete nos dias da semana, num horário local fixo. */
+async function scheduleWeekly(r: Reminder, target: { habit_id?: string; routine_id?: string }, time: string, weekdays: number[] | null, tz: string, after: Date) {
+  const [h, m] = time.split(':').map(Number);
+  const start = fromLocal({ ...today(tz, after), hour: h ?? 0, minute: m ?? 0, second: 0 }, tz);
+  const next = nextOccurrenceStart({ startsAt: start, endsAt: start, timezone: tz, rrule: weekdaysToRRule(weekdays) }, 0, after);
+  if (next) await admin.from('reminders').insert({ user_id: r.user_id, ...target, offset_minutes: 0, remind_at: next.toISOString() });
+}
 
 Deno.serve(async (req) => {
   const token = req.headers.get('x-cron-secret') ?? '';
@@ -33,7 +51,7 @@ Deno.serve(async (req) => {
 
   const { data: due, error } = await admin
     .from('reminders')
-    .select('id, user_id, task_id, event_id, remind_at, offset_minutes')
+    .select('id, user_id, task_id, event_id, habit_id, routine_id, remind_at, offset_minutes')
     .is('sent_at', null)
     .lte('remind_at', now.toISOString())
     .limit(100);
@@ -94,8 +112,28 @@ Deno.serve(async (req) => {
           }
         }
       }
+    } else if (r.habit_id) {
+      const { data: h } = await admin.from('habits').select('id, name, kind, target, unit, weekdays, reminder_time, archived_at').eq('id', r.habit_id).single();
+      if (h && !h.archived_at && h.reminder_time) {
+        await scheduleWeekly(r, { habit_id: h.id }, h.reminder_time.slice(0, 5), h.weekdays, tz, now);
+        const { data: log } = await admin.from('habit_logs').select('value').eq('habit_id', h.id).eq('local_date', civilToIso(today(tz, now))).maybeSingle();
+        if (Number(log?.value ?? 0) < Number(h.target)) {
+          title = h.name;
+          body = h.kind === 'quantity' ? `Meta de hoje: ${Number(h.target)} ${h.unit} (feito: ${Number(log?.value ?? 0)})` : 'Lembrete do seu hábito';
+          data = { type: 'habit', id: h.id };
+        }
+      }
+    } else if (r.routine_id) {
+      const { data: rt } = await admin.from('routines').select('id, name, weekdays, start_time, reminder, archived_at, routine_items(id)').eq('id', r.routine_id).single();
+      if (rt && !rt.archived_at && rt.reminder && rt.start_time) {
+        await scheduleWeekly(r, { routine_id: rt.id }, rt.start_time.slice(0, 5), rt.weekdays, tz, now);
+        const n = (rt.routine_items ?? []).length;
+        title = `Rotina: ${rt.name}`;
+        body = n ? `Hora de começar · ${n} passo${n === 1 ? '' : 's'}` : 'Hora de começar';
+        data = { type: 'routine', id: rt.id };
+      }
     }
-    if (!title) continue; // tarefa concluída/apagada ou evento apagado: só marca como tratado
+    if (!title) continue; // concluído, arquivado ou apagado: só marca como tratado
 
     const { data: devices } = await admin.from('push_tokens').select('token').eq('user_id', r.user_id);
     if (!devices?.length) continue;

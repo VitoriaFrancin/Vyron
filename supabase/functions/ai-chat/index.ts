@@ -98,7 +98,12 @@ Deno.serve(async (req) => {
     todayLabel: formatLongDate(now, tz),
     todayIso,
     nowLocal: `${String(l.hour).padStart(2, '0')}:${String(l.minute).padStart(2, '0')}`,
-    modules: allowed(perms, { module: 'planner', level: 'read' }) ? [`Planner (${allowed(perms, { module: 'planner', level: 'write' }) ? 'ler e alterar' : 'só leitura'})`] : [],
+    modules: [
+      ['planner', 'Planner'],
+      ['routines', 'Rotinas e hábitos'],
+    ]
+      .filter(([m]) => allowed(perms, { module: m!, level: 'read' }))
+      .map(([m, label]) => `${label} (${allowed(perms, { module: m!, level: 'write' }) ? 'ler e alterar' : 'só leitura'})`),
   });
 
   let turn;
