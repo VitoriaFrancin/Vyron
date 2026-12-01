@@ -14,3 +14,5 @@ supabase/.temp/
 *.jks
 android/
 ios/
+google-services.json
+*-service-account*.json

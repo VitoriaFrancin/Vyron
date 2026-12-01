@@ -39,6 +39,16 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
       - run: pnpm install --frozen-lockfile
+      - name: Configuração do Firebase (segredo GOOGLE_SERVICES_JSON)
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > apps/vyron/google-services.json
+            echo "google-services.json criado"
+          else
+            echo "::warning::Segredo GOOGLE_SERVICES_JSON ausente: APK sem notificações do servidor"
+          fi
       - name: Gerar projeto Android nativo
         working-directory: apps/vyron
         run: npx expo prebuild --platform android --no-install

@@ -12,7 +12,7 @@
 | Expo rodando em Android e Web | ✅ Web OK. Android: APK instalado e aberto no aparelho da usuária em 2026-12-01; formatação de moeda pt-BR (Intl no Hermes) correta |
 | `packages/core` importado em Edge Function (Deno) | ✅ código idêntico roda no Deno (HTTP 200, mesmos resultados). Exige imports com extensão `.ts`. Cópia via `pnpm sync:core` para `supabase/functions/_shared/core`, verificada no CI |
 | Conector MCP no app Claude com OAuth | ✅ 2026-12-01: conta criada, OAuth autorizado, ferramentas chamadas pelo Claude com o token do usuário (`vyron_whoami` retornou a conta; `finance_simulate_installments` calculou com @vyron/core e rejeitou formato inválido). Confirmado também no app Claude para Android (2026-12-01) |
-| Push de confirmação no Android | — |
+| Push de confirmação no Android | 🟡 Código pronto: tabela `push_tokens` (RLS, só o app registra), registro do aparelho no Perfil, função `push-test` enviando direto pelo FCM HTTP v1 (sem serviço intermediário). **Falta:** projeto Firebase + segredos `GOOGLE_SERVICES_JSON` (GitHub) e `FCM_SERVICE_ACCOUNT` (Supabase) |
 | APK automático | ✅ compilação OK (40 MB, ~27 min) e instalado no aparelho |
 
 ## Problemas e observações

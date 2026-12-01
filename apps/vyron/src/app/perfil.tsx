@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator } from 'react-native';
 
 import { useSession } from '@/features/auth/session';
+import { NotificationsCard } from '@/features/notifications/NotificationsCard';
 import { useProfile, useUpdateDisplayName } from '@/features/profile/useProfile';
 import { supabase } from '@/lib/supabase';
 import { Button, Card, Screen, Text, TextField } from '@/ui/components';
@@ -62,6 +63,8 @@ export default function PerfilScreen() {
           </Text>
         ) : null}
       </Card>
+
+      <NotificationsCard />
 
       <Button
         label="Voltar"
