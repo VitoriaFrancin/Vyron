@@ -31,9 +31,8 @@ select lives_ok(
   $$ insert into public.ai_pending_actions (tool, payload, payload_hash, summary)
      values ('finance_register_transaction', '{"valor":12000}', repeat('a', 64), 'Despesa R$ 120') $$,
   'IA propõe ação');
-select is(
-  (with u as (update public.ai_pending_actions set status = 'confirmed' returning 1) select count(*)::int from u),
-  0, 'IA não consegue autoconfirmar');
+update public.ai_pending_actions set status = 'confirmed';
+select is((select status from public.ai_pending_actions limit 1), 'pending', 'IA não consegue autoconfirmar');
 select throws_ok($$ insert into public.ai_module_permissions (module, can_read) values ('finance', true) $$,
   '42501', null, 'IA não altera as próprias permissões');
 select throws_ok($$ insert into public.consents (kind, version, granted) values ('health_data', 'v1', true) $$,
@@ -53,9 +52,8 @@ reset role;
 select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
 set local role authenticated;
 
-select is(
-  (with u as (update public.ai_pending_actions set status = 'confirmed' returning 1) select count(*)::int from u),
-  1, 'app confirma a ação');
+update public.ai_pending_actions set status = 'confirmed';
+select is((select status from public.ai_pending_actions limit 1), 'confirmed', 'app confirma a ação');
 select throws_ok($$ update public.ai_pending_actions set status = 'rejected' $$, '23514', null,
   'decisão tomada não pode ser alterada');
 
