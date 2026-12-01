@@ -4,7 +4,7 @@ import { colors, fonts, fontSize, radius, space } from '@/ui/tokens';
 
 import { Text } from './Text';
 
-export function TextField({ label, error, ...props }: TextInputProps & { label: string; error?: string | null }) {
+export function TextField({ label, error, style, ...props }: TextInputProps & { label: string; error?: string | null }) {
   return (
     <View style={styles.wrap}>
       <Text variant="label" tone="muted">
@@ -14,8 +14,8 @@ export function TextField({ label, error, ...props }: TextInputProps & { label: 
         accessibilityLabel={label}
         placeholderTextColor={colors.textFaint}
         selectionColor={colors.accent}
-        style={[styles.input, error ? styles.inputError : null]}
         {...props}
+        style={[styles.input, error ? styles.inputError : null, style]}
       />
       {error ? (
         <Text variant="caption" tone="danger">

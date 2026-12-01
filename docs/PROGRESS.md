@@ -41,8 +41,8 @@
 | Item | Status |
 |---|---|
 | Banco: projetos, tarefas/subtarefas, histórico de status, eventos (RRULE), exceções, lembretes, agendas externas | ✅ migration `20261202090000_planner.sql` aplicada; 16 testes pgTAP no CI |
-| Regras de domínio em @vyron/core (recorrência, agenda do dia/semana/mês, prioridades) | — |
-| Telas: Dia (tarefas + agenda), projetos, edição | — |
+| Regras de domínio em @vyron/core (recorrência, agenda do dia/semana/mês, prioridades) | ✅ fuso via Intl, RRULE (subconjunto, recusa o resto), exceções, agrupamento e rótulos de tarefas; 80 testes |
+| Telas: Dia (tarefas + agenda), projetos, edição | 🟡 Tarefas: faixa da semana, criação rápida no dia selecionado, atrasadas/hoje/sem data/concluídas, concluir com atualização otimista, edição (título, notas, data, hora, prioridade), subtarefas, exclusão com confirmação — testado no navegador com Supabase simulado. **Falta:** agenda de eventos, visão de mês, projetos |
 | Lembretes por notificação | — |
 | Leitura do Google Calendar (iCal) | — |
 | Ferramentas MCP do Planner + permissões por módulo | — |
