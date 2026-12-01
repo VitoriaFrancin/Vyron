@@ -76,6 +76,24 @@ sugestões da IA sobre hábitos, marcar hábitos no Início.
 | Início: anel do dia, resumo do Vyron (IA 1x/dia ou local), agenda e tarefas prioritárias | ✅ |
 | IA: `habits_get_day`, `habits_log` (permissão "Rotinas e hábitos") | ✅ testes Deno |
 
+## Fase 5 — Finanças — 🔄 em andamento
+Escolhas da usuária (2026-12-03): contas com saldo, cartões e faturas, parcelamentos (sem investimentos);
+categorias/subcategorias, recorrências, contas a pagar/receber, importação OFX/CSV; orçamento por categoria,
+tags, metas de economia (sem foto de comprovante); relatórios de receitas×despesas, gastos por categoria,
+patrimônio e previsão de 30 dias. Pedido extra: "disponível para gastar" e "se continuar assim, termino o mês com X",
+e por categoria "limite X, sobra Y".
+
+Definições adotadas: disponível = saldo das contas − contas a pagar até o fim do mês − faturas que vencem no mês
++ a receber no mês − aporte planejado das metas; previsão = disponível − ritmo diário de gasto variável × dias
+restantes (nos primeiros 7 dias, mistura com a média do mês anterior). Finanças nunca vão para as IAs gratuitas;
+a IA (conector do Claude) só LÊ — o banco recusa escrita de clientes OAuth.
+
+| Item | Status |
+|---|---|
+| @vyron/core: fatura (fechamento/vencimento), parcelas por fatura, recorrência mensal (dia 31 → último dia), orçamento com ritmo e dia do estouro, disponível/previsão, OFX/CSV (formatos brasileiros), chave anti-duplicidade, esquemas de lançamento | ✅ 20 testes |
+| Banco: contas, cartões, categorias (1 nível, lista inicial), lançamentos (despesa/receita/transferência/pagamento de fatura), parcelamentos, recorrências, contas a pagar/receber, orçamentos, metas e aportes; visões de saldo e fatura | ✅ aplicado; 14 testes pgTAP |
+| Telas, geração de recorrências, lembretes de vencimento, importação, relatórios | — |
+
 ## Pendências
 - Advisor de performance (INFO): chaves estrangeiras compostas sem índice próprio — irrelevante no volume de uma usuária; revisar na fase de otimização.
 - Backup semanal criptografado (`.github/workflows/backup.yml`) aguardando segredos `SUPABASE_DB_URL` e `BACKUP_PASSPHRASE`.
