@@ -11,7 +11,7 @@
 | Monorepo + `packages/core` com testes | ✅ pnpm workspaces; regras de dinheiro (centavos, parse pt-BR, parcelas) com 22 testes |
 | Expo rodando em Android e Web | 🟡 Web: export estático OK, renderizado no navegador sem erros. Android: falta build/teste em aparelho |
 | `packages/core` importado em Edge Function (Deno) | ✅ código idêntico roda no Deno (HTTP 200, mesmos resultados). Exige imports com extensão `.ts`. Cópia via `pnpm sync:core` para `supabase/functions/_shared/core`, verificada no CI |
-| Conector MCP no app Claude (Android) com OAuth | 🟡 Servidor `vyron-mcp` publicado (metadados RFC 9728 OK, 401 com `WWW-Authenticate` OK, 2 ferramentas de teste). Página `/oauth/consent` pronta. **Falta:** ligar o OAuth Server no painel do Supabase, ativar GitHub Pages e testar no app Claude (plano Pro) |
+| Conector MCP no app Claude com OAuth | ✅ 2026-12-01: conta criada, OAuth autorizado, ferramentas chamadas pelo Claude com o token do usuário (`vyron_whoami` retornou a conta; `finance_simulate_installments` calculou com @vyron/core e rejeitou formato inválido). Falta confirmar no app Android do Claude |
 | Push de confirmação no Android | — |
 | APK automático | 🟡 workflow `android-apk.yml` criado; aguardando primeira execução |
 
@@ -24,5 +24,10 @@
 - Lint (ESLint) ainda não configurado no CI — Fase 1.
 - Ícones e splash ainda são os do template do Expo — trocar pela identidade do Vyron na Fase 1.
 
+## Pendências de segurança
+- Cadastro público ainda aberto no Supabase (`disable_signup: false`) — desligar.
+- Limpar cliente OAuth duplicado e autorização pendente antiga gerados nas tentativas.
+- Remover a função `core-spike` na Fase 1.
+
 ## Próxima etapa
-Testar o APK no Android e criar o projeto Supabase para os spikes de MCP, Deno e push.
+Instalar o APK no Android; spike de push de confirmação; fechar a Fase 0 e iniciar a Fase 1.
