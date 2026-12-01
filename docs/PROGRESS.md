@@ -9,11 +9,11 @@
 | Spike | Status |
 |---|---|
 | Monorepo + `packages/core` com testes | ✅ pnpm workspaces; regras de dinheiro (centavos, parse pt-BR, parcelas) com 22 testes |
-| Expo rodando em Android e Web | 🟡 Web: export estático OK, renderizado no navegador sem erros. Android: falta build/teste em aparelho |
+| Expo rodando em Android e Web | ✅ Web OK. Android: APK instalado e aberto no aparelho da usuária em 2026-12-01; formatação de moeda pt-BR (Intl no Hermes) correta |
 | `packages/core` importado em Edge Function (Deno) | ✅ código idêntico roda no Deno (HTTP 200, mesmos resultados). Exige imports com extensão `.ts`. Cópia via `pnpm sync:core` para `supabase/functions/_shared/core`, verificada no CI |
 | Conector MCP no app Claude com OAuth | ✅ 2026-12-01: conta criada, OAuth autorizado, ferramentas chamadas pelo Claude com o token do usuário (`vyron_whoami` retornou a conta; `finance_simulate_installments` calculou com @vyron/core e rejeitou formato inválido). Falta confirmar no app Android do Claude |
 | Push de confirmação no Android | — |
-| APK automático | ✅ primeira compilação OK (40 MB, ~27 min). Falta instalar no aparelho |
+| APK automático | ✅ compilação OK (40 MB, ~27 min) e instalado no aparelho |
 
 ## Problemas e observações
 - GitHub Pages diferencia maiúsculas: o repositório é `Vyron`, então o site é `https://vitoriafrancin.github.io/Vyron/` (baseUrl `/Vyron`). O Site URL do Supabase precisa usar o mesmo caminho.
