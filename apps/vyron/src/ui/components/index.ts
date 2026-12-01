@@ -1,5 +1,13 @@
+export { BarSpark } from './BarSpark';
+export { BigNumber, splitMoney } from './BigNumber';
 export { Button } from './Button';
 export { Card } from './Card';
+export { Chip } from './Chip';
+export { Dial } from './Dial';
 export { EmptyState } from './EmptyState';
+export { Orb } from './Orb';
 export { Screen } from './Screen';
+export { TabBar } from './TabBar';
+export { Text } from './Text';
 export { TextField } from './TextField';
+export { WeekStrip, type WeekDay } from './WeekStrip';

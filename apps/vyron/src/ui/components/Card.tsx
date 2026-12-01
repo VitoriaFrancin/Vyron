@@ -1,12 +1,26 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View, type ViewStyle } from 'react-native';
 
-import { colors, fontSize, radius, space } from '@/ui/tokens';
+import { colors, glow, radius, space } from '@/ui/tokens';
 
-export function Card({ title, children }: { title?: string; children: ReactNode }) {
+import { Text } from './Text';
+
+/** Cartão grafite. `highlight` = borda petróleo com brilho (item selecionado, ação da IA). */
+export function Card({ title, right, highlight = false, children, style }: {
+  title?: string;
+  right?: ReactNode;
+  highlight?: boolean;
+  children: ReactNode;
+  style?: ViewStyle;
+}) {
   return (
-    <View style={styles.card}>
-      {title ? <Text style={styles.title}>{title}</Text> : null}
+    <View style={[styles.card, highlight && styles.highlight, style]}>
+      {title || right ? (
+        <View style={styles.header}>
+          {title ? <Text variant="overline" tone="muted">{title}</Text> : <View />}
+          {right}
+        </View>
+      ) : null}
       {children}
     </View>
   );
@@ -19,7 +33,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: radius.lg,
     padding: space.lg,
-    gap: space.sm,
+    gap: space.md,
+    boxShadow: glow.card,
   },
-  title: { color: colors.textMuted, fontSize: fontSize.xs, fontWeight: '600', letterSpacing: 1, textTransform: 'uppercase' },
+  highlight: { borderColor: colors.borderStrong, boxShadow: `${glow.card}, 0px 0px 24px rgba(43,196,216,0.12)` },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
 });

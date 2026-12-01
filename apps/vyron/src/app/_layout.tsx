@@ -1,16 +1,20 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
 import { SessionProvider, useSession } from '@/features/auth/session';
+import { fontAssets } from '@/ui/fonts';
 import { colors } from '@/ui/tokens';
 
 function RootNavigator() {
   const { session, loading } = useSession();
+  const [fontsLoaded, fontError] = useFonts(fontAssets);
 
-  if (loading) {
+  // Sem fonte (erro de carregamento) o app segue com a fonte do sistema; nunca trava.
+  if (loading || (!fontsLoaded && !fontError)) {
     return (
       <View style={{ flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' }}>
         <ActivityIndicator color={colors.accent} />
@@ -28,6 +32,8 @@ function RootNavigator() {
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="(auth)/login" />
       </Stack.Protected>
+      {/* Prévia do design system (dados ilustrativos). Remover quando o estilo estiver aplicado. */}
+      <Stack.Screen name="estilo" />
       {/* Autorização do conector do Claude: tem login próprio e funciona logada ou não. */}
       <Stack.Screen name="oauth/consent" />
     </Stack>

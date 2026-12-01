@@ -33,6 +33,7 @@
 | Advisor de segurança | ✅ só aviso de proteção contra senha vazada (recurso do plano Pro) |
 | Testes de RLS em pgTAP no CI | — |
 | App: login, sessão, navegação (shell), design system base | ✅ login (só entrar), sessão persistida, rotas protegidas, 5 abas (laterais em telas ≥1024 px), perfil com nome editável validado por @vyron/core, sair; componentes Button, Card, EmptyState, Screen, TextField. Sessão no Android em AsyncStorage — avaliar armazenamento criptografado |
+| Estética (decisão 2026-12-01): preto + azul petróleo, ciano só para a IA, Sora + Instrument Serif itálico, pílulas, números com centavos apagados, núcleo luminoso do Vyron | 🟡 tokens e componentes prontos; prévia em `/estilo` aguardando aprovação |
 | Ícone e splash do Vyron | — |
 
 ## Pendências de segurança
