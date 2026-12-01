@@ -1,13 +1,13 @@
 import type { OAuthAuthorizationDetails } from '@supabase/supabase-js';
 import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Platform, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { LoginForm } from '@/features/auth/LoginForm';
 import { supabase } from '@/lib/supabase';
-import { Button } from '@/ui/components';
-import { colors, fontSize, radius, space } from '@/ui/tokens';
+import { Button, Orb, Text } from '@/ui/components';
+import { colors, radius, space } from '@/ui/tokens';
 
 // Página de autorização OAuth do Vyron. O Supabase redireciona para cá quando o Claude
 // pede acesso (conector MCP). Login → mostra quem está pedindo → Autorizar ou Negar.
@@ -70,23 +70,30 @@ export default function OAuthConsentScreen() {
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.card}>
-        <Text style={styles.brand}>VYRON</Text>
+        <View style={styles.brandRow}>
+          <Orb size={40} />
+          <Text variant="heading" tone="accent" style={styles.wordmark}>
+            VYRON
+          </Text>
+        </View>
         {state.kind === 'loading' && <ActivityIndicator color={colors.accent} />}
-        {state.kind === 'redirecting' && <Text style={styles.body}>Voltando para o aplicativo…</Text>}
-        {state.kind === 'error' && <Text style={styles.error}>{state.message}</Text>}
+        {state.kind === 'redirecting' && <Text tone="muted">Voltando para o aplicativo…</Text>}
+        {state.kind === 'error' && <Text tone="danger">{state.message}</Text>}
         {state.kind === 'login' && <LoginForm onSignedIn={load} />}
         {state.kind === 'consent' && (
           <>
-            <Text style={styles.title}>Autorizar {state.details.client.name}?</Text>
-            <Text style={styles.body}>
+            <Text variant="title">Autorizar {state.details.client.name}?</Text>
+            <Text tone="muted">
               {state.details.client.name} poderá consultar e registrar informações no seu Vyron, como{' '}
               {state.details.user.email}. Ações financeiras e de saúde continuam exigindo sua confirmação no app.
             </Text>
-            <Text style={styles.meta}>Retorno para: {state.details.redirect_uri}</Text>
-            {state.details.scope.trim() !== '' && <Text style={styles.meta}>Permissões: {state.details.scope}</Text>}
+            <Text variant="caption" tone="faint">Retorno para: {state.details.redirect_uri}</Text>
+            {state.details.scope.trim() !== '' && <Text variant="caption" tone="faint">Permissões: {state.details.scope}</Text>}
             <View style={styles.row}>
-              <Button label="Negar" variant="secondary" onPress={() => decide(false)} />
-              <Button label="Autorizar" onPress={() => decide(true)} />
+              <Button compact label="Negar" variant="ghost" onPress={() => decide(false)} />
+              <View style={{ flex: 1 }}>
+                <Button compact label="Autorizar" onPress={() => decide(true)} />
+              </View>
             </View>
           </>
         )}
@@ -108,10 +115,7 @@ const styles = StyleSheet.create({
     padding: space.xl,
     gap: space.md,
   },
-  brand: { color: colors.accent, fontSize: fontSize.lg, fontWeight: '700', letterSpacing: 6 },
-  title: { color: colors.text, fontSize: fontSize.xl, fontWeight: '600' },
-  body: { color: colors.textMuted, fontSize: fontSize.sm, lineHeight: 20 },
-  meta: { color: colors.textMuted, fontSize: fontSize.xs },
-  error: { color: colors.danger, fontSize: fontSize.sm },
-  row: { flexDirection: 'row', gap: space.md, justifyContent: 'flex-end' },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  wordmark: { letterSpacing: 6 },
+  row: { flexDirection: 'row', gap: space.md, alignItems: 'center' },
 });

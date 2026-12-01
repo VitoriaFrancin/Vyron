@@ -32,8 +32,6 @@ function RootNavigator() {
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="(auth)/login" />
       </Stack.Protected>
-      {/* Prévia do design system (dados ilustrativos). Remover quando o estilo estiver aplicado. */}
-      <Stack.Screen name="estilo" />
       {/* Autorização do conector do Claude: tem login próprio e funciona logada ou não. */}
       <Stack.Screen name="oauth/consent" />
     </Stack>

@@ -1,21 +1,40 @@
 import type { LucideIcon } from 'lucide-react-native';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { colors, fontSize, space } from '@/ui/tokens';
+import { colors, glow, space } from '@/ui/tokens';
+
+import { Text } from './Text';
 
 /** Estado vazio honesto: diz o que vai existir aqui e quando, sem dados de exemplo. */
 export function EmptyState({ icon: Icon, title, description }: { icon: LucideIcon; title: string; description: string }) {
   return (
     <View style={styles.wrap} accessible accessibilityLabel={`${title}. ${description}`}>
-      <Icon color={colors.accent} size={32} strokeWidth={1.5} />
-      <Text style={styles.title}>{title}</Text>
-      <Text style={styles.description}>{description}</Text>
+      <View style={styles.icon}>
+        <Icon color={colors.petrolLight} size={28} strokeWidth={1.5} />
+      </View>
+      <Text variant="heading" style={styles.center}>
+        {title}
+      </Text>
+      <Text tone="muted" style={[styles.center, styles.description]}>
+        {description}
+      </Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   wrap: { alignItems: 'center', gap: space.md, paddingVertical: space.xxxl, paddingHorizontal: space.xl },
-  title: { color: colors.text, fontSize: fontSize.lg, fontWeight: '600', textAlign: 'center' },
-  description: { color: colors.textMuted, fontSize: fontSize.sm, lineHeight: 20, textAlign: 'center', maxWidth: 420 },
+  icon: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: colors.petrolDeep,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+    alignItems: 'center',
+    justifyContent: 'center',
+    boxShadow: glow.primary,
+  },
+  center: { textAlign: 'center' },
+  description: { maxWidth: 420 },
 });

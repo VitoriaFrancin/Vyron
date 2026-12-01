@@ -1,9 +1,7 @@
 import { useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
 
 import { supabase } from '@/lib/supabase';
-import { Button, TextField } from '@/ui/components';
-import { colors, fontSize } from '@/ui/tokens';
+import { Button, Text, TextField } from '@/ui/components';
 
 // Só entrar: o cadastro público fica desligado (uso pessoal). Contas novas são criadas pelo painel.
 export function LoginForm({ onSignedIn }: { onSignedIn?: () => void }) {
@@ -29,7 +27,7 @@ export function LoginForm({ onSignedIn }: { onSignedIn?: () => void }) {
 
   return (
     <>
-      <Text style={styles.title}>Entrar</Text>
+      <Text variant="title">Entrar</Text>
       <TextField
         label="E-mail"
         autoCapitalize="none"
@@ -48,13 +46,12 @@ export function LoginForm({ onSignedIn }: { onSignedIn?: () => void }) {
         onChangeText={setPassword}
         onSubmitEditing={submit}
       />
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {error ? (
+        <Text variant="label" tone="danger">
+          {error}
+        </Text>
+      ) : null}
       <Button label="Entrar" onPress={submit} disabled={!canSubmit} loading={busy} />
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  title: { color: colors.text, fontSize: fontSize.xl, fontWeight: '600' },
-  error: { color: colors.danger, fontSize: fontSize.sm },
-});

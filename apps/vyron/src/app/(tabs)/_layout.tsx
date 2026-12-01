@@ -2,23 +2,31 @@ import { Tabs } from 'expo-router';
 import { CalendarDays, HeartPulse, House, Sparkles, Wallet } from 'lucide-react-native';
 import { useWindowDimensions } from 'react-native';
 
-import { colors } from '@/ui/tokens';
+import { TabBar } from '@/ui/components';
+import { colors, fonts } from '@/ui/tokens';
 
 export default function TabsLayout() {
   const { width } = useWindowDimensions();
-  const wide = width >= 1024; // desktop/tablet: navegação lateral
+  const wide = width >= 1024; // desktop/tablet: navegação lateral; celular: barra flutuante
 
   return (
     <Tabs
+      {...(wide ? {} : { tabBar: (props) => <TabBar {...props} /> })}
       screenOptions={{
         headerShown: false,
-        tabBarPosition: wide ? 'left' : 'bottom',
-        tabBarVariant: wide ? 'material' : 'uikit',
-        tabBarLabelPosition: wide ? 'beside-icon' : 'below-icon',
-        tabBarActiveTintColor: colors.accent,
-        tabBarInactiveTintColor: colors.textMuted,
-        tabBarStyle: { backgroundColor: colors.surface1, borderColor: colors.border, ...(wide ? { width: 232 } : null) },
         sceneStyle: { backgroundColor: colors.bg },
+        ...(wide
+          ? {
+              tabBarPosition: 'left' as const,
+              tabBarVariant: 'material' as const,
+              tabBarLabelPosition: 'beside-icon' as const,
+              tabBarActiveTintColor: colors.text,
+              tabBarInactiveTintColor: colors.textMuted,
+              tabBarActiveBackgroundColor: colors.petrolDeep,
+              tabBarLabelStyle: { fontFamily: fonts.medium },
+              tabBarStyle: { backgroundColor: colors.surface1, borderColor: colors.border, width: 232 },
+            }
+          : {}),
       }}
     >
       <Tabs.Screen name="index" options={{ title: 'Início', tabBarIcon: ({ color, size }) => <House color={color} size={size} /> }} />

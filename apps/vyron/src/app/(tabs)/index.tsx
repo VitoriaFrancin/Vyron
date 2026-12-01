@@ -1,11 +1,11 @@
 import { formatLongDate, greetingFor } from '@vyron/core';
 import { Link } from 'expo-router';
 import { CircleUserRound } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 
 import { useProfile } from '@/features/profile/useProfile';
-import { Card, Screen } from '@/ui/components';
-import { colors, fontSize, space } from '@/ui/tokens';
+import { Card, Screen, Text } from '@/ui/components';
+import { colors, radius } from '@/ui/tokens';
 
 export default function HomeScreen() {
   const profile = useProfile();
@@ -15,36 +15,37 @@ export default function HomeScreen() {
 
   return (
     <Screen
+      subtitle={formatLongDate(now, tz)}
+      title={`${greetingFor(now, tz)}${name ? `, ${name}` : ''}`}
       right={
         <Link href="/perfil" asChild>
-          <Pressable accessibilityRole="button" accessibilityLabel="Abrir perfil" hitSlop={12}>
-            <CircleUserRound color={colors.textMuted} size={28} />
+          <Pressable accessibilityRole="button" accessibilityLabel="Abrir perfil" hitSlop={12} style={styles.avatar}>
+            <CircleUserRound color={colors.textMuted} size={22} />
           </Pressable>
         </Link>
       }
-      title={`${greetingFor(now, tz)}${name ? `, ${name}` : ''}`}
     >
-      <Text style={styles.date}>{formatLongDate(now, tz)}</Text>
-
       {profile.isError ? (
         <Card title="Erro">
-          <Text style={styles.error}>Não foi possível carregar seu perfil. Verifique a conexão.</Text>
+          <Text tone="danger">Não foi possível carregar seu perfil. Verifique a conexão.</Text>
         </Card>
       ) : null}
 
       {profile.data && !name ? (
-        <Card title="Primeiro passo">
-          <Text style={styles.body}>Como o Vyron deve te chamar?</Text>
+        <Card highlight title="Primeiro passo">
+          <Text>Como o Vyron deve te chamar?</Text>
           <Link href="/perfil" style={styles.link}>
-            Definir nome no perfil
+            <Text variant="label" tone="accent">
+              Definir nome no perfil →
+            </Text>
           </Link>
         </Card>
       ) : null}
 
       <Card title="Em construção">
-        <Text style={styles.body}>
-          Esta tela vai reunir agenda, tarefas, treino, refeições, medicamentos, finanças, hábitos e metas do dia. Cada
-          bloco aparece aqui quando o módulo correspondente ficar pronto — começando pelo Planner, na Fase 2.
+        <Text tone="muted">
+          Aqui vão aparecer agenda, tarefas, treino, refeições, medicamentos, finanças, hábitos e metas do dia — cada
+          bloco quando o módulo ficar pronto, começando pelo Planner, na Fase 2.
         </Text>
       </Card>
     </Screen>
@@ -52,8 +53,15 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  date: { color: colors.textMuted, fontSize: fontSize.md, marginTop: -space.sm },
-  body: { color: colors.text, fontSize: fontSize.md, lineHeight: 22 },
-  error: { color: colors.danger, fontSize: fontSize.sm },
-  link: { color: colors.primary, fontSize: fontSize.md, fontWeight: '600', paddingVertical: space.xs },
+  avatar: {
+    width: 44,
+    height: 44,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface2,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  link: { paddingVertical: 4 },
 });

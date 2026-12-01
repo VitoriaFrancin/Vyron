@@ -1,18 +1,33 @@
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors, fontSize, space } from '@/ui/tokens';
+import { colors, space } from '@/ui/tokens';
 
-export function Screen({ title, right, children }: { title?: string; right?: ReactNode; children: ReactNode }) {
+import { Text } from './Text';
+
+/** Tela padrão: título grande, rolagem e espaço para a barra flutuante no rodapé. */
+export function Screen({ title, subtitle, right, children }: {
+  title?: string;
+  subtitle?: string;
+  right?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {title ? (
           <View style={styles.header}>
-            <Text style={styles.title} accessibilityRole="header">
-              {title}
-            </Text>
+            <View style={styles.titles}>
+              {subtitle ? (
+                <Text variant="label" tone="muted">
+                  {subtitle}
+                </Text>
+              ) : null}
+              <Text variant="display" accessibilityRole="header">
+                {title}
+              </Text>
+            </View>
             {right}
           </View>
         ) : null}
@@ -24,7 +39,8 @@ export function Screen({ title, right, children }: { title?: string; right?: Rea
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
-  content: { padding: space.lg, gap: space.lg, width: '100%', maxWidth: 960, alignSelf: 'center' },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md },
-  title: { color: colors.text, fontSize: fontSize.xxl, fontWeight: '700' },
+  // paddingBottom deixa o conteúdo livre da barra de abas flutuante
+  content: { padding: space.lg, paddingBottom: 120, gap: space.lg, width: '100%', maxWidth: 960, alignSelf: 'center' },
+  header: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: space.md },
+  titles: { flex: 1, gap: space.xs },
 });
