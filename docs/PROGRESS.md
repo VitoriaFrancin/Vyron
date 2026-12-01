@@ -8,11 +8,17 @@
 ## Fase 0 — Spikes — 🔄 em andamento
 | Spike | Status |
 |---|---|
-| Monorepo + `packages/core` com testes | — |
-| Expo rodando em Android e Web | — |
+| Monorepo + `packages/core` com testes | ✅ pnpm workspaces; regras de dinheiro (centavos, parse pt-BR, parcelas) com 22 testes |
+| Expo rodando em Android e Web | 🟡 Web: export estático OK, renderizado no navegador sem erros. Android: falta build/teste em aparelho |
 | `packages/core` importado em Edge Function (Deno) | bloqueado: projeto Supabase |
 | Conector MCP no app Claude (Android) com OAuth | bloqueado: projeto Supabase + plano Claude |
 | Push de confirmação no Android | bloqueado: projeto Supabase |
 
+## Problemas e observações
+- Bundle web da tela inicial ~544 KB: o `zod` completo entra no bundle do app. Avaliar `zod/mini` no app na Fase 1.
+- `expo-doctor`: 2 verificações não rodaram (sem acesso a exp.host no ambiente de desenvolvimento), não são falhas do projeto.
+- Lint (ESLint) ainda não configurado no CI — Fase 1.
+- Ícones e splash ainda são os do template do Expo — trocar pela identidade do Vyron na Fase 1.
+
 ## Próxima etapa
-Ver tabela acima.
+Testar o APK no Android e criar o projeto Supabase para os spikes de MCP, Deno e push.
