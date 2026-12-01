@@ -11,3 +11,8 @@ export * from './domain/planner/reminders.ts';
 export * from './domain/planner/ical.ts';
 export * from './domain/habits/habits.ts';
 export * from './domain/summary.ts';
+export * from './domain/finance/budget.ts';
+export * from './domain/finance/cards.ts';
+export * from './domain/finance/recurrence.ts';
+export * from './domain/finance/schemas.ts';
+export * from './domain/finance/statement-import.ts';
