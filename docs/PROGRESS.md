@@ -37,7 +37,19 @@
 | Estética (decisão 2026-12-01): preto + azul petróleo, ciano só para a IA, Sora + Instrument Serif itálico, pílulas, números com centavos apagados, núcleo luminoso do Vyron | ✅ aprovado e aplicado em todas as telas; barra de abas flutuante no celular, menu lateral no desktop |
 | Ícone e splash do Vyron | ✅ núcleo petróleo/ciano (ícone, ícone adaptativo Android, splash, favicon). Acabamento animado do núcleo fica para o final |
 
+## Fase 2 — Planner — 🔄 em andamento
+| Item | Status |
+|---|---|
+| Banco: projetos, tarefas/subtarefas, histórico de status, eventos (RRULE), exceções, lembretes, agendas externas | ✅ migration `20261202090000_planner.sql` aplicada; 16 testes pgTAP no CI |
+| Regras de domínio em @vyron/core (recorrência, agenda do dia/semana/mês, prioridades) | — |
+| Telas: Dia (tarefas + agenda), projetos, edição | — |
+| Lembretes por notificação | — |
+| Leitura do Google Calendar (iCal) | — |
+| Ferramentas MCP do Planner + permissões por módulo | — |
+
 ## Pendências
+- Advisor de performance (INFO): chaves estrangeiras compostas sem índice próprio — irrelevante no volume de uma usuária; revisar na fase de otimização.
+- Backup semanal criptografado (`.github/workflows/backup.yml`) aguardando segredos `SUPABASE_DB_URL` e `BACKUP_PASSPHRASE`.
 - Proteção contra senhas vazadas: recurso do plano Pro do Supabase (migrar antes de dados reais).
 - Função `core-spike` removida do repositório; a versão publicada pode ser apagada no painel (inofensiva: só cálculo, exige login).
 - Migrar o projeto Supabase para o plano Pro antes de guardar dados reais (backup diário).
