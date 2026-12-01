@@ -1,6 +1,6 @@
 name: Web (GitHub Pages)
 
-# Publica a versão web em https://vitoriafrancin.github.io/vyron/
+# Publica a versão web em https://vitoriafrancin.github.io/Vyron/
 # Inclui a página /oauth/consent usada no login do conector do Claude.
 on:
   push:

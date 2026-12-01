@@ -16,6 +16,7 @@
 | APK automático | 🟡 workflow `android-apk.yml` criado; aguardando primeira execução |
 
 ## Problemas e observações
+- GitHub Pages diferencia maiúsculas: o repositório é `Vyron`, então o site é `https://vitoriafrancin.github.io/Vyron/` (baseUrl `/Vyron`). O Site URL do Supabase precisa usar o mesmo caminho.
 - O ambiente de desenvolvimento na nuvem não acessa `*.supabase.co` diretamente; testes de funções feitos via `pg_net` de dentro do banco.
 - Projeto Supabase: `vyron` (ref `tglsdglvebfipptwcxcx`, sa-east-1, plano gratuito). Migrar para Pro antes de dados reais.
 - Bundle web da tela inicial ~544 KB: o `zod` completo entra no bundle do app. Avaliar `zod/mini` no app na Fase 1.
