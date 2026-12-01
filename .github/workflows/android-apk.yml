@@ -1,0 +1,46 @@
+name: Android APK
+
+# Gera um APK instalável (uso pessoal, assinado com a chave de debug do template Expo).
+# Baixe em: Actions → Android APK → execução → Artifacts → vyron-apk.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/vyron/**"
+      - "packages/**"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/android-apk.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - run: pnpm install --frozen-lockfile
+      - name: Gerar projeto Android nativo
+        working-directory: apps/vyron
+        run: npx expo prebuild --platform android --no-install
+      - name: Compilar APK
+        working-directory: apps/vyron/android
+        run: ./gradlew assembleRelease --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vyron-apk
+          path: apps/vyron/android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 30

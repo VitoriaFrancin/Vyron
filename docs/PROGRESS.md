@@ -10,9 +10,10 @@
 |---|---|
 | Monorepo + `packages/core` com testes | ✅ pnpm workspaces; regras de dinheiro (centavos, parse pt-BR, parcelas) com 22 testes |
 | Expo rodando em Android e Web | 🟡 Web: export estático OK, renderizado no navegador sem erros. Android: falta build/teste em aparelho |
-| `packages/core` importado em Edge Function (Deno) | bloqueado: projeto Supabase |
-| Conector MCP no app Claude (Android) com OAuth | bloqueado: projeto Supabase + plano Claude |
-| Push de confirmação no Android | bloqueado: projeto Supabase |
+| `packages/core` importado em Edge Function (Deno) | — (projeto Supabase `vyron` criado em sa-east-1, plano gratuito) |
+| Conector MCP no app Claude (Android) com OAuth | — (plano Claude: Pro) |
+| Push de confirmação no Android | — |
+| APK automático | 🟡 workflow `android-apk.yml` criado; aguardando primeira execução |
 
 ## Problemas e observações
 - Bundle web da tela inicial ~544 KB: o `zod` completo entra no bundle do app. Avaliar `zod/mini` no app na Fase 1.
