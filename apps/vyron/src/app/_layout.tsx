@@ -1,18 +1,47 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useState } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 
+import { SessionProvider, useSession } from '@/features/auth/session';
 import { colors } from '@/ui/tokens';
 
-export default function RootLayout() {
+function RootNavigator() {
+  const { session, loading } = useSession();
+
+  if (loading) {
+    return (
+      <View style={{ flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' }}>
+        <ActivityIndicator color={colors.accent} />
+      </View>
+    );
+  }
+
+  const signedIn = session !== null;
   return (
-    <>
-      <StatusBar style="light" />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: colors.bg },
-        }}
-      />
-    </>
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
+      <Stack.Protected guard={signedIn}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="perfil" options={{ presentation: 'modal' }} />
+      </Stack.Protected>
+      <Stack.Protected guard={!signedIn}>
+        <Stack.Screen name="(auth)/login" />
+      </Stack.Protected>
+      {/* Autorização do conector do Claude: tem login próprio e funciona logada ou não. */}
+      <Stack.Screen name="oauth/consent" />
+    </Stack>
+  );
+}
+
+export default function RootLayout() {
+  const [queryClient] = useState(() => new QueryClient({ defaultOptions: { queries: { staleTime: 60_000 } } }));
+  return (
+    <QueryClientProvider client={queryClient}>
+      <SessionProvider>
+        <StatusBar style="light" />
+        <RootNavigator />
+      </SessionProvider>
+    </QueryClientProvider>
   );
 }

@@ -1,7 +1,7 @@
 name: Android APK
 
 # Gera um APK instalável (uso pessoal, assinado com a chave de debug do template Expo).
-# Baixe em: Actions → Android APK → execução → Artifacts → vyron-apk.
+# Download direto (sem login): https://github.com/VitoriaFrancin/Vyron/releases/latest/download/vyron.apk
 on:
   push:
     branches: [main]
@@ -11,6 +11,9 @@ on:
       - "pnpm-lock.yaml"
       - ".github/workflows/android-apk.yml"
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 concurrency:
   group: android-apk-${{ github.ref }}
@@ -41,9 +44,20 @@ jobs:
         run: npx expo prebuild --platform android --no-install
       - name: Compilar APK
         working-directory: apps/vyron/android
-        run: ./gradlew assembleRelease --no-daemon
+        # Só arm64-v8a (praticamente todos os Android atuais): compila bem mais rápido.
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a
+      - name: Renomear APK
+        run: cp apps/vyron/android/app/build/outputs/apk/release/app-release.apk vyron.apk
       - uses: actions/upload-artifact@v4
         with:
           name: vyron-apk
-          path: apps/vyron/android/app/build/outputs/apk/release/app-release.apk
+          path: vyron.apk
           retention-days: 30
+      - name: Publicar como release (link fixo de download)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: Vyron APK ${{ github.run_number }}
+          body: "Build automático de ${{ github.sha }}. Uso pessoal — assinado com chave de desenvolvimento."
+          files: vyron.apk
+          make_latest: true

@@ -11,7 +11,7 @@
 | Monorepo + `packages/core` com testes | ✅ pnpm workspaces; regras de dinheiro (centavos, parse pt-BR, parcelas) com 22 testes |
 | Expo rodando em Android e Web | ✅ Web OK. Android: APK instalado e aberto no aparelho da usuária em 2026-12-01; formatação de moeda pt-BR (Intl no Hermes) correta |
 | `packages/core` importado em Edge Function (Deno) | ✅ código idêntico roda no Deno (HTTP 200, mesmos resultados). Exige imports com extensão `.ts`. Cópia via `pnpm sync:core` para `supabase/functions/_shared/core`, verificada no CI |
-| Conector MCP no app Claude com OAuth | ✅ 2026-12-01: conta criada, OAuth autorizado, ferramentas chamadas pelo Claude com o token do usuário (`vyron_whoami` retornou a conta; `finance_simulate_installments` calculou com @vyron/core e rejeitou formato inválido). Falta confirmar no app Android do Claude |
+| Conector MCP no app Claude com OAuth | ✅ 2026-12-01: conta criada, OAuth autorizado, ferramentas chamadas pelo Claude com o token do usuário (`vyron_whoami` retornou a conta; `finance_simulate_installments` calculou com @vyron/core e rejeitou formato inválido). Confirmado também no app Claude para Android (2026-12-01) |
 | Push de confirmação no Android | — |
 | APK automático | ✅ compilação OK (40 MB, ~27 min) e instalado no aparelho |
 
@@ -32,7 +32,7 @@
 | Auditoria grava ator a partir do token (não do pedido) | ✅ testado |
 | Advisor de segurança | ✅ só aviso de proteção contra senha vazada (recurso do plano Pro) |
 | Testes de RLS em pgTAP no CI | — |
-| App: login, sessão, navegação (shell), design system base | — |
+| App: login, sessão, navegação (shell), design system base | ✅ login (só entrar), sessão persistida, rotas protegidas, 5 abas (laterais em telas ≥1024 px), perfil com nome editável validado por @vyron/core, sair; componentes Button, Card, EmptyState, Screen, TextField. Sessão no Android em AsyncStorage — avaliar armazenamento criptografado |
 | Ícone e splash do Vyron | — |
 
 ## Pendências de segurança
