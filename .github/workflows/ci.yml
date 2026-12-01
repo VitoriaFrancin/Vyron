@@ -25,3 +25,16 @@ jobs:
         run: pnpm sync:core && git diff --exit-code supabase/functions/_shared
       - name: Build web
         run: pnpm --filter @vyron/app export:web
+
+  database:
+    name: Banco (migrations + pgTAP)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Subir Postgres local com as migrations
+        run: supabase db start
+      - name: Testes de RLS
+        run: supabase test db

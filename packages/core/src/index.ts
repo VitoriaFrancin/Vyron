@@ -2,3 +2,4 @@
 // Regra: TypeScript puro. Proibido importar React, React Native, Node ou Deno aqui.
 export * from './domain/money/money.ts';
 export * from './domain/profile/profile.ts';
+export * from './utils/chunks.ts';

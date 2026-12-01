@@ -1,6 +1,7 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
 import { Platform } from 'react-native';
+
+import { secureSessionStorage } from './secureStorage';
 
 // Chave publicável (sb_publishable_...): feita para ficar no app. A proteção dos dados é a RLS.
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
@@ -12,8 +13,8 @@ if (!url || !publishableKey) {
 
 export const supabase = createClient(url, publishableKey, {
   auth: {
-    // Web usa localStorage (padrão). Android usa AsyncStorage; trocar por armazenamento seguro na Fase 1.
-    ...(Platform.OS === 'web' ? {} : { storage: AsyncStorage }),
+    // Web usa localStorage (padrão). Android: sessão criptografada pelo Keystore.
+    ...(Platform.OS === 'web' ? {} : { storage: secureSessionStorage }),
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: Platform.OS === 'web',

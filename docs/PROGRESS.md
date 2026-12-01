@@ -5,14 +5,14 @@
 - Decisões: uso pessoal; Android + web; sem offline; Google Calendar por iCal; voz no final; IA via conector MCP (assinatura Claude); finanças manual + OFX/CSV; IA a partir da Fase 2.
 - Repositórios de referência analisados: MayconMeneses/Jarvis (sem licença — só ideias), maddog42000/jarvis (MIT — trechos Android reaproveitáveis com atribuição).
 
-## Fase 0 — Spikes — 🔄 em andamento
+## Fase 0 — Spikes — ✅ concluída (2026-12-01)
 | Spike | Status |
 |---|---|
 | Monorepo + `packages/core` com testes | ✅ pnpm workspaces; regras de dinheiro (centavos, parse pt-BR, parcelas) com 22 testes |
 | Expo rodando em Android e Web | ✅ Web OK. Android: APK instalado e aberto no aparelho da usuária em 2026-12-01; formatação de moeda pt-BR (Intl no Hermes) correta |
 | `packages/core` importado em Edge Function (Deno) | ✅ código idêntico roda no Deno (HTTP 200, mesmos resultados). Exige imports com extensão `.ts`. Cópia via `pnpm sync:core` para `supabase/functions/_shared/core`, verificada no CI |
 | Conector MCP no app Claude com OAuth | ✅ 2026-12-01: conta criada, OAuth autorizado, ferramentas chamadas pelo Claude com o token do usuário (`vyron_whoami` retornou a conta; `finance_simulate_installments` calculou com @vyron/core e rejeitou formato inválido). Confirmado também no app Claude para Android (2026-12-01) |
-| Push de confirmação no Android | 🟡 Código pronto: tabela `push_tokens` (RLS, só o app registra), registro do aparelho no Perfil, função `push-test` enviando direto pelo FCM HTTP v1 (sem serviço intermediário). **Falta:** projeto Firebase + segredos `GOOGLE_SERVICES_JSON` (GitHub) e `FCM_SERVICE_ACCOUNT` (Supabase) |
+| Push de confirmação no Android | ✅ Notificação de teste recebida no aparelho (2026-12-01). tabela `push_tokens` (RLS, só o app registra), registro do aparelho no Perfil, função `push-test` enviando direto pelo FCM HTTP v1 (sem serviço intermediário). Segredos: `GOOGLE_SERVICES_JSON` (GitHub), `FCM_SERVICE_ACCOUNT` (Supabase) |
 | APK automático | ✅ compilação OK (40 MB, ~27 min) e instalado no aparelho |
 
 ## Problemas e observações
@@ -24,22 +24,23 @@
 - Lint (ESLint) ainda não configurado no CI — Fase 1.
 - Ícones e splash ainda são os do template do Expo — trocar pela identidade do Vyron na Fase 1.
 
-## Fase 1 — Fundação — 🔄 em andamento
+## Fase 1 — Fundação — ✅ concluída (2026-12-01)
 | Item | Status |
 |---|---|
 | Banco: profiles, user_preferences, consents, ai_module_permissions, audit_logs, ai_tool_calls, ai_pending_actions | ✅ migration `20261201200000_fundacao.sql` aplicada; RLS em todas |
 | IA não pode autoconfirmar ações, mudar permissões nem consentimentos (claim `client_id`) | ✅ testado (`supabase/tests/rls_fundacao.sql`) |
 | Auditoria grava ator a partir do token (não do pedido) | ✅ testado |
 | Advisor de segurança | ✅ só aviso de proteção contra senha vazada (recurso do plano Pro) |
-| Testes de RLS em pgTAP no CI | — |
+| Testes de RLS em pgTAP no CI | ✅ `supabase/tests/database/rls_fundacao.test.sql` (17 testes), job **Banco** no CI |
+| Sessão criptografada no Android | ✅ expo-secure-store (Keystore) em pedaços de 1,8 KB; migração automática da sessão antiga |
 | App: login, sessão, navegação (shell), design system base | ✅ login (só entrar), sessão persistida, rotas protegidas, 5 abas (laterais em telas ≥1024 px), perfil com nome editável validado por @vyron/core, sair; componentes Button, Card, EmptyState, Screen, TextField. Sessão no Android em AsyncStorage — avaliar armazenamento criptografado |
 | Estética (decisão 2026-12-01): preto + azul petróleo, ciano só para a IA, Sora + Instrument Serif itálico, pílulas, números com centavos apagados, núcleo luminoso do Vyron | ✅ aprovado e aplicado em todas as telas; barra de abas flutuante no celular, menu lateral no desktop |
 | Ícone e splash do Vyron | ✅ núcleo petróleo/ciano (ícone, ícone adaptativo Android, splash, favicon). Acabamento animado do núcleo fica para o final |
 
-## Pendências de segurança
-- Cadastro público ainda aberto no Supabase (`disable_signup: false`) — desligar.
-- Limpar cliente OAuth duplicado e autorização pendente antiga gerados nas tentativas.
-- Remover a função `core-spike` na Fase 1.
+## Pendências
+- Proteção contra senhas vazadas: recurso do plano Pro do Supabase (migrar antes de dados reais).
+- Função `core-spike` removida do repositório; a versão publicada pode ser apagada no painel (inofensiva: só cálculo, exige login).
+- Migrar o projeto Supabase para o plano Pro antes de guardar dados reais (backup diário).
 
 ## Próxima etapa
-Instalar o APK no Android; spike de push de confirmação; fechar a Fase 0 e iniciar a Fase 1.
+Fase 2 — Planner: tarefas, projetos, subtarefas, agenda dia/semana/mês, recorrência, lembretes, leitura do Google Calendar (iCal) e as ferramentas MCP do Planner com confirmação.
