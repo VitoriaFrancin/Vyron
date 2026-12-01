@@ -38,5 +38,7 @@ jobs:
         run: supabase functions deploy vyron-mcp --no-verify-jwt --import-map supabase/functions/deno.json --use-api --remote=$PROJECT_REF --yes
       - name: reminders-dispatch
         run: supabase functions deploy reminders-dispatch --no-verify-jwt --import-map supabase/functions/deno.json --use-api --remote=$PROJECT_REF --yes
+      - name: calendar-sync
+        run: supabase functions deploy calendar-sync --no-verify-jwt --import-map supabase/functions/deno.json --use-api --remote=$PROJECT_REF --yes
       - name: push-test
         run: supabase functions deploy push-test --import-map supabase/functions/deno.json --use-api --remote=$PROJECT_REF --yes

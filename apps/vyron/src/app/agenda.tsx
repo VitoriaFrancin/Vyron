@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useTasks } from '@/features/planner/api';
+import { GoogleCalendarCard } from '@/features/planner/GoogleCalendarCard';
 import { useOccurrences } from '@/features/planner/events';
 import { useProfile } from '@/features/profile/useProfile';
 import { Button, Screen, Text } from '@/ui/components';
@@ -98,6 +99,7 @@ export default function AgendaScreen() {
         </Text>
       </View>
       {occ.isError ? <Text tone="danger">Não foi possível carregar a agenda.</Text> : null}
+      <GoogleCalendarCard />
       <Button label="Voltar" variant="secondary" icon={ArrowLeft} onPress={() => (router.canGoBack() ? router.back() : router.replace('/dia'))} />
     </Screen>
   );

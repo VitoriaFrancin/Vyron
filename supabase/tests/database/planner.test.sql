@@ -1,7 +1,7 @@
 -- Testes do Planner (pgTAP): regras de tarefas, histórico, isolamento e agenda externa.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(16);
+select plan(17);
 
 insert into auth.users (id, email, aud, role) values
   ('11111111-1111-1111-1111-111111111111', 'dona@teste.local', 'authenticated', 'authenticated'),
@@ -48,7 +48,10 @@ select throws_ok(
   '42501', null, 'histórico não pode ser forjado');
 
 -- Agenda externa e eventos
-insert into public.calendar_feeds (id, name, ical_url) values ('dddddddd-0000-0000-0000-000000000001', 'Google', 'https://calendar.google.com/x.ics');
+select throws_ok(
+  $$ insert into public.calendar_feeds (name, ical_url) values ('x', 'https://example.com/calendar/ical/x.ics') $$,
+  '23514', null, 'agenda externa só aceita endereço do Google Calendar');
+insert into public.calendar_feeds (id, name, ical_url) values ('dddddddd-0000-0000-0000-000000000001', 'Google', 'https://calendar.google.com/calendar/ical/abc%40gmail.com/private-1/basic.ics');
 select throws_ok(
   $$ insert into public.calendar_events (title, starts_at, ends_at, feed_id, external_uid)
      values ('importado', now(), now(), 'dddddddd-0000-0000-0000-000000000001', 'uid-1') $$,
