@@ -1,0 +1,16 @@
+node_modules/
+.expo/
+dist/
+web-build/
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+coverage/
+supabase/.branches/
+supabase/.temp/
+*.keystore
+*.jks
+android/
+ios/
