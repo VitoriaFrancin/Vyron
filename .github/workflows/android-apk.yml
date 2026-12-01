@@ -19,6 +19,9 @@ concurrency:
 jobs:
   apk:
     runs-on: ubuntu-24.04
+    env:
+      EXPO_PUBLIC_SUPABASE_URL: https://tglsdglvebfipptwcxcx.supabase.co
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_NsRxzNILWRBRBmFiXvKoEw_t8E0V-QI
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4

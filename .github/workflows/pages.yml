@@ -1,0 +1,53 @@
+name: Web (GitHub Pages)
+
+# Publica a versão web em https://vitoriafrancin.github.io/vyron/
+# Inclui a página /oauth/consent usada no login do conector do Claude.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/vyron/**"
+      - "packages/**"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    env:
+      # Valores públicos por natureza (URL do projeto e chave publicável). Os dados são protegidos pela RLS.
+      EXPO_PUBLIC_SUPABASE_URL: https://tglsdglvebfipptwcxcx.supabase.co
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_NsRxzNILWRBRBmFiXvKoEw_t8E0V-QI
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @vyron/app export:web
+      - name: Página 404 (rotas desconhecidas)
+        run: cp apps/vyron/dist/+not-found.html apps/vyron/dist/404.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/vyron/dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

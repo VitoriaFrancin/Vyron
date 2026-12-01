@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatBRL, MAX_CENTS, parseBRL, splitInstallments } from './money';
+import { formatBRL, MAX_CENTS, parseBRL, splitInstallments } from './money.ts';
 
 describe('parseBRL', () => {
   it.each([

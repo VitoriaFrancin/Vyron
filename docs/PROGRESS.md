@@ -10,12 +10,14 @@
 |---|---|
 | Monorepo + `packages/core` com testes | ✅ pnpm workspaces; regras de dinheiro (centavos, parse pt-BR, parcelas) com 22 testes |
 | Expo rodando em Android e Web | 🟡 Web: export estático OK, renderizado no navegador sem erros. Android: falta build/teste em aparelho |
-| `packages/core` importado em Edge Function (Deno) | — (projeto Supabase `vyron` criado em sa-east-1, plano gratuito) |
-| Conector MCP no app Claude (Android) com OAuth | — (plano Claude: Pro) |
+| `packages/core` importado em Edge Function (Deno) | ✅ código idêntico roda no Deno (HTTP 200, mesmos resultados). Exige imports com extensão `.ts`. Cópia via `pnpm sync:core` para `supabase/functions/_shared/core`, verificada no CI |
+| Conector MCP no app Claude (Android) com OAuth | 🟡 Servidor `vyron-mcp` publicado (metadados RFC 9728 OK, 401 com `WWW-Authenticate` OK, 2 ferramentas de teste). Página `/oauth/consent` pronta. **Falta:** ligar o OAuth Server no painel do Supabase, ativar GitHub Pages e testar no app Claude (plano Pro) |
 | Push de confirmação no Android | — |
 | APK automático | 🟡 workflow `android-apk.yml` criado; aguardando primeira execução |
 
 ## Problemas e observações
+- O ambiente de desenvolvimento na nuvem não acessa `*.supabase.co` diretamente; testes de funções feitos via `pg_net` de dentro do banco.
+- Projeto Supabase: `vyron` (ref `tglsdglvebfipptwcxcx`, sa-east-1, plano gratuito). Migrar para Pro antes de dados reais.
 - Bundle web da tela inicial ~544 KB: o `zod` completo entra no bundle do app. Avaliar `zod/mini` no app na Fase 1.
 - `expo-doctor`: 2 verificações não rodaram (sem acesso a exp.host no ambiente de desenvolvimento), não são falhas do projeto.
 - Lint (ESLint) ainda não configurado no CI — Fase 1.

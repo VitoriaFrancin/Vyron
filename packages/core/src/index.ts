@@ -1,3 +1,3 @@
 // @vyron/core: regras de negócio e validação compartilhadas entre app, Edge Functions e ferramentas MCP.
 // Regra: TypeScript puro. Proibido importar React, React Native, Node ou Deno aqui.
-export * from './domain/money/money';
+export * from './domain/money/money.ts';
