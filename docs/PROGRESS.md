@@ -42,8 +42,8 @@
 |---|---|
 | Banco: projetos, tarefas/subtarefas, histórico de status, eventos (RRULE), exceções, lembretes, agendas externas | ✅ migration `20261202090000_planner.sql` aplicada; 16 testes pgTAP no CI |
 | Regras de domínio em @vyron/core (recorrência, agenda do dia/semana/mês, prioridades) | ✅ fuso via Intl, RRULE (subconjunto, recusa o resto), exceções, agrupamento e rótulos de tarefas; 80 testes |
-| Telas: Dia (tarefas + agenda), projetos, edição | 🟡 Tarefas: faixa da semana, criação rápida no dia selecionado, atrasadas/hoje/sem data/concluídas, concluir com atualização otimista, edição (título, notas, data, hora, prioridade), subtarefas, exclusão com confirmação — testado no navegador com Supabase simulado. **Falta:** agenda de eventos, visão de mês, projetos |
-| Lembretes por notificação | — |
+| Telas: Dia (tarefas + agenda), projetos, edição | ✅ Agenda do dia, navegação por semana, visão do mês, eventos com repetição e exceções, projetos (escolha, filtro, gerenciamento). Antes: Tarefas: faixa da semana, criação rápida no dia selecionado, atrasadas/hoje/sem data/concluídas, concluir com atualização otimista, edição (título, notas, data, hora, prioridade), subtarefas, exclusão com confirmação — testado no navegador com Supabase simulado. |
+| Lembretes por notificação | 🟡 pg_cron (1/min) → Edge Function `reminders-dispatch` autenticada por segredo no Vault; antecedência na tarefa/evento; eventos recorrentes reagendam a próxima ocorrência. Publicação das funções via CI aguarda segredo `SUPABASE_ACCESS_TOKEN` |
 | Leitura do Google Calendar (iCal) | — |
 | Ferramentas MCP do Planner + permissões por módulo | — |
 

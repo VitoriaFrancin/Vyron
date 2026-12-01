@@ -19,6 +19,8 @@ import { ActivityIndicator, Alert, Platform, StyleSheet, View } from 'react-nati
 
 import { DateField, TimeField } from '@/features/planner/DateTimeFields';
 import { useCancelOccurrence, useDeleteEvent, useEvent, useSaveEvent } from '@/features/planner/events';
+import { ReminderPicker } from '@/features/planner/ReminderPicker';
+import { syncReminder, useInvalidateReminder, useReminderOffset } from '@/features/planner/reminders';
 import { useProfile } from '@/features/profile/useProfile';
 import { Button, Card, Chip, Screen, Text, TextField } from '@/ui/components';
 import { colors, space } from '@/ui/tokens';
@@ -57,6 +59,13 @@ export default function EventoScreen() {
   const [until, setUntil] = useState<string | null>(null);
   const [customRule, setCustomRule] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [reminder, setReminder] = useState<number | null>(null);
+  const [reminderNote, setReminderNote] = useState<string | null>(null);
+  const reminderQuery = useReminderOffset(isNew ? null : { kind: 'event', id: params.id });
+  const invalidateReminder = useInvalidateReminder();
+  useEffect(() => {
+    if (reminderQuery.data !== undefined) setReminder(reminderQuery.data);
+  }, [reminderQuery.data]);
 
   useEffect(() => {
     const e = event.data;
@@ -183,6 +192,28 @@ export default function EventoScreen() {
         )}
       </Card>
 
+      <Card>
+        <ReminderPicker value={reminder} onChange={(v) => (setReminder(v), setSaved(false))} />
+        {readOnly ? (
+          <Button
+            compact
+            variant="secondary"
+            label="Salvar lembrete"
+            onPress={async () => {
+              if (!event.data) return;
+              try {
+                const ok = await syncReminder({ kind: 'event', id: event.data.id }, reminder, event.data);
+                setReminderNote(ok ? 'Lembrete salvo.' : 'Sem próxima ocorrência para lembrar.');
+              } catch {
+                setReminderNote('Não foi possível salvar o lembrete.');
+              }
+              invalidateReminder({ kind: 'event', id: event.data.id });
+            }}
+          />
+        ) : null}
+        {reminderNote ? <Text tone="muted">{reminderNote}</Text> : null}
+      </Card>
+
       {!readOnly ? (
         <>
           {error ? <Text tone="danger">{error}</Text> : null}
@@ -194,7 +225,22 @@ export default function EventoScreen() {
             loading={save.isPending}
             onPress={() =>
               input &&
-              save.mutate({ id: isNew ? null : params.id, input }, { onSuccess: () => (isNew ? back() : setSaved(true)) })
+              save.mutate(
+                { id: isNew ? null : params.id, input },
+                {
+                  onSuccess: async (savedId) => {
+                    try {
+                      const ok = await syncReminder({ kind: 'event', id: savedId }, reminder, input);
+                      setReminderNote(ok ? null : 'Lembrete não agendado: não há próxima ocorrência.');
+                    } catch {
+                      setReminderNote('Evento salvo, mas não foi possível agendar o lembrete.');
+                    }
+                    invalidateReminder({ kind: 'event', id: savedId });
+                    if (isNew) back();
+                    else setSaved(true);
+                  },
+                },
+              )
             }
           />
         </>

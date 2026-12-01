@@ -91,12 +91,13 @@ function useInvalidate() {
 export function useSaveEvent() {
   const invalidate = useInvalidate();
   return useMutation({
-    mutationFn: async ({ id, input }: { id: string | null; input: EventInput }) => {
+    mutationFn: async ({ id, input }: { id: string | null; input: EventInput }): Promise<string> => {
       const valid = eventInputSchema.parse(input);
-      const { error } = id
-        ? await supabase.from('calendar_events').update(valid).eq('id', id)
-        : await supabase.from('calendar_events').insert(valid);
+      const { data, error } = id
+        ? await supabase.from('calendar_events').update(valid).eq('id', id).select('id').single()
+        : await supabase.from('calendar_events').insert(valid).select('id').single();
       if (error) throw error;
+      return data.id as string;
     },
     onSuccess: invalidate,
   });

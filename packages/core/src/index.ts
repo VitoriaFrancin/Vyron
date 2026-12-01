@@ -7,3 +7,4 @@ export * from './domain/planner/time.ts';
 export * from './domain/planner/recurrence.ts';
 export * from './domain/planner/tasks.ts';
 export * from './domain/planner/events.ts';
+export * from './domain/planner/reminders.ts';

@@ -7,6 +7,8 @@ import { ActivityIndicator, Alert, Platform, StyleSheet, View } from 'react-nati
 import { useCreateTask, useDeleteTask, useTask, useTasks, useUpdateTask } from '@/features/planner/api';
 import { DateField, TimeField } from '@/features/planner/DateTimeFields';
 import { ProjectPicker } from '@/features/planner/ProjectPicker';
+import { ReminderPicker } from '@/features/planner/ReminderPicker';
+import { syncReminder, useInvalidateReminder, useReminderOffset } from '@/features/planner/reminders';
 import { TaskRow } from '@/features/planner/TaskRow';
 import { useProfile } from '@/features/profile/useProfile';
 import { Button, Card, Chip, Screen, Text, TextField } from '@/ui/components';
@@ -38,6 +40,13 @@ export default function TarefaScreen() {
   const [dueDate, setDueDate] = useState<string | null>(null);
   const [dueTime, setDueTime] = useState<string | null>(null);
   const [projectId, setProjectId] = useState<string | null>(null);
+  const [reminder, setReminder] = useState<number | null>(null);
+  const [reminderNote, setReminderNote] = useState<string | null>(null);
+  const reminderQuery = useReminderOffset({ kind: 'task', id });
+  const invalidateReminder = useInvalidateReminder();
+  useEffect(() => {
+    if (reminderQuery.data !== undefined) setReminder(reminderQuery.data);
+  }, [reminderQuery.data]);
   const [subtitle, setSubtitle] = useState('');
   const [saved, setSaved] = useState(false);
 
@@ -150,13 +159,38 @@ export default function TarefaScreen() {
             }}
           />
         ) : null}
+        <ReminderPicker
+          value={reminder}
+          onChange={(v) => {
+            setReminder(v);
+            setSaved(false);
+          }}
+          hint={reminder !== null && !dueDate ? 'Defina uma data para receber o lembrete (sem hora, vale 09:00).' : null}
+        />
         {update.isError ? <Text tone="danger">Não foi possível salvar.</Text> : null}
+        {reminderNote ? <Text tone="muted">{reminderNote}</Text> : null}
         {saved ? <Text tone="success">Salvo.</Text> : null}
         <Button
           label="Salvar"
           disabled={!validation.success}
           loading={update.isPending}
-          onPress={() => update.mutate({ id, input }, { onSuccess: () => setSaved(true) })}
+          onPress={() =>
+            update.mutate(
+              { id, input },
+              {
+                onSuccess: async () => {
+                  setSaved(true);
+                  try {
+                    const ok = await syncReminder({ kind: 'task', id }, reminder, { due_date: dueDate, due_time: dueDate ? dueTime : null, timezone: tz });
+                    setReminderNote(ok ? null : 'Lembrete não agendado: o horário já passou ou a tarefa não tem data.');
+                  } catch {
+                    setReminderNote('Tarefa salva, mas não foi possível agendar o lembrete.');
+                  }
+                  invalidateReminder({ kind: 'task', id });
+                },
+              },
+            )
+          }
         />
       </Card>
 

@@ -29,6 +29,12 @@ async function ensureChannels() {
     importance: Notifications.AndroidImportance.HIGH,
     lightColor: '#2BC4D8',
   });
+  await Notifications.setNotificationChannelAsync('lembretes', {
+    name: 'Lembretes',
+    description: 'Lembretes de tarefas e compromissos.',
+    importance: Notifications.AndroidImportance.HIGH,
+    lightColor: '#4FB3C4',
+  });
 }
 
 export async function currentPermission(): Promise<'granted' | 'denied' | 'undetermined'> {
