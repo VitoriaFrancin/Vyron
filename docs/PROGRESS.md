@@ -102,6 +102,17 @@ a IA (conector do Claude) só LÊ — o banco recusa escrita de clientes OAuth.
 | Relatórios: receitas × despesas (6 meses), gastos por categoria, patrimônio (contas − cartão), previsão de 30 dias com menor saldo | ✅ |
 | Testes | core 152; pgTAP +10 (pagar/desfazer, metas, IA bloqueada) |
 
+## Fase 6 — Remédios — ✅ código completo (falta teste no APK)
+Escolhas da usuária (2026-12-02): horários fixos com dose; estoque e recompra; "Tomei/Pular" na notificação; reaviso se
+não marcar. Medidas corporais e ciclo menstrual ficam para depois. Nenhuma IA acessa saúde (nem o conector do Claude).
+
+| Item | Status |
+|---|---|
+| Core: doses por fuso (dias da semana, início/fim), dias de estoque, aviso de recompra (não avisa se o tratamento acaba antes) | ✅ 4 testes |
+| Banco: `medications`, `medication_doses`; RLS só app (OAuth não lê); consentimento `health_data` exigido para gravar; estoque desconta/devolve por gatilho; app só altera o status da dose | ✅ aplicado; 13 testes pgTAP |
+| Servidor: `reminders-dispatch` cria a dose e notifica (mensagem só de dados, categoria `dose`), reaviso único após 30 min, recompra às 9h; `dose-action` marca pelo botão com token aleatório por dose (hash no banco) | ✅ |
+| App: consentimento LGPD, doses de hoje (tomei/pular/desfazer), lista com estoque, cadastro com vários horários, "comprei mais", excluir de vez; botões da notificação via tarefa em segundo plano | ✅ testado no navegador; botões só no APK |
+
 ## Pendências
 - IA do chat: Mistral recusou (402, plano gratuito indisponível para a conta). Chat roda só no Groq, com 2 modelos (gpt-oss-120b → llama-3.3-70b). Apagar o segredo `MISTRAL_API_KEY`.
 - Advisor de performance (INFO): chaves estrangeiras compostas sem índice próprio — irrelevante no volume de uma usuária; revisar na fase de otimização.

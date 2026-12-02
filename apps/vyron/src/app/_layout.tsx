@@ -6,12 +6,16 @@ import { useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
 import { SessionProvider, useSession } from '@/features/auth/session';
+// Importado cedo de propósito: define a tarefa dos botões "Tomei/Pular" (roda mesmo com o app fechado).
+import '@/features/health/doseActions';
+import { useNotificationRouting } from '@/features/health/useNotificationRouting';
 import { fontAssets } from '@/ui/fonts';
 import { colors } from '@/ui/tokens';
 
 function RootNavigator() {
   const { session, loading } = useSession();
   const [fontsLoaded, fontError] = useFonts(fontAssets);
+  useNotificationRouting(session !== null);
 
   // Sem fonte (erro de carregamento) o app segue com a fonte do sistema; nunca trava.
   if (loading || (!fontsLoaded && !fontError)) {
@@ -47,6 +51,7 @@ function RootNavigator() {
         <Stack.Screen name="metas" />
         <Stack.Screen name="importar" />
         <Stack.Screen name="relatorios" />
+        <Stack.Screen name="remedio/[id]" />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="(auth)/login" />

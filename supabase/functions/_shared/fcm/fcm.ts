@@ -69,3 +69,37 @@ export async function sendPush(tokens: string[], msg: PushMessage): Promise<Send
     }),
   );
 }
+
+/**
+ * Mensagem só de dados: o próprio app (expo-notifications) monta a notificação. Necessário para botões de ação
+ * (categoryId) funcionarem com o app fechado. Campos lidos pelo Android: title, message, body (JSON), categoryId,
+ * channelId, tag (mesmo tag substitui a notificação anterior), color.
+ */
+export async function sendDataPush(
+  tokens: string[],
+  msg: { title: string; message: string; channelId: string; categoryId?: string; tag?: string; data?: Record<string, string> },
+): Promise<SendResult[]> {
+  const sa = serviceAccount();
+  const bearer = await accessToken(sa);
+  const url = `https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`;
+  const data: Record<string, string> = {
+    title: msg.title,
+    message: msg.message,
+    channelId: msg.channelId,
+    color: '#2BC4D8',
+    body: JSON.stringify(msg.data ?? {}),
+    ...(msg.categoryId ? { categoryId: msg.categoryId } : {}),
+    ...(msg.tag ? { tag: msg.tag } : {}),
+  };
+  return Promise.all(
+    tokens.map(async (token) => {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${bearer}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: { token, data, android: { priority: 'HIGH' } } }),
+      });
+      const text = res.ok ? '' : await res.text();
+      return { token, ok: res.ok, status: res.status, unregistered: res.status === 404 || text.includes('UNREGISTERED') };
+    }),
+  );
+}
