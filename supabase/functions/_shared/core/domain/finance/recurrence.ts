@@ -1,4 +1,4 @@
-import { type CivilDate, compareCivil, daysInMonth } from '../planner/time.ts';
+import { addDays, type CivilDate, civilFromIso, compareCivil, daysInMonth } from '../planner/time.ts';
 
 /**
  * Datas mensais num dia fixo entre duas datas (inclusive). Dia maior que o mês cai no último dia
@@ -21,4 +21,16 @@ export function monthlyDates(dayOfMonth: number, from: CivilDate, to: CivilDate,
     }
   }
   return out;
+}
+
+export type RecurringRuleTiming = { day_of_month: number; start_date: string; end_date: string | null; generated_until: string | null };
+
+/** Datas ainda não geradas de uma recorrência, do início (ou do dia seguinte ao último gerado) até `until`, inclusive. */
+export function pendingRecurrenceDates(rule: RecurringRuleTiming, until: CivilDate): CivilDate[] {
+  const start = civilFromIso(rule.start_date);
+  const end = rule.end_date ? civilFromIso(rule.end_date) : null;
+  const from = rule.generated_until ? addDays(civilFromIso(rule.generated_until), 1) : start;
+  const to = end && compareCivil(end, until) < 0 ? end : until;
+  if (compareCivil(from, to) > 0) return [];
+  return monthlyDates(rule.day_of_month, from, to, start, end);
 }

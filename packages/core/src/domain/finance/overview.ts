@@ -1,5 +1,6 @@
 import { type AvailableInput, availableToSpend, type BudgetStatus, budgetStatus } from './budget.ts';
 import { type CardCycle, statementFor } from './cards.ts';
+import { pendingRecurrenceDates, type RecurringRuleTiming } from './recurrence.ts';
 import { addDays, type CivilDate, civilToIso, daysInMonth } from '../planner/time.ts';
 
 export type OverviewTx = {
@@ -16,6 +17,7 @@ export type OverviewStatement = { card_id: string; statement_key: string; open_c
 export type OverviewBill = { kind: 'payable' | 'receivable'; amount_cents: number; due_date: string };
 export type OverviewCategory = { id: string; parent_id: string | null };
 export type OverviewBudget = { category_id: string; month: string | null; limit_cents: number };
+export type OverviewRule = RecurringRuleTiming & { type: 'expense' | 'income'; amount_cents: number; account_id: string | null; active: boolean };
 export type OverviewGoal = { monthly_plan_cents: number | null; contributed_this_month_cents: number };
 
 export type OverviewInput = {
@@ -29,6 +31,8 @@ export type OverviewInput = {
   categories: OverviewCategory[];
   budgets: OverviewBudget[];
   goals: OverviewGoal[];
+  /** Recorrências: as ocorrências do mês ainda não lançadas entram como a pagar/receber (só as de conta; as de cartão caem na fatura). */
+  recurring?: OverviewRule[];
 };
 
 const monthKey = (d: CivilDate) => `${d.year}-${String(d.month).padStart(2, '0')}`;
@@ -68,7 +72,13 @@ export function financeOverview(input: OverviewInput) {
     : null;
 
   const dueBills = input.openBills.filter((b) => b.due_date <= monthEnd);
-  const sum = (kind: OverviewBill['kind']) => dueBills.filter((b) => b.kind === kind).reduce((s, b) => s + b.amount_cents, 0);
+  const monthEndCivil = { ...today, day: daysInMonth(today.year, today.month) };
+  const recurringSum = (type: OverviewRule['type']) =>
+    (input.recurring ?? [])
+      .filter((r) => r.active && r.account_id && r.type === type)
+      .reduce((s, r) => s + r.amount_cents * pendingRecurrenceDates(r, monthEndCivil).length, 0);
+  const sum = (kind: OverviewBill['kind']) =>
+    dueBills.filter((b) => b.kind === kind).reduce((s, b) => s + b.amount_cents, 0) + recurringSum(kind === 'payable' ? 'expense' : 'income');
 
   const parts: AvailableInput = {
     accountsBalanceCents: input.balancesCents.reduce((s, b) => s + b, 0),

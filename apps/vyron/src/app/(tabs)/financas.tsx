@@ -1,16 +1,18 @@
-import { addDays, civilToIso, daysInMonth, financeOverview, formatBRL, statementFor, today as todayIn } from '@vyron/core';
+import { addDays, civilToIso, daysInMonth, financeOverview, formatBRL, statementByKey, statementFor, today as todayIn } from '@vyron/core';
 import { router } from 'expo-router';
-import { ChevronRight, CreditCard, Landmark, ListOrdered, Plus, Target } from 'lucide-react-native';
+import { BarChart3, CalendarClock, ChevronRight, CreditCard, FileUp, Landmark, ListOrdered, PiggyBank, Plus, Repeat, Target } from 'lucide-react-native';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import {
+  useAccounts,
   useBalances,
   useBudgets,
   useCards,
   useCategories,
   useGoalsThisMonth,
   useOpenBills,
+  useRecurring,
   useStatements,
   useTransactions,
 } from '@/features/finance/api';
@@ -26,7 +28,9 @@ export default function FinancasScreen() {
   const monthEnd = civilToIso({ ...today, day: daysInMonth(today.year, today.month) });
   const lastMonthStart = civilToIso({ ...addDays(monthStart, -1), day: 1 });
 
+  const accounts = useAccounts();
   const balances = useBalances();
+  const recurring = useRecurring();
   const cards = useCards();
   const statements = useStatements();
   const bills = useOpenBills();
@@ -36,7 +40,7 @@ export default function FinancasScreen() {
   const goals = useGoalsThisMonth(civilToIso(monthStart), monthEnd);
   const [showParts, setShowParts] = useState(false);
 
-  const all = [balances, cards, statements, bills, tx, categories, budgets, goals];
+  const all = [accounts, balances, recurring, cards, statements, bills, tx, categories, budgets, goals];
   const loading = all.some((q) => q.isPending);
   const failed = all.some((q) => q.isError);
 
@@ -73,9 +77,10 @@ export default function FinancasScreen() {
     );
   }
 
+  const savingsIds = new Set(accounts.data!.filter((a) => a.kind === 'savings').map((a) => a.id));
   const ov = financeOverview({
     today,
-    balancesCents: balances.data!.map((b) => b.balance_cents),
+    balancesCents: balances.data!.filter((b) => !savingsIds.has(b.account_id)).map((b) => b.balance_cents),
     cards: cards.data!.map((c) => ({ id: c.id, closingDay: c.closing_day, dueDay: c.due_day })),
     statements: statements.data!,
     openBills: bills.data!,
@@ -83,10 +88,25 @@ export default function FinancasScreen() {
     categories: categories.data!,
     budgets: budgets.data!,
     goals: goals.data!,
+    recurring: recurring.data!,
   });
   const earlyMonth = today.day < 7 && ov.parts.lastMonthVariableDailyCents === null;
   const catName = new Map(categories.data!.map((c) => [c.id, c.name]));
   const available = splitMoney(formatBRL(ov.availableCents));
+  const todayIso = civilToIso(today);
+  const in7 = civilToIso(addDays(today, 7));
+  const upcoming = [
+    ...bills.data!.filter((b) => b.due_date <= in7).map((b) => ({ key: b.id, label: b.description, date: b.due_date, cents: b.amount_cents, income: b.kind === 'receivable' })),
+    ...cards.data!.flatMap((c) =>
+      statements.data!
+        .filter((s) => s.card_id === c.id && s.open_cents > 0)
+        .map((s) => {
+          const due = statementByKey({ closingDay: c.closing_day, dueDay: c.due_day }, s.statement_key).due;
+          return { key: `${c.id}${s.statement_key}`, label: `Fatura ${c.name}`, date: civilToIso(due), cents: s.open_cents, income: false };
+        })
+        .filter((s) => s.date <= in7),
+    ),
+  ].sort((a, b) => a.date.localeCompare(b.date));
   const recent = tx.data!.filter((t) => t.date <= civilToIso(today)).slice(0, 6);
 
   return (
@@ -125,10 +145,10 @@ export default function FinancasScreen() {
         </Pressable>
         {showParts ? (
           <View style={{ gap: 4 }}>
-            <Line label="Saldo nas contas" cents={ov.parts.accountsBalanceCents} />
-            <Line label="Contas a pagar até o fim do mês" cents={-ov.parts.payablesCents} />
+            <Line label="Saldo nas contas (sem poupança)" cents={ov.parts.accountsBalanceCents} />
+            <Line label="Contas a pagar e recorrências até o fim do mês" cents={-ov.parts.payablesCents} />
             <Line label="Faturas em aberto (até a atual)" cents={-ov.parts.cardDueCents} />
-            <Line label="A receber até o fim do mês" cents={ov.parts.receivablesCents} />
+            <Line label="A receber e recorrências até o fim do mês" cents={ov.parts.receivablesCents} />
             <Line label="Aporte planejado em metas" cents={-ov.parts.goalsContributionCents} />
             <View style={styles.divider} />
             <Line label="Disponível" cents={ov.availableCents} />
@@ -140,6 +160,31 @@ export default function FinancasScreen() {
           </View>
         ) : null}
       </Card>
+
+      {upcoming.length ? (
+        <Card
+          title="Próximos vencimentos"
+          right={
+            <Pressable accessibilityRole="button" onPress={() => router.push('/vencimentos')} hitSlop={8}>
+              <Text variant="label" tone="accent">
+                Ver tudo
+              </Text>
+            </Pressable>
+          }
+        >
+          {upcoming.map((u) => (
+            <View key={u.key} style={styles.between}>
+              <View style={{ flex: 1 }}>
+                <Text numberOfLines={1}>{u.label}</Text>
+                <Text variant="caption" tone={u.date < todayIso ? 'danger' : u.date === todayIso ? 'accent' : 'faint'}>
+                  {u.date < todayIso ? 'venceu' : u.date === todayIso ? 'vence hoje' : 'vence'} {u.date.slice(8, 10)}/{u.date.slice(5, 7)}
+                </Text>
+              </View>
+              <Text tone={u.income ? 'success' : 'default'}>{formatBRL(u.cents)}</Text>
+            </View>
+          ))}
+        </Card>
+      ) : null}
 
       <Card
         title="Limites por categoria"
@@ -188,8 +233,15 @@ export default function FinancasScreen() {
         {balances.data!.map((b) => (
           <View key={b.account_id} style={styles.between}>
             <View style={styles.rowIcon}>
-              <Landmark color={colors.petrolLight} size={16} />
-              <Text>{b.name}</Text>
+              {savingsIds.has(b.account_id) ? <PiggyBank color={colors.petrolLight} size={16} /> : <Landmark color={colors.petrolLight} size={16} />}
+              <View>
+                <Text>{b.name}</Text>
+                {savingsIds.has(b.account_id) ? (
+                  <Text variant="caption" tone="faint">
+                    poupança · fora do disponível
+                  </Text>
+                ) : null}
+              </View>
             </View>
             <Text tone={b.balance_cents < 0 ? 'danger' : 'default'}>{formatBRL(b.balance_cents)}</Text>
           </View>
@@ -235,18 +287,29 @@ export default function FinancasScreen() {
 
       <View style={styles.actions}>
         <Button label="Novo lançamento" icon={Plus} onPress={() => router.push('/lancamento')} />
-        <View style={styles.between}>
-          <View style={{ flex: 1 }}>
-            <Button label="Lançamentos" variant="secondary" icon={ListOrdered} onPress={() => router.push('/lancamentos')} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Button label="Limites" variant="secondary" icon={Target} onPress={() => router.push('/orcamentos')} />
-          </View>
+        <View style={styles.grid}>
+          {NAV.map((n) => (
+            <Pressable key={n.href} accessibilityRole="button" onPress={() => router.push(n.href)} style={styles.tile}>
+              <n.icon color={colors.petrolLight} size={20} />
+              <Text variant="caption">{n.label}</Text>
+            </Pressable>
+          ))}
         </View>
       </View>
     </Screen>
   );
 }
+
+const NAV = [
+  { href: '/lancamentos', label: 'Lançamentos', icon: ListOrdered },
+  { href: '/vencimentos', label: 'Contas a pagar', icon: CalendarClock },
+  { href: '/recorrencias', label: 'Recorrências', icon: Repeat },
+  { href: '/orcamentos', label: 'Limites', icon: Target },
+  { href: '/metas', label: 'Metas', icon: PiggyBank },
+  { href: '/importar', label: 'Importar extrato', icon: FileUp },
+  { href: '/relatorios', label: 'Relatórios', icon: BarChart3 },
+  { href: '/contas', label: 'Contas e cartões', icon: Landmark },
+] as const;
 
 function Line({ label, cents }: { label: string; cents: number }) {
   return (
@@ -268,5 +331,18 @@ const styles = StyleSheet.create({
   track: { height: 6, borderRadius: radius.pill, backgroundColor: colors.surface3, overflow: 'hidden' },
   fill: { height: 6, borderRadius: radius.pill },
   actions: { gap: space.md },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  tile: {
+    width: '48%',
+    flexGrow: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    padding: space.md,
+    borderRadius: radius.md,
+    backgroundColor: colors.surface1,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
   divider: { height: 1, backgroundColor: colors.border, marginVertical: 4 },
 });

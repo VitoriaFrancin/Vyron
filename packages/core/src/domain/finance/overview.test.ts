@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
+import { civilToIso } from '../planner/time.ts';
+import { financeAlerts } from './alerts.ts';
 import { installmentRows } from './cards.ts';
+import { pendingRecurrenceDates } from './recurrence.ts';
+import { decodeStatementBytes } from './statement-import.ts';
 import { committedCardCents, financeOverview, type OverviewTx } from './overview.ts';
 
 const tx = (p: Partial<OverviewTx> & Pick<OverviewTx, 'amount_cents' | 'date'>): OverviewTx => ({
@@ -103,5 +107,83 @@ describe('installmentRows', () => {
       ['2027-02-28', '2027-03', 3_333],
       ['2027-03-31', '2027-04', 3_333],
     ]);
+  });
+});
+
+describe('pendingRecurrenceDates', () => {
+  it('gera do início até hoje, depois só o que falta', () => {
+    const rule = { day_of_month: 31, start_date: '2026-10-15', end_date: null, generated_until: null };
+    expect(pendingRecurrenceDates(rule, { year: 2026, month: 12, day: 2 }).map(civilToIso)).toEqual(['2026-10-31', '2026-11-30']);
+    expect(pendingRecurrenceDates({ ...rule, generated_until: '2026-11-30' }, { year: 2026, month: 12, day: 31 }).map(civilToIso)).toEqual(['2026-12-31']);
+    expect(pendingRecurrenceDates({ ...rule, generated_until: '2026-12-02' }, { year: 2026, month: 12, day: 2 })).toEqual([]);
+  });
+  it('respeita a data final', () => {
+    const rule = { day_of_month: 5, start_date: '2026-01-01', end_date: '2026-02-10', generated_until: null };
+    expect(pendingRecurrenceDates(rule, { year: 2026, month: 6, day: 1 }).map(civilToIso)).toEqual(['2026-01-05', '2026-02-05']);
+  });
+});
+
+const norm = (s: string) => s.replace(/\s/g, ' ');
+
+describe('financeAlerts', () => {
+  const today = { year: 2026, month: 12, day: 7 };
+  it('avisa N dias antes, no dia e no dia seguinte ao vencimento', () => {
+    const out = financeAlerts(
+      today,
+      [
+        { kind: 'payable', description: 'Aluguel', amount_cents: 180_000, due_date: '2026-12-10', remind_days_before: 3 },
+        { kind: 'payable', description: 'Luz', amount_cents: 15_000, due_date: '2026-12-07', remind_days_before: 2 },
+        { kind: 'receivable', description: 'Freela', amount_cents: 50_000, due_date: '2026-12-06', remind_days_before: null },
+        { kind: 'payable', description: 'Água', amount_cents: 9_000, due_date: '2026-12-20', remind_days_before: 1 },
+      ],
+      [],
+    );
+    expect(out.map(norm)).toEqual([
+      'Pagar Aluguel dia 10/12: R$ 1.800,00',
+      'Pagar Luz hoje: R$ 150,00',
+      'Freela (R$ 500,00) venceu ontem e não foi marcada como recebida',
+    ]);
+  });
+  it('fatura: 3 dias antes e no dia, só com valor em aberto', () => {
+    const card = { name: 'Nubank', closingDay: 3, dueDay: 10, openByKey: { '2026-12': 80_000 } };
+    expect(financeAlerts(today, [], [card]).map(norm)).toEqual(['Fatura Nubank vence dia 10/12: R$ 800,00']);
+    expect(financeAlerts({ ...today, day: 10 }, [], [card]).map(norm)).toEqual(['Fatura Nubank vence hoje: R$ 800,00']);
+    expect(financeAlerts({ ...today, day: 10 }, [], [{ ...card, openByKey: { '2026-12': 0 } }])).toEqual([]);
+  });
+});
+
+describe('financeOverview: recorrências', () => {
+  it('ocorrências ainda não lançadas no mês entram como a pagar/receber; cartão e pausadas não', () => {
+    const base = { day_of_month: 20, start_date: '2026-01-01', end_date: null, generated_until: '2026-11-20', active: true };
+    const r = financeOverview({
+      today,
+      balancesCents: [100_000],
+      cards: [],
+      statements: [],
+      openBills: [],
+      transactions: [],
+      categories: [],
+      budgets: [],
+      goals: [],
+      recurring: [
+        { ...base, type: 'expense', amount_cents: 5_000, account_id: 'a' },
+        { ...base, type: 'income', amount_cents: 30_000, account_id: 'a' },
+        { ...base, type: 'expense', amount_cents: 4_000, account_id: null },
+        { ...base, type: 'expense', amount_cents: 7_000, account_id: 'a', active: false },
+        { ...base, type: 'expense', amount_cents: 9_000, account_id: 'a', generated_until: '2026-12-20' },
+      ],
+    });
+    expect(r.parts.payablesCents).toBe(5_000);
+    expect(r.parts.receivablesCents).toBe(30_000);
+    expect(r.availableCents).toBe(125_000);
+  });
+});
+
+describe('decodeStatementBytes', () => {
+  it('UTF-8 (com BOM) e Latin-1', () => {
+    const utf8 = new Uint8Array([0xef, 0xbb, 0xbf, 0x50, 0xc3, 0xa3, 0x6f]); // "Pão"
+    expect(decodeStatementBytes(utf8)).toBe('Pão');
+    expect(decodeStatementBytes(new Uint8Array([0x50, 0xe3, 0x6f]))).toBe('Pão'); // Latin-1
+    expect(decodeStatementBytes(new Uint8Array([0x93, 0x41, 0x94]))).toBe('“A”'); // Windows-1252
   });
 });

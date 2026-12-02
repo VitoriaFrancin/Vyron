@@ -114,3 +114,39 @@ export function parseCsv(text: string): { rows: ImportedTx[]; error: string | nu
 export function importKey(t: ImportedTx): string {
   return t.externalId ? `id:${t.externalId}` : `${t.date}|${t.amountCents}|${norm(t.description).replace(/\s+/g, ' ')}`;
 }
+
+/**
+ * Decodifica o arquivo do extrato. Tenta UTF-8; se houver byte inválido, usa Windows-1252/Latin-1
+ * (comum em OFX de bancos brasileiros). Sem depender de TextDecoder, que não existe em todo motor JS.
+ */
+export function decodeStatementBytes(bytes: Uint8Array): string {
+  let out = '';
+  let i = bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf ? 3 : 0;
+  const start = i;
+  while (i < bytes.length) {
+    const b = bytes[i]!;
+    let cp = -1;
+    let n = 0;
+    if (b < 0x80) (cp = b), (n = 1);
+    else if (b >= 0xc2 && b <= 0xdf) (cp = b & 0x1f), (n = 2);
+    else if (b >= 0xe0 && b <= 0xef) (cp = b & 0x0f), (n = 3);
+    else if (b >= 0xf0 && b <= 0xf4) (cp = b & 0x07), (n = 4);
+    if (cp < 0 || i + n > bytes.length) return latin1(bytes, start);
+    for (let k = 1; k < n; k++) {
+      const c = bytes[i + k]!;
+      if ((c & 0xc0) !== 0x80) return latin1(bytes, start);
+      cp = (cp << 6) | (c & 0x3f);
+    }
+    out += String.fromCodePoint(cp);
+    i += n;
+  }
+  return out;
+}
+
+// Windows-1252 nas posições 0x80–0x9F (aspas curvas, travessão, €); o resto é Latin-1.
+const CP1252: Record<number, string> = { 0x80: '€', 0x91: '‘', 0x92: '’', 0x93: '“', 0x94: '”', 0x96: '–', 0x97: '—' };
+function latin1(bytes: Uint8Array, start: number): string {
+  let out = '';
+  for (let i = start; i < bytes.length; i++) out += CP1252[bytes[i]!] ?? String.fromCharCode(bytes[i]!);
+  return out;
+}

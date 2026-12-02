@@ -125,12 +125,23 @@ export function useTransactions(from: string, to: string, filter?: { cardId?: st
   return useQuery({
     queryKey: ['fin', 'tx', from, to, filter?.cardId ?? '', filter?.statementKey ?? ''],
     queryFn: async (): Promise<Transaction[]> => {
-      let q = supabase.from('financial_transactions').select(TX_COLS).is('deleted_at', null);
-      if (filter?.cardId) q = q.eq('card_id', filter.cardId);
-      if (filter?.statementKey) q = q.eq('statement_key', filter.statementKey);
-      else q = q.gte('date', from).lte('date', to);
-      const { data, error } = await q.order('date', { ascending: false }).order('created_at', { ascending: false }).limit(1000);
-      if (error) throw error;
+      // O servidor devolve no máximo 1.000 linhas por pedido: busca em páginas.
+      const out: Transaction[] = [];
+      for (let page = 0; page < 20; page++) {
+        let q = supabase.from('financial_transactions').select(TX_COLS).is('deleted_at', null);
+        if (filter?.cardId) q = q.eq('card_id', filter.cardId);
+        if (filter?.statementKey) q = q.eq('statement_key', filter.statementKey);
+        else q = q.gte('date', from).lte('date', to);
+        const { data, error } = await q
+          .order('date', { ascending: false })
+          .order('created_at', { ascending: false })
+          .order('id')
+          .range(page * 1000, page * 1000 + 999);
+        if (error) throw error;
+        out.push(...(data as Transaction[]));
+        if (data.length < 1000) break;
+      }
+      const data = out;
       return (data as Transaction[]).map(normTx);
     },
   });
@@ -294,6 +305,230 @@ export function useSetBudget() {
           : existingId
             ? await supabase.from('budgets').update({ limit_cents: limitCents }).eq('id', existingId)
             : await supabase.from('budgets').insert({ category_id: categoryId, month: null, limit_cents: limitCents });
+      if (error) throw error;
+    },
+    onSuccess: () => invalidateFinance(qc),
+  });
+}
+
+// --- Contas a pagar/receber -------------------------------------------------------------------
+
+export type Bill = OpenBill & { category_id: string | null; remind_days_before: number | null; paid_at: string | null; account_id: string | null };
+export type BillInput = {
+  kind: 'payable' | 'receivable';
+  description: string;
+  amount_cents: number;
+  due_date: string;
+  category_id: string | null;
+  remind_days_before: number | null;
+};
+
+/** Contas em aberto + as quitadas nos últimos 60 dias. */
+export function useBills() {
+  return useQuery({
+    queryKey: ['fin', 'bills', 'all'],
+    queryFn: async (): Promise<Bill[]> => {
+      const since = new Date(Date.now() - 60 * 86400_000).toISOString();
+      const { data, error } = await supabase
+        .from('bills')
+        .select('id, kind, description, amount_cents, due_date, category_id, remind_days_before, paid_at, account_id')
+        .is('deleted_at', null)
+        .or(`paid_at.is.null,paid_at.gte.${since}`)
+        .order('due_date');
+      if (error) throw error;
+      return (data as Bill[]).map((b) => ({ ...b, amount_cents: num(b.amount_cents) }));
+    },
+  });
+}
+
+export function useSaveBill() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, input }: { id: string | null; input: BillInput }) => {
+      const { error } = id ? await supabase.from('bills').update(input).eq('id', id) : await supabase.from('bills').insert(input);
+      if (error) throw error;
+    },
+    onSuccess: () => invalidateFinance(qc),
+  });
+}
+
+export function useDeleteBill() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from('bills').update({ deleted_at: new Date().toISOString() }).eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => invalidateFinance(qc),
+  });
+}
+
+export function usePayBill() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (p: { billId: string; accountId: string; date: string; amountCents: number }) => {
+      const { error } = await supabase.rpc('pay_bill', { p_bill_id: p.billId, p_account_id: p.accountId, p_date: p.date, p_amount_cents: p.amountCents });
+      if (error) throw error;
+    },
+    onSuccess: () => invalidateFinance(qc),
+  });
+}
+
+export function useUnpayBill() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (billId: string) => {
+      const { error } = await supabase.rpc('unpay_bill', { p_bill_id: billId });
+      if (error) throw error;
+    },
+    onSuccess: () => invalidateFinance(qc),
+  });
+}
+
+// --- Recorrências -----------------------------------------------------------------------------
+
+export type RecurringRule = {
+  id: string;
+  type: 'expense' | 'income';
+  description: string;
+  amount_cents: number;
+  day_of_month: number;
+  account_id: string | null;
+  card_id: string | null;
+  category_id: string | null;
+  start_date: string;
+  end_date: string | null;
+  generated_until: string | null;
+  active: boolean;
+};
+export type RecurringInput = Omit<RecurringRule, 'id' | 'generated_until' | 'active'>;
+
+export function useRecurring() {
+  return useQuery({
+    queryKey: ['fin', 'recurring'],
+    queryFn: async (): Promise<RecurringRule[]> => {
+      const { data, error } = await supabase
+        .from('recurring_rules')
+        .select('id, type, description, amount_cents, day_of_month, account_id, card_id, category_id, start_date, end_date, generated_until, active')
+        .order('day_of_month');
+      if (error) throw error;
+      return (data as RecurringRule[]).map((r) => ({ ...r, amount_cents: num(r.amount_cents) }));
+    },
+  });
+}
+
+export function useSaveRecurring() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, input }: { id: string | null; input: RecurringInput }) => {
+      const { error } = id ? await supabase.from('recurring_rules').update(input).eq('id', id) : await supabase.from('recurring_rules').insert(input);
+      if (error) throw error;
+    },
+    onSuccess: () => invalidateFinance(qc),
+  });
+}
+
+export function useSetRecurringActive() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, active }: { id: string; active: boolean }) => {
+      const { error } = await supabase.from('recurring_rules').update({ active }).eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => invalidateFinance(qc),
+  });
+}
+
+/** Remove a recorrência. Os lançamentos já gerados ficam (perdem só o vínculo). */
+export function useDeleteRecurring() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from('recurring_rules').delete().eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => invalidateFinance(qc),
+  });
+}
+
+// --- Metas ------------------------------------------------------------------------------------
+
+export type GoalDetail = Goal & { deadline: string | null; saved_cents: number; contributions: { id: string; amount_cents: number; date: string }[] };
+
+export function useGoals() {
+  return useQuery({
+    queryKey: ['fin', 'goals', 'all'],
+    queryFn: async (): Promise<GoalDetail[]> => {
+      const { data, error } = await supabase
+        .from('savings_goals')
+        .select('id, name, target_cents, monthly_plan_cents, deadline, goal_contributions(id, amount_cents, date)')
+        .is('archived_at', null)
+        .order('created_at');
+      if (error) throw error;
+      return (data ?? []).map((g) => {
+        const contributions = ((g.goal_contributions ?? []) as { id: string; amount_cents: number; date: string }[])
+          .map((c) => ({ ...c, amount_cents: num(c.amount_cents) }))
+          .sort((a, b) => b.date.localeCompare(a.date));
+        return {
+          id: g.id,
+          name: g.name,
+          target_cents: num(g.target_cents),
+          monthly_plan_cents: g.monthly_plan_cents === null ? null : num(g.monthly_plan_cents),
+          deadline: g.deadline,
+          contributions,
+          saved_cents: contributions.reduce((s, c) => s + c.amount_cents, 0),
+        };
+      });
+    },
+  });
+}
+
+export function useSaveGoal() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, input }: { id: string | null; input: { name: string; target_cents: number; deadline: string | null; monthly_plan_cents: number | null } }) => {
+      const { error } = id ? await supabase.from('savings_goals').update(input).eq('id', id) : await supabase.from('savings_goals').insert(input);
+      if (error) throw error;
+    },
+    onSuccess: () => invalidateFinance(qc),
+  });
+}
+
+export function useArchiveGoal() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from('savings_goals').update({ archived_at: new Date().toISOString() }).eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => invalidateFinance(qc),
+  });
+}
+
+export function useAddContribution() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (p: { goalId: string; amountCents: number; date: string; fromAccount: string | null; toAccount: string | null }) => {
+      const { error } = await supabase.rpc('add_goal_contribution', {
+        p_goal_id: p.goalId,
+        p_amount_cents: p.amountCents,
+        p_date: p.date,
+        p_from_account: p.fromAccount,
+        p_to_account: p.toAccount,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => invalidateFinance(qc),
+  });
+}
+
+/** Troca a categoria de um lançamento (numa compra parcelada, de todas as parcelas). */
+export function useSetTransactionCategory() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ tx, categoryId }: { tx: Pick<Transaction, 'id' | 'installment_plan_id'>; categoryId: string | null }) => {
+      const q = supabase.from('financial_transactions').update({ category_id: categoryId });
+      const { error } = tx.installment_plan_id ? await q.eq('installment_plan_id', tx.installment_plan_id) : await q.eq('id', tx.id);
       if (error) throw error;
     },
     onSuccess: () => invalidateFinance(qc),

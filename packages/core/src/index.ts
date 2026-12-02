@@ -17,3 +17,5 @@ export * from './domain/finance/recurrence.ts';
 export * from './domain/finance/schemas.ts';
 export * from './domain/finance/statement-import.ts';
 export * from './domain/finance/overview.ts';
+export * from './domain/finance/alerts.ts';
+export * from './domain/finance/reports.ts';

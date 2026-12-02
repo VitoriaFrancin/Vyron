@@ -76,7 +76,7 @@ sugestões da IA sobre hábitos, marcar hábitos no Início.
 | Início: anel do dia, resumo do Vyron (IA 1x/dia ou local), agenda e tarefas prioritárias | ✅ |
 | IA: `habits_get_day`, `habits_log` (permissão "Rotinas e hábitos") | ✅ testes Deno |
 
-## Fase 5 — Finanças — 🔄 em andamento
+## Fase 5 — Finanças — ✅ código completo (falta teste no APK com dados reais)
 Escolhas da usuária (2026-12-03): contas com saldo, cartões e faturas, parcelamentos (sem investimentos);
 categorias/subcategorias, recorrências, contas a pagar/receber, importação OFX/CSV; orçamento por categoria,
 tags, metas de economia (sem foto de comprovante); relatórios de receitas×despesas, gastos por categoria,
@@ -95,7 +95,12 @@ a IA (conector do Claude) só LÊ — o banco recusa escrita de clientes OAuth.
 | Visão do mês (`financeOverview`): disponível, previsão, limite por categoria (inclui subcategorias; limite do mês prevalece sobre o fixo); parcelas com data mensal | ✅ 5 testes |
 | Banco: compra parcelada gravada de uma vez (`create_card_installments`, confere soma e faturas consecutivas; IA não usa) | ✅ aplicado; 6 testes pgTAP |
 | Telas: Finanças (disponível + cálculo aberto, limites, contas, fatura atual, últimos lançamentos), contas e cartões, novo lançamento (despesa/receita/transferência, cartão com parcelas e prévia das faturas, categoria/subcategoria, tags), lançamentos do mês, limites, fatura do cartão com registro de pagamento | ✅ testado no navegador com dados simulados |
-| Contas a pagar/receber, recorrências (geração), metas, importação OFX/CSV, relatórios | — próxima rodada |
+| Contas a pagar/receber: quitar/desfazer numa transação só (`pay_bill`/`unpay_bill`), aviso às 9h (N dias antes, no dia, e no dia seguinte se vencida) | ✅ |
+| Recorrências: lançadas de hora em hora pela função `finance-daily` (pg_cron), idempotente; ocorrências ainda não lançadas do mês entram no disponível; dia 31 → último dia do mês | ✅ |
+| Metas: aporte/resgate com transferência opcional para a poupança (`add_goal_contribution`); contas Poupança ficam fora do disponível; aporte mensal planejado é descontado até ser feito | ✅ |
+| Importação OFX/CSV: leitura no aparelho (UTF-8 ou Latin-1), revisão com "já importado" e "talvez duplicado", categoria sugerida pelo histórico, chave anti-duplicidade | ✅ |
+| Relatórios: receitas × despesas (6 meses), gastos por categoria, patrimônio (contas − cartão), previsão de 30 dias com menor saldo | ✅ |
+| Testes | core 152; pgTAP +10 (pagar/desfazer, metas, IA bloqueada) |
 
 ## Pendências
 - IA do chat: Mistral recusou (402, plano gratuito indisponível para a conta). Chat roda só no Groq, com 2 modelos (gpt-oss-120b → llama-3.3-70b). Apagar o segredo `MISTRAL_API_KEY`.

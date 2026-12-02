@@ -46,3 +46,5 @@ jobs:
         run: supabase functions deploy calendar-sync --no-verify-jwt --import-map supabase/functions/deno.json --use-api --remote=$PROJECT_REF --yes
       - name: push-test
         run: supabase functions deploy push-test --import-map supabase/functions/deno.json --use-api --remote=$PROJECT_REF --yes
+      - name: finance-daily
+        run: supabase functions deploy finance-daily --no-verify-jwt --import-map supabase/functions/deno.json --use-api --remote=$PROJECT_REF --yes
