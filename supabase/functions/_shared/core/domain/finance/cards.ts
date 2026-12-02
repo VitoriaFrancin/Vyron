@@ -46,3 +46,11 @@ export function installmentSchedule(cycle: CardCycle, purchase: CivilDate, total
 }
 
 export const statementLabel = (s: Statement) => `vence ${String(s.due.day).padStart(2, '0')}/${String(s.due.month).padStart(2, '0')} · fecha ${civilToIso(s.closing).slice(8, 10)}/${civilToIso(s.closing).slice(5, 7)}`;
+
+/** Linhas de uma compra parcelada: cada parcela com valor, fatura e data (mesmo dia da compra nos meses seguintes). */
+export function installmentRows(cycle: CardCycle, purchase: CivilDate, totalCents: number, count: number) {
+  return installmentSchedule(cycle, purchase, totalCents, count).map((p, i) => {
+    const ym = addMonths(purchase.year, purchase.month, i);
+    return { ...p, date: civilToIso(clampDay(ym.year, ym.month, purchase.day)) };
+  });
+}

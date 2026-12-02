@@ -92,9 +92,13 @@ a IA (conector do Claude) só LÊ — o banco recusa escrita de clientes OAuth.
 |---|---|
 | @vyron/core: fatura (fechamento/vencimento), parcelas por fatura, recorrência mensal (dia 31 → último dia), orçamento com ritmo e dia do estouro, disponível/previsão, OFX/CSV (formatos brasileiros), chave anti-duplicidade, esquemas de lançamento | ✅ 20 testes |
 | Banco: contas, cartões, categorias (1 nível, lista inicial), lançamentos (despesa/receita/transferência/pagamento de fatura), parcelamentos, recorrências, contas a pagar/receber, orçamentos, metas e aportes; visões de saldo e fatura | ✅ aplicado; 14 testes pgTAP |
-| Telas, geração de recorrências, lembretes de vencimento, importação, relatórios | — |
+| Visão do mês (`financeOverview`): disponível, previsão, limite por categoria (inclui subcategorias; limite do mês prevalece sobre o fixo); parcelas com data mensal | ✅ 5 testes |
+| Banco: compra parcelada gravada de uma vez (`create_card_installments`, confere soma e faturas consecutivas; IA não usa) | ✅ aplicado; 6 testes pgTAP |
+| Telas: Finanças (disponível + cálculo aberto, limites, contas, fatura atual, últimos lançamentos), contas e cartões, novo lançamento (despesa/receita/transferência, cartão com parcelas e prévia das faturas, categoria/subcategoria, tags), lançamentos do mês, limites, fatura do cartão com registro de pagamento | ✅ testado no navegador com dados simulados |
+| Contas a pagar/receber, recorrências (geração), metas, importação OFX/CSV, relatórios | — próxima rodada |
 
 ## Pendências
+- IA do chat: Mistral recusou (402, plano gratuito indisponível para a conta). Chat roda só no Groq, com 2 modelos (gpt-oss-120b → llama-3.3-70b). Apagar o segredo `MISTRAL_API_KEY`.
 - Advisor de performance (INFO): chaves estrangeiras compostas sem índice próprio — irrelevante no volume de uma usuária; revisar na fase de otimização.
 - Backup semanal criptografado (`.github/workflows/backup.yml`) aguardando segredos `SUPABASE_DB_URL` e `BACKUP_PASSPHRASE`.
 - Proteção contra senhas vazadas: recurso do plano Pro do Supabase (migrar antes de dados reais).
