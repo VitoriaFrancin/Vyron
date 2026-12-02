@@ -126,6 +126,17 @@ volume por grupo muscular.
 | Servidor: lembrete no horário da ficha, reagendado para o próximo dia programado; não toca se a ficha já foi feita no dia | ✅ |
 | App: Treinos (hoje, frequência com meta, fichas, últimos treinos), editor de ficha, treino ao vivo, evolução por exercício; card "Treino de hoje" em Início, Dia e Saúde | ✅ testado no navegador |
 
+## Fase 8 — Nutrição — ✅ código completo (falta teste no APK)
+Escolhas da usuária (2026-12-02): alimentos com quantidade (TACO) e refeições favoritas; meta de calorias e água; diário por
+refeição e plano alimentar da nutricionista; resumo semanal e card na tela Início. Não escolhidos: registro rápido de kcal,
+código de barras, macros como meta, lembrete de refeição, foto, cruzar com treinos.
+
+| Item | Status |
+|---|---|
+| Core: nutrientes por quantidade, soma, busca sem acento, alimento próprio pelo rótulo, refeição pelo horário, resumo semanal (médias só de dias com registro; meta ±10%) | ✅ 5 testes |
+| Banco: TACO 4ª ed. (597 alimentos, por 100 g; fonte github.com/raulfdm/taco-api, MIT) + alimentos próprios; diário com cópia dos valores; favoritas; água; metas; plano e marcações; só o app acessa | ✅ aplicado (TACO conferida por checksum); 8 testes pgTAP |
+| App: Alimentação (dia, kcal/meta, macros, água, plano com segui/não segui, refeições, favoritas), adicionar alimento (busca, porções, cadastro pelo rótulo), plano, resumo da semana; card no Início; entrada na aba Saúde | ✅ testado no navegador |
+
 ## Pendências
 - IA do chat: Mistral recusou (402, plano gratuito indisponível para a conta). Chat roda só no Groq, com 2 modelos (gpt-oss-120b → llama-3.3-70b). Apagar o segredo `MISTRAL_API_KEY`.
 - Advisor de performance (INFO): chaves estrangeiras compostas sem índice próprio — irrelevante no volume de uma usuária; revisar na fase de otimização.

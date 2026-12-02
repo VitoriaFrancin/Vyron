@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useDailySummary } from '@/features/assistant/summary';
 import { TodayWorkoutCard } from '@/features/fitness/TodayWorkoutCard';
+import { NutritionCard } from '@/features/nutrition/NutritionCard';
 import { useHabitLogs, useHabits } from '@/features/habits/api';
 import { useTasks } from '@/features/planner/api';
 import { EventRow } from '@/features/planner/EventRow';
@@ -85,6 +86,7 @@ export default function HomeScreen() {
       </Card>
 
       <TodayWorkoutCard />
+      <NutritionCard />
 
       {profile.data && !name ? (
         <Card title="Primeiro passo">

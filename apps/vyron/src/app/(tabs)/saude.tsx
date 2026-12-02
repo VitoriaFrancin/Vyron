@@ -1,6 +1,6 @@
 import { describeWeekdays, doseSlots, formatUnits, fromLocal, needsRefill, stockDaysLeft, today as todayIn } from '@vyron/core';
 import { router } from 'expo-router';
-import { Check, ChevronRight, Dumbbell, HeartPulse, Pill, Plus, ShieldCheck, Undo2, X } from 'lucide-react-native';
+import { Check, ChevronRight, Dumbbell, HeartPulse, Pill, Plus, ShieldCheck, Undo2, Utensils, X } from 'lucide-react-native';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { TodayWorkoutCard } from '@/features/fitness/TodayWorkoutCard';
@@ -188,7 +188,7 @@ function Medicines({ onRevoke }: { onRevoke: () => void }) {
         <View style={styles.rowIcon}>
           <HeartPulse color={colors.textFaint} size={16} />
           <Text variant="caption" tone="faint" style={{ flex: 1 }}>
-            Medidas corporais e ciclo chegam numa próxima fase. Nenhuma IA acessa seus dados de saúde nem seus treinos.
+            Medidas corporais e ciclo chegam numa próxima fase. Nenhuma IA acessa seus dados de saúde, treinos ou alimentação.
           </Text>
         </View>
         <Pressable
@@ -222,6 +222,16 @@ function WorkoutsSection() {
           <Text>Treinos</Text>
           <Text variant="caption" tone="faint">
             Fichas, frequência e evolução de carga
+          </Text>
+        </View>
+        <ChevronRight color={colors.textFaint} size={16} />
+      </Pressable>
+      <Pressable accessibilityRole="button" onPress={() => router.push('/alimentacao')} style={styles.nav}>
+        <Utensils color={colors.petrolLight} size={20} />
+        <View style={{ flex: 1 }}>
+          <Text>Alimentação</Text>
+          <Text variant="caption" tone="faint">
+            Diário, água, plano alimentar e semana
           </Text>
         </View>
         <ChevronRight color={colors.textFaint} size={16} />
