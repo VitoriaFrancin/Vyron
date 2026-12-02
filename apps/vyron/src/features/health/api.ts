@@ -32,6 +32,7 @@ export function useHealthConsent() {
         .select('granted')
         .eq('kind', 'health_data')
         .order('created_at', { ascending: false })
+        .order('granted', { ascending: true }) // empate: revogação vence
         .limit(1)
         .maybeSingle();
       if (error) throw error;
