@@ -21,6 +21,7 @@ export function configuredProviders(env: (k: string) => string | undefined = (k)
   const out: Provider[] = [];
   const mistral = env('MISTRAL_API_KEY');
   if (mistral) out.push({ name: 'mistral', url: 'https://api.mistral.ai/v1/chat/completions', model: env('AI_MISTRAL_MODEL') ?? 'mistral-small-latest', key: mistral });
+  else console.warn('ai provider mistral: MISTRAL_API_KEY não configurada');
   const groq = env('GROQ_API_KEY');
   if (groq) out.push({ name: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', model: env('AI_GROQ_MODEL') ?? 'openai/gpt-oss-120b', key: groq });
   return out;
@@ -73,7 +74,9 @@ export async function complete(
     } catch (e) {
       const status = e instanceof ProviderError ? e.status : 0;
       errors.push(`${p.name}:${status || (e instanceof Error ? e.name : 'erro')}`);
-      if (status === 401 || status === 403) console.error(`ai provider ${p.name}: chave inválida ou sem acesso`);
+      // Corpo de erro dos provedores não contém a chave; registramos um trecho curto para diagnóstico.
+      const detail = e instanceof ProviderError ? e.message.slice(0, 200) : e instanceof Error ? e.message.slice(0, 200) : '';
+      console.error(`ai provider ${p.name} falhou (${status || 'rede/tempo'}): ${detail}`);
     }
   }
   throw new ProviderError('todos', 503, errors.join(', ') || 'nenhum provedor configurado');
