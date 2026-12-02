@@ -1,7 +1,7 @@
 // Testes do ciclo de conversa com provedores simulados (sem rede).
 import { runTurn, toolSpecs } from '../_shared/ai/chat.ts';
 import { ALL_TOOLS, type Ctx } from '../_shared/ai/index.ts';
-import type { Provider } from '../_shared/ai/providers.ts';
+import { configuredProviders, type Provider } from '../_shared/ai/providers.ts';
 
 const providers: Provider[] = [
   { name: 'mistral', url: 'https://mistral.test', model: 'm', key: 'k1' },
@@ -101,4 +101,12 @@ Deno.test('todos os provedores fora do ar → erro', async () => {
     failed = true;
   }
   if (!failed) throw new Error('deveria falhar');
+});
+
+Deno.test('configuredProviders: sem Mistral, usa dois modelos do Groq em sequência', () => {
+  const env: Record<string, string> = { GROQ_API_KEY: 'k' };
+  const list = configuredProviders((k) => env[k]);
+  if (list.length !== 2) throw new Error(`esperado 2, veio ${list.length}`);
+  if (list[0].model !== 'openai/gpt-oss-120b' || list[1].model !== 'llama-3.3-70b-versatile') throw new Error('ordem de modelos errada');
+  if (list.some((p) => p.name !== 'groq')) throw new Error('provedor inesperado');
 });

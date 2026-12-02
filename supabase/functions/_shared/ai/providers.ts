@@ -1,5 +1,5 @@
 // Provedores de IA com API no formato OpenAI (chat completions + tools).
-// Ordem: Mistral (gratuito, com uso para treinamento DESLIGADO na conta) → Groq (reserva).
+// Ordem: Mistral (só se houver chave com plano ativo) → Groq (modelo principal) → Groq (modelo reserva).
 // Só entram os provedores com chave configurada nos segredos das Edge Functions.
 
 export type ChatMessage =
@@ -21,9 +21,15 @@ export function configuredProviders(env: (k: string) => string | undefined = (k)
   const out: Provider[] = [];
   const mistral = env('MISTRAL_API_KEY');
   if (mistral) out.push({ name: 'mistral', url: 'https://api.mistral.ai/v1/chat/completions', model: env('AI_MISTRAL_MODEL') ?? 'mistral-small-latest', key: mistral });
-  else console.warn('ai provider mistral: MISTRAL_API_KEY não configurada');
   const groq = env('GROQ_API_KEY');
-  if (groq) out.push({ name: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', model: env('AI_GROQ_MODEL') ?? 'openai/gpt-oss-120b', key: groq });
+  if (groq) {
+    const url = 'https://api.groq.com/openai/v1/chat/completions';
+    const main = env('AI_GROQ_MODEL') ?? 'openai/gpt-oss-120b';
+    // O limite gratuito do Groq é por modelo: um segundo modelo serve de reserva quando o primeiro esgota.
+    const fallback = env('AI_GROQ_FALLBACK_MODEL') ?? 'llama-3.3-70b-versatile';
+    out.push({ name: 'groq', url, model: main, key: groq });
+    if (fallback && fallback !== main) out.push({ name: 'groq', url, model: fallback, key: groq });
+  }
   return out;
 }
 
@@ -73,7 +79,7 @@ export async function complete(
       };
     } catch (e) {
       const status = e instanceof ProviderError ? e.status : 0;
-      errors.push(`${p.name}:${status || (e instanceof Error ? e.name : 'erro')}`);
+      errors.push(`${p.name}/${p.model}:${status || (e instanceof Error ? e.name : 'erro')}`);
       // Corpo de erro dos provedores não contém a chave; registramos um trecho curto para diagnóstico.
       const detail = e instanceof ProviderError ? e.message.slice(0, 200) : e instanceof Error ? e.message.slice(0, 200) : '';
       console.error(`ai provider ${p.name} falhou (${status || 'rede/tempo'}): ${detail}`);
