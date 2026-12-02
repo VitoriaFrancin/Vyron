@@ -52,6 +52,10 @@ function RootNavigator() {
         <Stack.Screen name="importar" />
         <Stack.Screen name="relatorios" />
         <Stack.Screen name="remedio/[id]" />
+        <Stack.Screen name="treinos" />
+        <Stack.Screen name="ficha/[id]" />
+        <Stack.Screen name="treino/[id]" />
+        <Stack.Screen name="exercicio/[id]" />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="(auth)/login" />

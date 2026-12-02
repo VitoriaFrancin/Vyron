@@ -1,8 +1,9 @@
 import { describeWeekdays, doseSlots, formatUnits, fromLocal, needsRefill, stockDaysLeft, today as todayIn } from '@vyron/core';
 import { router } from 'expo-router';
-import { Check, ChevronRight, HeartPulse, Pill, Plus, ShieldCheck, Undo2, X } from 'lucide-react-native';
+import { Check, ChevronRight, Dumbbell, HeartPulse, Pill, Plus, ShieldCheck, Undo2, X } from 'lucide-react-native';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
+import { TodayWorkoutCard } from '@/features/fitness/TodayWorkoutCard';
 import { type Dose, sameInstant, useDoses, useHealthConsent, useMarkDose, useMedications, useSetHealthConsent } from '@/features/health/api';
 import { useProfile } from '@/features/profile/useProfile';
 import { confirmAction } from '@/lib/confirm';
@@ -30,7 +31,8 @@ export default function SaudeScreen() {
   if (!consent.data) {
     return (
       <Screen title="Saúde">
-        <Card title="Antes de começar" highlight>
+        <WorkoutsSection />
+        <Card title="Remédios · antes de começar" highlight>
           <View style={styles.rowIcon}>
             <ShieldCheck color={colors.accent} size={22} />
             <Text variant="heading">Seus dados de saúde</Text>
@@ -77,6 +79,7 @@ function Medicines({ onRevoke }: { onRevoke: () => void }) {
         </Pressable>
       }
     >
+      <WorkoutsSection />
       {meds.isPending ? <ActivityIndicator color={colors.accent} /> : null}
       {meds.isError || doses.isError ? <Text tone="danger">Não foi possível carregar.</Text> : null}
 
@@ -185,7 +188,7 @@ function Medicines({ onRevoke }: { onRevoke: () => void }) {
         <View style={styles.rowIcon}>
           <HeartPulse color={colors.textFaint} size={16} />
           <Text variant="caption" tone="faint" style={{ flex: 1 }}>
-            Medidas corporais e ciclo chegam numa próxima fase. Nenhuma IA acessa seus dados de saúde.
+            Medidas corporais e ciclo chegam numa próxima fase. Nenhuma IA acessa seus dados de saúde nem seus treinos.
           </Text>
         </View>
         <Pressable
@@ -209,7 +212,35 @@ function Medicines({ onRevoke }: { onRevoke: () => void }) {
   );
 }
 
+function WorkoutsSection() {
+  return (
+    <>
+      <TodayWorkoutCard />
+      <Pressable accessibilityRole="button" onPress={() => router.push('/treinos')} style={styles.nav}>
+        <Dumbbell color={colors.petrolLight} size={20} />
+        <View style={{ flex: 1 }}>
+          <Text>Treinos</Text>
+          <Text variant="caption" tone="faint">
+            Fichas, frequência e evolução de carga
+          </Text>
+        </View>
+        <ChevronRight color={colors.textFaint} size={16} />
+      </Pressable>
+    </>
+  );
+}
+
 const styles = StyleSheet.create({
+  nav: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    padding: space.lg,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surface1,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
   add: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.petrol, alignItems: 'center', justifyContent: 'center' },
   rowIcon: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   dose: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: 6 },

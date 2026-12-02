@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { supabase } from '@/lib/supabase';
 
-export type ReminderTarget = { kind: 'task' | 'event' | 'habit' | 'routine'; id: string };
+export type ReminderTarget = { kind: 'task' | 'event' | 'habit' | 'routine' | 'workout'; id: string };
 
 const column = (t: ReminderTarget) => `${t.kind}_id` as const;
 

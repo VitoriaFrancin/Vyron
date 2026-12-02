@@ -113,6 +113,19 @@ não marcar. Medidas corporais e ciclo menstrual ficam para depois. Nenhuma IA a
 | Servidor: `reminders-dispatch` cria a dose e notifica (mensagem só de dados, categoria `dose`), reaviso único após 30 min, recompra às 9h; `dose-action` marca pelo botão com token aleatório por dose (hash no banco) | ✅ |
 | App: consentimento LGPD, doses de hoje (tomei/pular/desfazer), lista com estoque, cadastro com vários horários, "comprei mais", excluir de vez; botões da notificação via tarefa em segundo plano | ✅ testado no navegador; botões só no APK |
 
+## Fase 7 — Treinos — ✅ código completo (falta teste no APK)
+Escolhas da usuária (2026-12-02): musculação (séries/carga) e cardio (tempo/distância/ritmo); fichas fixas A/B/C, dias na
+semana com lembrete, biblioteca de exercícios; marcar série a série e recorde pessoal; evolução de carga, frequência
+semanal e treino na tela Início. Não escolhidos: aulas/esportes, mobilidade, registro livre sem ficha, timer de descanso,
+volume por grupo muscular.
+
+| Item | Status |
+|---|---|
+| Core: 1RM estimado (Epley, até 12 reps), recordes (carga, melhor série, distância, ritmo; a primeira vez não conta), pré-preenchimento pela última sessão, evolução por dia, frequência semanal com sequência, fichas do dia | ✅ 6 testes |
+| Banco: biblioteca (57 exercícios) + exercícios próprios, fichas, sessões, séries, meta semanal; só o app acessa (IA não lê); lembrete de treino na fila de lembretes | ✅ aplicado; 9 testes pgTAP |
+| Servidor: lembrete no horário da ficha, reagendado para o próximo dia programado; não toca se a ficha já foi feita no dia | ✅ |
+| App: Treinos (hoje, frequência com meta, fichas, últimos treinos), editor de ficha, treino ao vivo, evolução por exercício; card "Treino de hoje" em Início, Dia e Saúde | ✅ testado no navegador |
+
 ## Pendências
 - IA do chat: Mistral recusou (402, plano gratuito indisponível para a conta). Chat roda só no Groq, com 2 modelos (gpt-oss-120b → llama-3.3-70b). Apagar o segredo `MISTRAL_API_KEY`.
 - Advisor de performance (INFO): chaves estrangeiras compostas sem índice próprio — irrelevante no volume de uma usuária; revisar na fase de otimização.

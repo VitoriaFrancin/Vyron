@@ -28,12 +28,13 @@ type Reminder = {
   event_id: string | null;
   habit_id: string | null;
   routine_id: string | null;
+  workout_id: string | null;
   remind_at: string;
   offset_minutes: number;
 };
 
 /** Próximo lembrete de algo que se repete nos dias da semana, num horário local fixo. */
-async function scheduleWeekly(r: Reminder, target: { habit_id?: string; routine_id?: string }, time: string, weekdays: number[] | null, tz: string, after: Date) {
+async function scheduleWeekly(r: Reminder, target: { habit_id?: string; routine_id?: string; workout_id?: string }, time: string, weekdays: number[] | null, tz: string, after: Date) {
   const [h, m] = time.split(':').map(Number);
   const start = fromLocal({ ...today(tz, after), hour: h ?? 0, minute: m ?? 0, second: 0 }, tz);
   const next = nextOccurrenceStart({ startsAt: start, endsAt: start, timezone: tz, rrule: weekdaysToRRule(weekdays) }, 0, after);
@@ -177,7 +178,7 @@ Deno.serve(async (req) => {
 
   const { data: due, error } = await admin
     .from('reminders')
-    .select('id, user_id, task_id, event_id, habit_id, routine_id, remind_at, offset_minutes')
+    .select('id, user_id, task_id, event_id, habit_id, routine_id, workout_id, remind_at, offset_minutes')
     .is('sent_at', null)
     .lte('remind_at', now.toISOString())
     .limit(100);
@@ -257,6 +258,23 @@ Deno.serve(async (req) => {
         title = `Rotina: ${rt.name}`;
         body = n ? `Hora de começar · ${n} passo${n === 1 ? '' : 's'}` : 'Hora de começar';
         data = { type: 'routine', id: rt.id };
+      }
+    } else if (r.workout_id) {
+      const { data: w } = await admin.from('workout_templates').select('id, name, weekdays, reminder_time, archived_at').eq('id', r.workout_id).single();
+      if (w && !w.archived_at && w.reminder_time && w.weekdays?.length) {
+        await scheduleWeekly(r, { workout_id: w.id }, w.reminder_time.slice(0, 5), w.weekdays, tz, now);
+        const { count } = await admin
+          .from('workout_sessions')
+          .select('id', { count: 'exact', head: true })
+          .eq('template_id', w.id)
+          .eq('local_date', civilToIso(today(tz, now)))
+          .not('finished_at', 'is', null);
+        if (!count) {
+          const { count: n } = await admin.from('workout_template_exercises').select('id', { count: 'exact', head: true }).eq('template_id', w.id);
+          title = `Treino: ${w.name}`;
+          body = n ? `${n} exercício${n === 1 ? '' : 's'} · bora?` : 'Hora de treinar';
+          data = { type: 'workout', id: w.id };
+        }
       }
     }
     if (!title) continue; // concluído, arquivado ou apagado: só marca como tratado

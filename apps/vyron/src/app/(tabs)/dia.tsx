@@ -12,6 +12,7 @@ import {
   today as todayIn,
   weekRange,
 } from '@vyron/core';
+import { TodayWorkoutCard } from '@/features/fitness/TodayWorkoutCard';
 import { router, useLocalSearchParams } from 'expo-router';
 import { CalendarDays, CalendarPlus, ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
@@ -147,6 +148,7 @@ export default function DiaScreen() {
           </Text>
         ) : null}
       </View>
+      {isToday ? <TodayWorkoutCard compact /> : null}
       <QuickAdd dueDate={selected} placeholder={isToday ? 'Nova tarefa para hoje…' : 'Nova tarefa para este dia…'} />
 
       <View style={styles.section}>

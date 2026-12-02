@@ -4,6 +4,7 @@ import { ChevronRight, CircleUserRound, Sparkles } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useDailySummary } from '@/features/assistant/summary';
+import { TodayWorkoutCard } from '@/features/fitness/TodayWorkoutCard';
 import { useHabitLogs, useHabits } from '@/features/habits/api';
 import { useTasks } from '@/features/planner/api';
 import { EventRow } from '@/features/planner/EventRow';
@@ -82,6 +83,8 @@ export default function HomeScreen() {
           <Text>{summary.data.content}</Text>
         )}
       </Card>
+
+      <TodayWorkoutCard />
 
       {profile.data && !name ? (
         <Card title="Primeiro passo">
