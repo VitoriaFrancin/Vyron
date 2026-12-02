@@ -11,8 +11,8 @@ select is((select count(*)::int from public.foods where source = 'taco'), 597, '
 select is((select kcal::int from public.foods where name = 'Arroz, integral, cozido'), 124, 'valores por 100 g');
 select throws_ok($$ insert into public.foods (name, kcal, protein_g, carbs_g, fat_g, source) values ('Falso TACO', 1, 1, 1, 1, 'taco') $$, '42501', null, 'não cria alimento como se fosse da TACO');
 insert into public.foods (id, name, kcal, protein_g, carbs_g, fat_g, portion_name, portion_g) values ('f0000000-0000-0000-0000-000000000001', 'Whey', 400, 80, 10, 5, '1 scoop', 30);
-update public.foods set kcal = 1 where source = 'taco';
-select is((select count(*)::int from public.foods where source = 'taco' and kcal = 1), 0, 'não altera a TACO');
+update public.foods set kcal = 777 where source = 'taco';
+select is((select count(*)::int from public.foods where source = 'taco' and kcal = 777), 0, 'não altera a TACO');
 insert into public.food_entries (local_date, meal, food_id, name, grams, kcal, protein_g) values ('2026-12-02', 'cafe', 'f0000000-0000-0000-0000-000000000001', 'Whey', 30, 120, 24);
 insert into public.water_logs (local_date, ml) values ('2026-12-02', 250);
 select is((select sum(kcal)::int from public.food_entries), 120, 'registra no diário');
