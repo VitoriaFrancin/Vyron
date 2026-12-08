@@ -44,7 +44,6 @@ export default function LancamentoScreen() {
     return (
       <Screen title="Novo lançamento">
         <Text tone="danger">Não foi possível carregar contas e categorias.</Text>
-        <Button label="Voltar" variant="secondary" icon={ArrowLeft} onPress={back} />
       </Screen>
     );
   }

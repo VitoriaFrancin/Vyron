@@ -13,7 +13,7 @@ import {
   toLocal,
 } from '@vyron/core';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowLeft, Trash2 } from 'lucide-react-native';
+import { Trash2 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Platform, StyleSheet, View } from 'react-native';
 
@@ -125,7 +125,6 @@ export default function EventoScreen() {
     return (
       <Screen title="Evento">
         <Text tone="danger">Evento não encontrado.</Text>
-        <Button label="Voltar" variant="secondary" icon={ArrowLeft} onPress={back} />
       </Screen>
     );
   }
@@ -245,7 +244,6 @@ export default function EventoScreen() {
           />
         </>
       ) : null}
-      <Button label="Voltar" variant="secondary" icon={ArrowLeft} onPress={back} />
       {!isNew && !readOnly ? <Button label="Apagar evento" variant="danger" icon={Trash2} onPress={onDelete} loading={remove.isPending || cancelOcc.isPending} /> : null}
     </Screen>
   );

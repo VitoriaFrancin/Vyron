@@ -1,6 +1,6 @@
 import { bestOf, formatDuration, formatKg, formatPace, pace, personalRecords, type PR } from '@vyron/core';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowLeft, Check, Flag, Plus, RotateCcw, Trash2, Trophy, X } from 'lucide-react-native';
+import { Check, Flag, Plus, RotateCcw, Trash2, Trophy, X } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { TextInput } from '@/ui/components/TextInput';
@@ -44,7 +44,6 @@ export default function TreinoScreen() {
     return (
       <Screen title="Treino">
         <Text tone="danger">Treino não encontrado.</Text>
-        <Button label="Voltar" variant="secondary" icon={ArrowLeft} onPress={back} />
       </Screen>
     );
   }
@@ -216,7 +215,6 @@ export default function TreinoScreen() {
         icon={Trash2}
         onPress={() => confirmAction('Excluir treino', 'Apaga este treino e todas as séries.', 'Excluir', () => delSession.mutate(id, { onSuccess: back }))}
       />
-      <Button label="Voltar" variant="secondary" icon={ArrowLeft} onPress={back} />
     </Screen>
   );
 }

@@ -1,12 +1,12 @@
 import { addDays, civilToIso, consistency, currentStreak, describeWeekdays, heatmap, today as todayIn } from '@vyron/core';
 import { router } from 'expo-router';
-import { ArrowLeft, Flame, Plus } from 'lucide-react-native';
+import { Flame, Plus } from 'lucide-react-native';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { useHabitLogs, useHabits } from '@/features/habits/api';
 import { Heatmap } from '@/features/habits/Heatmap';
 import { useProfile } from '@/features/profile/useProfile';
-import { Button, Card, Screen, Text } from '@/ui/components';
+import { Button, Card, Screen, Text, IconButton } from '@/ui/components';
 import { colors, radius, space } from '@/ui/tokens';
 
 export default function HabitosScreen() {
@@ -21,9 +21,7 @@ export default function HabitosScreen() {
     <Screen
       title="Hábitos"
       right={
-        <Pressable accessibilityRole="button" accessibilityLabel="Novo hábito" onPress={() => router.push('/habito/novo')} style={styles.add}>
-          <Plus color={colors.text} size={20} />
-        </Pressable>
+        <IconButton icon={Plus} label="Novo hábito" onPress={() => router.push('/habito/novo')} variant="primary" />
       }
     >
       {habits.isPending || logs.isPending ? <ActivityIndicator color={colors.accent} /> : null}
@@ -73,13 +71,11 @@ export default function HabitosScreen() {
           })
         : null}
 
-      <Button label="Voltar" variant="secondary" icon={ArrowLeft} onPress={() => (router.canGoBack() ? router.back() : router.replace('/dia'))} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  add: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.petrol, alignItems: 'center', justifyContent: 'center' },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

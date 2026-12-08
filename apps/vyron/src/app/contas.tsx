@@ -1,6 +1,5 @@
 import { accountInputSchema, cardInputSchema, formatBRL, parseBRL } from '@vyron/core';
-import { router } from 'expo-router';
-import { Archive, ArrowLeft, CreditCard, Landmark, Pencil, Plus } from 'lucide-react-native';
+import { Archive, CreditCard, Landmark, Pencil, Plus } from 'lucide-react-native';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
@@ -30,7 +29,6 @@ export default function ContasScreen() {
   const archiveAccount = useArchive('financial_accounts');
   const archiveCard = useArchive('credit_cards');
 
-  const back = () => (router.canGoBack() ? router.back() : router.replace('/financas'));
 
   return (
     <Screen title="Contas e cartões">
@@ -110,7 +108,6 @@ export default function ContasScreen() {
         )}
       </Card>
 
-      <Button label="Voltar" variant="secondary" icon={ArrowLeft} onPress={back} />
     </Screen>
   );
 }

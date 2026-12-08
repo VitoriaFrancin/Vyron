@@ -1,6 +1,6 @@
 import { civilFromIso, civilToIso, formatBRL, parseBRL, today as todayIn } from '@vyron/core';
-import { router } from 'expo-router';
-import { Archive, ArrowLeft, Minus, Pencil, Plus } from 'lucide-react-native';
+
+import { Archive, Minus, Pencil, Plus } from 'lucide-react-native';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
@@ -9,7 +9,7 @@ import { moneyInput } from '@/features/finance/CategoryPicker';
 import { DateField } from '@/features/planner/DateTimeFields';
 import { useProfile } from '@/features/profile/useProfile';
 import { confirmAction } from '@/lib/confirm';
-import { Button, Card, Chip, Screen, Text, TextField } from '@/ui/components';
+import { Button, Card, Chip, Screen, Text, TextField, IconButton } from '@/ui/components';
 import { colors, radius, space } from '@/ui/tokens';
 
 /** Meses inteiros entre hoje e o prazo (mínimo 1). */
@@ -32,9 +32,7 @@ export default function MetasScreen() {
     <Screen
       title="Metas de economia"
       right={
-        <Pressable accessibilityRole="button" accessibilityLabel="Nova meta" onPress={() => setEditing('new')} style={styles.add}>
-          <Plus color={colors.text} size={20} />
-        </Pressable>
+        <IconButton icon={Plus} label="Nova meta" onPress={() => setEditing('new')} variant="primary" />
       }
     >
       <Text variant="caption" tone="muted">
@@ -101,7 +99,6 @@ export default function MetasScreen() {
         );
       })}
       {archive.isError ? <Text tone="danger">Não foi possível arquivar.</Text> : null}
-      <Button label="Voltar" variant="secondary" icon={ArrowLeft} onPress={() => (router.canGoBack() ? router.back() : router.replace('/financas'))} />
     </Screen>
   );
 }
@@ -210,7 +207,6 @@ function GoalForm({ goal, onDone }: { goal: GoalDetail | null; onDone: () => voi
 }
 
 const styles = StyleSheet.create({
-  add: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.petrol, alignItems: 'center', justifyContent: 'center' },
   between: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
   icons: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
   track: { height: 8, borderRadius: radius.pill, backgroundColor: colors.surface3, overflow: 'hidden' },

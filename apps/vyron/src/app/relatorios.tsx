@@ -1,12 +1,11 @@
 import { addDays, civilToIso, forecastBalance, formatBRL, incomeVsExpense, lastMonths, netWorthByMonth, spendingByCategory, today as todayIn } from '@vyron/core';
-import { router } from 'expo-router';
-import { ArrowLeft } from 'lucide-react-native';
+
 import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { useAccounts, useBalances, useCards, useCategories, useOpenBills, useRecurring, useStatements, useTransactions } from '@/features/finance/api';
 import { useProfile } from '@/features/profile/useProfile';
-import { Button, Card, Chip, Screen, Text } from '@/ui/components';
+import { Card, Chip, Screen, Text } from '@/ui/components';
 import { colors, radius, space } from '@/ui/tokens';
 
 const MONTH_SHORT = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -45,7 +44,6 @@ export default function RelatoriosScreen() {
     return (
       <Screen title="Relatórios">
         <Text tone="danger">Não foi possível carregar.</Text>
-        <Button label="Voltar" variant="secondary" icon={ArrowLeft} onPress={() => router.back()} />
       </Screen>
     );
   }
@@ -206,7 +204,6 @@ export default function RelatoriosScreen() {
         </Text>
       </Card>
 
-      <Button label="Voltar" variant="secondary" icon={ArrowLeft} onPress={() => (router.canGoBack() ? router.back() : router.replace('/financas'))} />
     </Screen>
   );
 }

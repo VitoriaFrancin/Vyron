@@ -1,6 +1,6 @@
 import { civilToIso, formatBRL, parseBRL, today as todayIn } from '@vyron/core';
-import { router } from 'expo-router';
-import { ArrowLeft, Check, Pencil, Plus, Trash2, Undo2 } from 'lucide-react-native';
+
+import { Check, Pencil, Plus, Trash2, Undo2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
@@ -9,7 +9,7 @@ import { CategoryPicker, moneyInput } from '@/features/finance/CategoryPicker';
 import { DateField } from '@/features/planner/DateTimeFields';
 import { useProfile } from '@/features/profile/useProfile';
 import { confirmAction } from '@/lib/confirm';
-import { Button, Card, Chip, Screen, Text, TextField } from '@/ui/components';
+import { Button, Card, Chip, Screen, Text, TextField, IconButton } from '@/ui/components';
 import { colors, space } from '@/ui/tokens';
 
 const REMIND = [
@@ -37,9 +37,7 @@ export default function VencimentosScreen() {
     <Screen
       title="Contas a pagar e receber"
       right={
-        <Pressable accessibilityRole="button" accessibilityLabel="Nova conta" onPress={() => setEditing('new')} style={styles.add}>
-          <Plus color={colors.text} size={20} />
-        </Pressable>
+        <IconButton icon={Plus} label="Nova conta" onPress={() => setEditing('new')} variant="primary" />
       }
     >
       <Text variant="caption" tone="muted">
@@ -111,7 +109,6 @@ export default function VencimentosScreen() {
       ) : null}
       {del.isError || unpay.isError ? <Text tone="danger">Não foi possível concluir.</Text> : null}
 
-      <Button label="Voltar" variant="secondary" icon={ArrowLeft} onPress={() => (router.canGoBack() ? router.back() : router.replace('/financas'))} />
     </Screen>
   );
 }
@@ -205,7 +202,6 @@ function BillForm({ bill, onDone }: { bill: Bill | null; onDone: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  add: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.petrol, alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   actions: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
   form: { gap: space.md, paddingVertical: space.sm },

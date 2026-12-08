@@ -1,11 +1,11 @@
 import { bestOf, formatKg, formatPace, progressByDay } from '@vyron/core';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowLeft, ChevronRight, Trophy } from 'lucide-react-native';
+import { ChevronRight, Trophy } from 'lucide-react-native';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { useExercises, useSetHistory } from '@/features/fitness/api';
-import { Button, Card, Chip, Screen, Text } from '@/ui/components';
+import { Card, Chip, Screen, Text } from '@/ui/components';
 import { colors, space } from '@/ui/tokens';
 
 type Metric = 'maxWeight' | 'e1rm' | 'volume' | 'distanceM' | 'pace';
@@ -51,7 +51,6 @@ export default function ExercicioScreen() {
             </Pressable>
           ))}
         </Card>
-        <Button label="Voltar" variant="secondary" icon={ArrowLeft} onPress={back} />
       </Screen>
     );
   }
@@ -129,7 +128,6 @@ function Progress({ id, name, cardio, history, onBack }: { id: string; name: str
             </View>
           ))}
       </Card>
-      <Button label="Voltar" variant="secondary" icon={ArrowLeft} onPress={onBack} />
     </Screen>
   );
 }

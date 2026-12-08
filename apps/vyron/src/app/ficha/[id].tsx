@@ -1,6 +1,6 @@
 import { templateInputSchema } from '@vyron/core';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Archive, ArrowDown, ArrowLeft, ArrowUp, Check, Plus, X } from 'lucide-react-native';
+import { Archive, ArrowDown, ArrowUp, Check, Plus, X } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Switch, View } from 'react-native';
 import { TextInput } from '@/ui/components/TextInput';
@@ -195,7 +195,6 @@ export default function FichaScreen() {
           onPress={() => confirmAction('Arquivar ficha', 'Some da lista e da agenda. Os treinos já feitos continuam no histórico.', 'Arquivar', () => archive.mutate(id, { onSuccess: back }))}
         />
       ) : null}
-      <Button label="Voltar" variant="secondary" icon={ArrowLeft} onPress={back} />
     </Screen>
   );
 }

@@ -6,7 +6,6 @@ import {
 } from "@vyron/core";
 import { router } from "expo-router";
 import {
-  ArrowLeft,
   ChevronLeft,
   ChevronRight,
   Plus,
@@ -25,7 +24,7 @@ import { CategoryPicker } from "@/features/finance/CategoryPicker";
 import { TransactionRow } from "@/features/finance/TransactionRow";
 import { useProfile } from "@/features/profile/useProfile";
 import { confirmAction } from "@/lib/confirm";
-import { Button, Card, Chip, Screen, Text } from "@/ui/components";
+import { Card, Chip, Screen, Text } from "@/ui/components";
 import { colors, space } from "@/ui/tokens";
 
 const MONTHS = [
@@ -203,14 +202,6 @@ export default function LancamentosScreen() {
         <Text tone="danger">Não foi possível concluir.</Text>
       ) : null}
 
-      <Button
-        label="Voltar"
-        variant="secondary"
-        icon={ArrowLeft}
-        onPress={() =>
-          router.canGoBack() ? router.back() : router.replace("/financas")
-        }
-      />
     </Screen>
   );
 }

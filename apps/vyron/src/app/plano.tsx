@@ -1,6 +1,6 @@
 import { MEAL_LABEL, MEALS, type Meal } from '@vyron/core';
-import { router } from 'expo-router';
-import { ArrowLeft, Plus, Star, Trash2 } from 'lucide-react-native';
+
+import { Plus, Star, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
@@ -95,7 +95,6 @@ export default function PlanoScreen() {
         </Card>
       ) : null}
 
-      <Button label="Voltar" variant="secondary" icon={ArrowLeft} onPress={() => (router.canGoBack() ? router.back() : router.replace('/alimentacao'))} />
     </Screen>
   );
 }

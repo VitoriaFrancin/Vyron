@@ -1,6 +1,6 @@
 import { addDays, bestStreak, civilToIso, consistency, currentStreak, habitInputSchema, heatmap, today as todayIn } from '@vyron/core';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Archive, ArrowLeft } from 'lucide-react-native';
+import { Archive } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Platform, StyleSheet, Switch, View } from 'react-native';
 
@@ -12,7 +12,6 @@ import { syncReminder } from '@/features/planner/reminders';
 import { useProfile } from '@/features/profile/useProfile';
 import { BigNumber, Button, Card, Chip, Screen, Text, TextField } from '@/ui/components';
 import { colors, space } from '@/ui/tokens';
-
 
 export default function HabitoScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -180,12 +179,10 @@ export default function HabitoScreen() {
         <Button label={isNew ? 'Criar hábito' : 'Salvar'} disabled={!validation.success} loading={save.isPending} onPress={onSave} />
       </Card>
 
-      <Button label="Voltar" variant="secondary" icon={ArrowLeft} onPress={back} />
       {!isNew ? <Button label="Arquivar hábito" variant="danger" icon={Archive} loading={archive.isPending} onPress={onArchive} /> : null}
     </Screen>
   );
 }
-
 
 const styles = StyleSheet.create({
   stats: { flexDirection: 'row', justifyContent: 'space-between' },

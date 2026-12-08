@@ -1,6 +1,6 @@
 import { addDays, civilFromIso, civilToIso, daysInMonth, monthRange, today as todayIn, toLocal } from '@vyron/core';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -8,7 +8,7 @@ import { useTasks } from '@/features/planner/api';
 import { GoogleCalendarCard } from '@/features/planner/GoogleCalendarCard';
 import { useOccurrences } from '@/features/planner/events';
 import { useProfile } from '@/features/profile/useProfile';
-import { Button, Screen, Text } from '@/ui/components';
+import { Screen, Text } from '@/ui/components';
 import { colors, radius, space } from '@/ui/tokens';
 
 const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -100,7 +100,6 @@ export default function AgendaScreen() {
       </View>
       {occ.isError ? <Text tone="danger">Não foi possível carregar a agenda.</Text> : null}
       <GoogleCalendarCard />
-      <Button label="Voltar" variant="secondary" icon={ArrowLeft} onPress={() => (router.canGoBack() ? router.back() : router.replace('/dia'))} />
     </Screen>
   );
 }

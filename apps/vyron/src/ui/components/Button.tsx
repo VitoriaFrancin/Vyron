@@ -2,6 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import type { LucideIcon } from 'lucide-react-native';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
+import { haptic } from '@/ui/haptics';
 import { colors, fonts, fontSize, glow, gradients, radius, space } from '@/ui/tokens';
 
 import { Text } from './Text';
@@ -24,7 +25,7 @@ export function Button({ label, onPress, variant = 'primary', icon: Icon, disabl
   ) : (
     <View style={styles.row}>
       {Icon ? <Icon color={variant === 'danger' ? colors.danger : colors.text} size={18} /> : null}
-      <Text style={[styles.label, variant === 'danger' && { color: colors.danger }]}>{label}</Text>
+      <Text numberOfLines={1} style={[styles.label, variant === 'danger' && { color: colors.danger }]}>{label}</Text>
     </View>
   );
   const pad = compact ? styles.padCompact : styles.pad;
@@ -34,10 +35,15 @@ export function Button({ label, onPress, variant = 'primary', icon: Icon, disabl
       accessibilityRole="button"
       accessibilityState={{ disabled: inactive, busy: loading }}
       disabled={inactive}
-      onPress={onPress}
-      style={({ pressed }) => [
+      onPress={() => {
+        haptic.press();
+        onPress();
+      }}
+      style={({ pressed, focused, hovered }: { pressed: boolean; focused?: boolean; hovered?: boolean }) => [
         styles.base,
         variant === 'primary' && !inactive && { boxShadow: glow.primary },
+        hovered && !inactive && styles.hover,
+        focused && { boxShadow: glow.focus },
         inactive && styles.disabled,
         pressed && styles.pressed,
       ]}
@@ -64,5 +70,6 @@ const styles = StyleSheet.create({
   danger: { backgroundColor: 'transparent', borderColor: 'rgba(242,107,107,0.5)', borderWidth: 1 },
   disabled: { opacity: 0.4 },
   pressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
+  hover: { opacity: 0.92 },
   label: { fontFamily: fonts.medium, fontSize: fontSize.md, color: colors.text },
 });

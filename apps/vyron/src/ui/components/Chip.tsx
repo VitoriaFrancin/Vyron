@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet } from 'react-native';
 
+import { haptic } from '@/ui/haptics';
 import { colors, radius, space } from '@/ui/tokens';
 
 import { Text } from './Text';
@@ -14,10 +15,18 @@ export function Chip({ label, selected = false, tone = 'default', onPress }: {
   return (
     <Pressable
       disabled={!onPress}
-      onPress={onPress}
+      onPress={
+        onPress
+          ? () => {
+              haptic.tap();
+              onPress();
+            }
+          : undefined
+      }
       accessibilityRole={onPress ? 'button' : 'text'}
       accessibilityState={onPress ? { selected } : undefined}
-      style={[styles.chip, selected && styles.selected]}
+      hitSlop={4}
+      style={({ pressed }) => [styles.chip, selected && styles.selected, pressed && { opacity: 0.7 }]}
     >
       <Text variant="caption" style={{ color }}>
         {label}
@@ -30,7 +39,9 @@ const styles = StyleSheet.create({
   chip: {
     borderRadius: radius.pill,
     paddingHorizontal: space.md,
-    paddingVertical: 6,
+    paddingVertical: 8,
+    minHeight: 36,
+    justifyContent: 'center',
     backgroundColor: colors.surface2,
     borderWidth: 1,
     borderColor: colors.border,

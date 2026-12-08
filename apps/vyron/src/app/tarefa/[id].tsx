@@ -1,6 +1,6 @@
 import { PRIORITY_LABELS, taskInputSchema, today as todayIn } from '@vyron/core';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowLeft, Trash2 } from 'lucide-react-native';
+import { Trash2 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Platform, StyleSheet, View } from 'react-native';
 
@@ -84,7 +84,6 @@ export default function TarefaScreen() {
     return (
       <Screen title="Tarefa">
         <Text tone="danger">Tarefa não encontrada.</Text>
-        <Button label="Voltar" variant="secondary" icon={ArrowLeft} onPress={back} />
       </Screen>
     );
   }
@@ -220,7 +219,6 @@ export default function TarefaScreen() {
         </Card>
       ) : null}
 
-      <Button label="Voltar" variant="secondary" icon={ArrowLeft} onPress={back} />
       <Button
         label="Apagar tarefa"
         variant="danger"

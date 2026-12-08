@@ -1,11 +1,10 @@
 import { addDays, civilToIso, today as todayIn, weeklySummary } from '@vyron/core';
-import { router } from 'expo-router';
-import { ArrowLeft } from 'lucide-react-native';
+
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { useEntries, useNutritionSettings, usePlan, usePlanChecks, useWater } from '@/features/nutrition/api';
 import { useProfile } from '@/features/profile/useProfile';
-import { Button, Card, Screen, Text } from '@/ui/components';
+import { Card, Screen, Text } from '@/ui/components';
 import { colors, space } from '@/ui/tokens';
 
 const DOW = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
@@ -98,7 +97,6 @@ export default function NutricaoSemanaScreen() {
         <Text>Média de {(s.avgWaterMl / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} L por dia</Text>
       </Card>
 
-      <Button label="Voltar" variant="secondary" icon={ArrowLeft} onPress={() => (router.canGoBack() ? router.back() : router.replace('/alimentacao'))} />
     </Screen>
   );
 }

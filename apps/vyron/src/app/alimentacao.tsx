@@ -1,6 +1,6 @@
 import { addDays, civilFromIso, civilToIso, formatLongDate, fromLocal, MEAL_LABEL, MEALS, type Meal, sumNutrients, today as todayIn } from '@vyron/core';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowLeft, BarChart3, Check, ChevronLeft, ChevronRight, ClipboardList, Droplet, Plus, Star, Trash2, Undo2, X } from 'lucide-react-native';
+import { BarChart3, Check, ChevronLeft, ChevronRight, ClipboardList, Droplet, Plus, Star, Trash2, Undo2, X } from 'lucide-react-native';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { TextInput } from '@/ui/components/TextInput';
@@ -257,7 +257,6 @@ export default function AlimentacaoScreen() {
         <Button label="Plano" variant="secondary" icon={ClipboardList} onPress={() => router.push('/plano')} />
         <Button label="Semana" variant="secondary" icon={BarChart3} onPress={() => router.push('/nutricao-semana')} />
       </View>
-      <Button label="Voltar" variant="secondary" icon={ArrowLeft} onPress={() => (router.canGoBack() ? router.back() : router.replace('/saude'))} />
     </Screen>
   );
 }

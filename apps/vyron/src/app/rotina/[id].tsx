@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Archive, ArrowDown, ArrowLeft, ArrowUp, Plus, X } from 'lucide-react-native';
+import { Archive, ArrowDown, ArrowUp, Plus, X } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
 import { TextInput } from '@/ui/components/TextInput';
@@ -57,7 +57,6 @@ export default function RotinaScreen() {
     return (
       <Screen title="Rotina">
         <Text tone="danger">Rotina não encontrada.</Text>
-        <Button label="Voltar" variant="secondary" icon={ArrowLeft} onPress={back} />
       </Screen>
     );
   }
@@ -184,7 +183,6 @@ export default function RotinaScreen() {
       {save.isError ? <Text tone="danger">Não foi possível salvar.</Text> : null}
       {note ? <Text tone="muted">{note}</Text> : null}
       <Button label={isNew ? 'Criar rotina' : 'Salvar'} disabled={!validation.success} loading={save.isPending} onPress={onSave} />
-      <Button label="Voltar" variant="secondary" icon={ArrowLeft} onPress={back} />
       {!isNew ? <Button label="Arquivar rotina" variant="danger" icon={Archive} loading={archive.isPending} onPress={onArchive} /> : null}
     </Screen>
   );

@@ -18,7 +18,7 @@ import {
 } from '@/features/finance/api';
 import { TransactionRow } from '@/features/finance/TransactionRow';
 import { useProfile } from '@/features/profile/useProfile';
-import { BigNumber, Button, Card, Screen, splitMoney, Text } from '@/ui/components';
+import { BigNumber, Button, Card, Screen, splitMoney, Text, IconButton } from '@/ui/components';
 import { colors, radius, space } from '@/ui/tokens';
 
 export default function FinancasScreen() {
@@ -113,9 +113,7 @@ export default function FinancasScreen() {
     <Screen
       title="Finanças"
       right={
-        <Pressable accessibilityRole="button" accessibilityLabel="Novo lançamento" onPress={() => router.push('/lancamento')} style={styles.add}>
-          <Plus color={colors.text} size={20} />
-        </Pressable>
+        <IconButton icon={Plus} label="Novo lançamento" onPress={() => router.push('/lancamento')} variant="primary" />
       }
     >
       <Card highlight>
@@ -325,9 +323,8 @@ function Line({ label, cents }: { label: string; cents: number }) {
 }
 
 const styles = StyleSheet.create({
-  add: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.petrol, alignItems: 'center', justifyContent: 'center' },
   between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md },
-  rowIcon: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  rowIcon: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexShrink: 1 },
   track: { height: 6, borderRadius: radius.pill, backgroundColor: colors.surface3, overflow: 'hidden' },
   fill: { height: 6, borderRadius: radius.pill },
   actions: { gap: space.md },

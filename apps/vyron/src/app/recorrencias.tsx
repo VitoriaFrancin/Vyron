@@ -1,6 +1,6 @@
 import { civilToIso, formatBRL, parseBRL, today as todayIn } from '@vyron/core';
-import { router } from 'expo-router';
-import { ArrowLeft, Pause, Pencil, Play, Plus, Repeat, Trash2 } from 'lucide-react-native';
+
+import { Pause, Pencil, Play, Plus, Repeat, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
@@ -18,7 +18,7 @@ import { CategoryPicker, moneyInput } from '@/features/finance/CategoryPicker';
 import { DateField } from '@/features/planner/DateTimeFields';
 import { useProfile } from '@/features/profile/useProfile';
 import { confirmAction } from '@/lib/confirm';
-import { Button, Card, Chip, Screen, Text, TextField } from '@/ui/components';
+import { Button, Card, Chip, Screen, Text, TextField, IconButton } from '@/ui/components';
 import { colors, space } from '@/ui/tokens';
 
 export default function RecorrenciasScreen() {
@@ -37,9 +37,7 @@ export default function RecorrenciasScreen() {
     <Screen
       title="Recorrências"
       right={
-        <Pressable accessibilityRole="button" accessibilityLabel="Nova recorrência" onPress={() => setEditing('new')} style={styles.add}>
-          <Plus color={colors.text} size={20} />
-        </Pressable>
+        <IconButton icon={Plus} label="Nova recorrência" onPress={() => setEditing('new')} variant="primary" />
       }
     >
       <Text variant="caption" tone="muted">
@@ -99,7 +97,6 @@ export default function RecorrenciasScreen() {
       </Card>
       {setActive.isError || del.isError ? <Text tone="danger">Não foi possível concluir.</Text> : null}
 
-      <Button label="Voltar" variant="secondary" icon={ArrowLeft} onPress={() => (router.canGoBack() ? router.back() : router.replace('/financas'))} />
     </Screen>
   );
 }
@@ -222,7 +219,6 @@ function RuleForm({ rule, onDone }: { rule: RecurringRule | null; onDone: () => 
 }
 
 const styles = StyleSheet.create({
-  add: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.petrol, alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: 4 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   formActions: { flexDirection: 'row', gap: space.md, justifyContent: 'flex-end', alignItems: 'flex-end' },

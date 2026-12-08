@@ -1,13 +1,13 @@
 import { addDays, civilToIso, describeWeekdays, today as todayIn, weeklyFrequency } from '@vyron/core';
 import { router } from 'expo-router';
-import { ArrowLeft, ChevronRight, Dumbbell, Flame, Minus, Play, Plus, TrendingUp } from 'lucide-react-native';
+import { ChevronRight, Dumbbell, Flame, Minus, Play, Plus, TrendingUp } from 'lucide-react-native';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { useSessions, useSetWeeklyGoal, useTemplates, useWorkoutSettings } from '@/features/fitness/api';
 import { TodayWorkoutCard } from '@/features/fitness/TodayWorkoutCard';
 import { useStartFromTemplate } from '@/features/fitness/useStartFromTemplate';
 import { useProfile } from '@/features/profile/useProfile';
-import { Button, Card, Screen, Text } from '@/ui/components';
+import { Button, Card, Screen, Text, IconButton } from '@/ui/components';
 import { colors, radius, space } from '@/ui/tokens';
 
 const WEEKS = 8;
@@ -30,9 +30,7 @@ export default function TreinosScreen() {
     <Screen
       title="Treinos"
       right={
-        <Pressable accessibilityRole="button" accessibilityLabel="Nova ficha" onPress={() => router.push('/ficha/nova')} style={styles.add}>
-          <Plus color={colors.text} size={20} />
-        </Pressable>
+        <IconButton icon={Plus} label="Nova ficha" onPress={() => router.push('/ficha/nova')} variant="primary" />
       }
     >
       <TodayWorkoutCard />
@@ -127,15 +125,13 @@ export default function TreinosScreen() {
       </Card>
 
       <Button label="Evolução por exercício" variant="secondary" icon={TrendingUp} onPress={() => router.push('/exercicio/lista')} />
-      <Button label="Voltar" variant="secondary" icon={ArrowLeft} onPress={() => (router.canGoBack() ? router.back() : router.replace('/saude'))} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  add: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.petrol, alignItems: 'center', justifyContent: 'center' },
   between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md },
-  rowIcon: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  rowIcon: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexShrink: 1 },
   chart: { flexDirection: 'row', height: 90, gap: space.sm },
   col: { flex: 1, alignItems: 'center', gap: 4 },
   barArea: { flex: 1, width: '100%', alignItems: 'center', justifyContent: 'flex-end' },

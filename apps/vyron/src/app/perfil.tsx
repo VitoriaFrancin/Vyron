@@ -1,6 +1,6 @@
 import { displayNameSchema } from '@vyron/core';
-import { router } from 'expo-router';
-import { ArrowLeft, LogOut } from 'lucide-react-native';
+
+import { LogOut } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator } from 'react-native';
 
@@ -66,12 +66,6 @@ export default function PerfilScreen() {
 
       <NotificationsCard />
 
-      <Button
-        label="Voltar"
-        variant="secondary"
-        icon={ArrowLeft}
-        onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-      />
       <Button label="Sair da conta" variant="danger" icon={LogOut} onPress={() => void supabase.auth.signOut()} />
     </Screen>
   );

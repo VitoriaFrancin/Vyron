@@ -1,6 +1,6 @@
 import { civilToIso, formatBRL, parseBRL, statementByKey, statementFor, today as todayIn } from '@vyron/core';
-import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowLeft, Check } from 'lucide-react-native';
+import { useLocalSearchParams } from 'expo-router';
+import { Check } from 'lucide-react-native';
 import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
@@ -32,7 +32,6 @@ export default function CartaoScreen() {
   const [payAccount, setPayAccount] = useState<string | null>(null);
   const [payAmount, setPayAmount] = useState<string | null>(null);
 
-  const back = () => (router.canGoBack() ? router.back() : router.replace('/financas'));
   if (cards.isPending || statements.isPending) {
     return (
       <Screen title="Cartão">
@@ -44,7 +43,6 @@ export default function CartaoScreen() {
     return (
       <Screen title="Cartão">
         <Text tone="danger">Cartão não encontrado.</Text>
-        <Button label="Voltar" variant="secondary" icon={ArrowLeft} onPress={back} />
       </Screen>
     );
   }
@@ -145,7 +143,6 @@ export default function CartaoScreen() {
         ))}
       </Card>
 
-      <Button label="Voltar" variant="secondary" icon={ArrowLeft} onPress={back} />
     </Screen>
   );
 }

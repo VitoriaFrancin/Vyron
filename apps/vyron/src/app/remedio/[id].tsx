@@ -1,6 +1,6 @@
 import { civilToIso, formatUnits, medicationInputSchema, stockDaysLeft, today as todayIn } from '@vyron/core';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowLeft, Check, PackagePlus, Plus, Trash2, X } from 'lucide-react-native';
+import { Check, PackagePlus, Plus, Trash2, X } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Switch, View } from 'react-native';
 
@@ -204,7 +204,6 @@ export default function RemedioScreen() {
           }
         />
       ) : null}
-      <Button label="Voltar" variant="secondary" icon={ArrowLeft} onPress={back} />
     </Screen>
   );
 }

@@ -1,12 +1,11 @@
 import { formatBRL, parseBRL } from '@vyron/core';
-import { router } from 'expo-router';
-import { ArrowLeft } from 'lucide-react-native';
+
 import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { TextInput } from '@/ui/components/TextInput';
 
 import { type Budget, type Category, useBudgets, useCategories, useSetBudget } from '@/features/finance/api';
-import { Button, Card, Screen, Text } from '@/ui/components';
+import { Card, Screen, Text } from '@/ui/components';
 import { colors, fonts, fontSize, radius, space } from '@/ui/tokens';
 
 export default function OrcamentosScreen() {
@@ -29,7 +28,6 @@ export default function OrcamentosScreen() {
           ))}
         </Card>
       ) : null}
-      <Button label="Voltar" variant="secondary" icon={ArrowLeft} onPress={() => (router.canGoBack() ? router.back() : router.replace('/financas'))} />
     </Screen>
   );
 }

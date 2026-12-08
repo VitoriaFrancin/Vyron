@@ -127,9 +127,10 @@ export function useWater(from: string, to: string) {
 export function useAddWater() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ date, ml }: { date: string; ml: number }) => {
-      const { error } = await supabase.from('water_logs').insert({ local_date: date, ml });
+    mutationFn: async ({ date, ml }: { date: string; ml: number }): Promise<string> => {
+      const { data, error } = await supabase.from('water_logs').insert({ local_date: date, ml }).select('id').single();
       if (error) throw error;
+      return (data as { id: string }).id;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['nut'] }),
   });

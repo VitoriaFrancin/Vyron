@@ -9,6 +9,7 @@ import { SessionProvider, useSession } from '@/features/auth/session';
 // Importado cedo de propósito: define a tarefa dos botões "Tomei/Pular" (roda mesmo com o app fechado).
 import '@/features/health/doseActions';
 import { useNotificationRouting } from '@/features/health/useNotificationRouting';
+import { ToastProvider } from '@/ui/components';
 import { fontAssets } from '@/ui/fonts';
 import { colors } from '@/ui/tokens';
 
@@ -28,7 +29,7 @@ function RootNavigator() {
 
   const signedIn = session !== null;
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg }, animation: 'slide_from_right', animationDuration: 220 }}>
       <Stack.Protected guard={signedIn}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="perfil" options={{ presentation: 'modal' }} />
@@ -75,8 +76,10 @@ export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <SessionProvider>
-        <StatusBar style="light" />
-        <RootNavigator />
+        <ToastProvider>
+          <StatusBar style="light" />
+          <RootNavigator />
+        </ToastProvider>
       </SessionProvider>
     </QueryClientProvider>
   );

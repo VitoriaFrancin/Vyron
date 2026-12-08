@@ -7,7 +7,7 @@ import { TodayWorkoutCard } from '@/features/fitness/TodayWorkoutCard';
 import { type Dose, sameInstant, useDoses, useHealthConsent, useMarkDose, useMedications, useSetHealthConsent } from '@/features/health/api';
 import { useProfile } from '@/features/profile/useProfile';
 import { confirmAction } from '@/lib/confirm';
-import { Button, Card, Screen, Text } from '@/ui/components';
+import { Button, Card, Screen, Text, IconButton } from '@/ui/components';
 import { colors, radius, space } from '@/ui/tokens';
 
 export default function SaudeScreen() {
@@ -74,9 +74,7 @@ function Medicines({ onRevoke }: { onRevoke: () => void }) {
     <Screen
       title="Saúde"
       right={
-        <Pressable accessibilityRole="button" accessibilityLabel="Adicionar remédio" onPress={() => router.push('/remedio/novo')} style={styles.add}>
-          <Plus color={colors.text} size={20} />
-        </Pressable>
+        <IconButton icon={Plus} label="Adicionar remédio" onPress={() => router.push('/remedio/novo')} variant="primary" />
       }
     >
       <WorkoutsSection />
@@ -251,7 +249,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  add: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.petrol, alignItems: 'center', justifyContent: 'center' },
   rowIcon: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   dose: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: 6 },
   med: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: 6 },

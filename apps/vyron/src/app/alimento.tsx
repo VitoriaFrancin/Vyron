@@ -1,6 +1,6 @@
 import { foodInputSchema, MEAL_LABEL, MEALS, type Meal, mealForHour, nutrientsFor, searchFoods, today as todayIn, toLocal, civilToIso } from '@vyron/core';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowLeft, Check, Plus, Search } from 'lucide-react-native';
+import { Check, Plus, Search } from 'lucide-react-native';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { TextInput } from '@/ui/components/TextInput';
@@ -124,7 +124,6 @@ export default function AlimentoScreen() {
         </>
       )}
 
-      <Button label="Voltar" variant="secondary" icon={ArrowLeft} onPress={back} />
     </Screen>
   );
 }

@@ -21,6 +21,7 @@ export function useMessages(conversationId: string | null) {
   return useQuery({
     enabled: conversationId !== null,
     queryKey: ['ai_messages', conversationId],
+    staleTime: Infinity, // histórico: carregado uma vez; o que acontece na sessão vem das respostas
     queryFn: async (): Promise<ChatBubble[]> => {
       const { data, error } = await supabase
         .from('ai_messages')
@@ -64,12 +65,26 @@ export function useSendMessage() {
       }
       return data!;
     },
-    onSuccess: (data) => {
-      void qc.invalidateQueries({ queryKey: ['ai_messages', data.conversation_id] });
+    onSuccess: () => {
+      // A conversa da sessão é mostrada direto da resposta; aqui só atualiza listas e o que a IA pode ter mudado.
       void qc.invalidateQueries({ queryKey: ['ai_conversation_latest'] });
-      // A IA pode ter criado/alterado tarefas e eventos.
-      void qc.invalidateQueries({ queryKey: ['tasks'] });
-      void qc.invalidateQueries({ queryKey: ['events'] });
+      void qc.invalidateQueries({ queryKey: ['ai_conversations'] });
+      for (const key of ['tasks', 'events', 'habits', 'habit_logs', 'routine_item_logs', 'daily_summary']) void qc.invalidateQueries({ queryKey: [key] });
+    },
+  });
+}
+
+export type Conversation = { id: string; title: string; updated_at: string };
+
+/** Conversas anteriores (histórico). */
+export function useConversations(enabled: boolean) {
+  return useQuery({
+    enabled,
+    queryKey: ['ai_conversations'],
+    queryFn: async (): Promise<Conversation[]> => {
+      const { data, error } = await supabase.from('ai_conversations').select('id, title, updated_at').order('updated_at', { ascending: false }).limit(30);
+      if (error) throw error;
+      return data as Conversation[];
     },
   });
 }

@@ -2,25 +2,25 @@
 // Contraste verificado (WCAG): texto 17,5:1; textMuted ≥ 6:1 nos cards; textFaint 3,65:1 (só texto grande).
 
 export const colors = {
-  bg: '#05080A',
-  surface1: '#0B1215',
-  surface2: '#111B1F',
-  surface3: '#17252A',
-  border: 'rgba(255,255,255,0.07)',
-  borderStrong: 'rgba(79,179,196,0.28)',
+  // Paleta Vyron (revisão 2026-12-08): escuro sóbrio + azul-petróleo, sem neon.
+  bg: '#080D12',
+  surface0: '#0D151C', // fundo secundário (áreas, barras)
+  surface1: '#111D25', // cards
+  surface2: '#172630', // elementos elevados, campos
+  surface3: '#1E313C', // trilhas de progresso, hover
+  border: '#233640',
+  borderSoft: 'rgba(35,54,64,0.6)',
+  borderStrong: 'rgba(19,168,181,0.45)',
 
-  text: '#E8F1F2',
-  textMuted: '#8A9BA0',
-  textFaint: '#5E7076',
+  text: '#EAF1F4',
+  textMuted: '#8B9BA5',
+  textFaint: '#5F717C',
 
-  // Petróleo: cor principal (ações, seleção)
-  petrolDeep: '#08323C',
-  petrol: '#0E6577',
-  primary: '#137C90',
-  petrolLight: '#4FB3C4',
-
-  // Ciano: reservado à IA (Vyron, conector, confirmações)
-  accent: '#2BC4D8',
+  petrolDeep: '#0A3A42',
+  petrol: '#087E8B',
+  primary: '#087E8B',
+  petrolLight: '#13A8B5',
+  accent: '#28C5D2', // destaque luminoso (IA, foco, seleção)
 
   success: '#3DD68C',
   warning: '#F5B84B',
@@ -28,16 +28,20 @@ export const colors = {
 } as const;
 
 export const gradients = {
-  primary: ['#0B5566', '#137C90', '#1B97AB'] as const,
-  orb: ['#B8F3FA', '#2BC4D8', '#0E6577', '#04161B'] as const,
-  heroGlow: ['rgba(19,124,144,0.35)', 'rgba(5,8,10,0)'] as const,
+  primary: ['#086C78', '#087E8B', '#0F96A3'] as const,
+  orb: ['#B8F3FA', '#28C5D2', '#087E8B', '#04161B'] as const,
+  heroGlow: ['rgba(8,126,139,0.22)', 'rgba(8,13,18,0)'] as const,
 };
 
+// Profundidade discreta: sombra escura + um leve halo, nunca neon.
 export const glow = {
-  primary: '0px 8px 24px rgba(27,151,171,0.35)',
-  accent: '0px 0px 32px rgba(43,196,216,0.45)',
-  card: '0px 12px 32px rgba(0,0,0,0.45)',
+  primary: '0px 6px 18px rgba(8,126,139,0.28)',
+  accent: '0px 0px 24px rgba(40,197,210,0.25)',
+  card: '0px 8px 24px rgba(0,0,0,0.35)',
+  focus: '0px 0px 0px 2px rgba(40,197,210,0.55)',
 } as const;
+
+export const motion = { fast: 120, base: 200, slow: 320 } as const;
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 } as const;
 export const radius = { sm: 10, md: 16, lg: 24, xl: 32, pill: 999 } as const;

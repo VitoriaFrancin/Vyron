@@ -1,7 +1,7 @@
 import { formatBRL, type ImportedTx, importKey, parseCsv, parseOfx } from '@vyron/core';
 import { useQueryClient } from '@tanstack/react-query';
-import { router } from 'expo-router';
-import { ArrowLeft, Check, FileUp, Square, SquareCheck } from 'lucide-react-native';
+
+import { Check, FileUp, Square, SquareCheck } from 'lucide-react-native';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
@@ -186,7 +186,6 @@ export default function ImportarScreen() {
         </Card>
       ) : null}
 
-      <Button label="Voltar" variant="secondary" icon={ArrowLeft} onPress={() => (router.canGoBack() ? router.back() : router.replace('/financas'))} />
     </Screen>
   );
 }
