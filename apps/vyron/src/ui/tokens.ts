@@ -52,4 +52,7 @@ export const fonts = {
   serifItalic: 'InstrumentSerif_400Regular_Italic',
 } as const;
 
-export const fontSize = { xs: 12, sm: 14, md: 16, lg: 20, xl: 24, xxl: 32, display: 44, hero: 56 } as const;
+// Escala pensada para celular (~360 dp de largura). Títulos grandes demais quebravam em 2–3 linhas.
+export const fontSize = { xs: 12, sm: 14, md: 16, lg: 18, xl: 22, xxl: 28, display: 30, hero: 44 } as const;
+/** Limite do "tamanho da fonte" do sistema: acima disso o texto vaza dos cartões e botões. */
+export const MAX_FONT_SCALE = 1.2;

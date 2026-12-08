@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react-native';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { TextInput } from '@/ui/components/TextInput';
 
 import { Text } from '@/ui/components';
 import { colors, fonts, fontSize, radius, space } from '@/ui/tokens';

@@ -2,7 +2,8 @@ import { formatBRL, parseBRL } from '@vyron/core';
 import { router } from 'expo-router';
 import { ArrowLeft } from 'lucide-react-native';
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { TextInput } from '@/ui/components/TextInput';
 
 import { type Budget, type Category, useBudgets, useCategories, useSetBudget } from '@/features/finance/api';
 import { Button, Card, Screen, Text } from '@/ui/components';

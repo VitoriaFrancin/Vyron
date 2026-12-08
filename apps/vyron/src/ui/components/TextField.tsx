@@ -1,4 +1,5 @@
-import { StyleSheet, TextInput, type TextInputProps, View } from 'react-native';
+import { StyleSheet, type TextInputProps, View } from 'react-native';
+import { TextInput } from './TextInput';
 
 import { colors, fonts, fontSize, radius, space } from '@/ui/tokens';
 

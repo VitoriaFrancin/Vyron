@@ -1,7 +1,8 @@
 import { exerciseInputSchema, MUSCLE_GROUPS } from '@vyron/core';
 import { Plus, Search } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { TextInput } from '@/ui/components/TextInput';
 
 import { Button, Card, Chip, Text } from '@/ui/components';
 import { colors, fonts, fontSize, radius, space } from '@/ui/tokens';

@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { Plus, SendHorizontal, ShieldCheck } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, type ScrollViewInstance, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, type ScrollViewInstance, StyleSheet, View } from 'react-native';
+import { TextInput } from '@/ui/components/TextInput';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { type ChatBubble, TOOL_LABELS, useLatestConversation, useMessages, useSendMessage } from '@/features/assistant/chat';

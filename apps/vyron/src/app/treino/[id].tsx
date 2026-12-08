@@ -2,7 +2,8 @@ import { bestOf, formatDuration, formatKg, formatPace, pace, personalRecords, ty
 import { router, useLocalSearchParams } from 'expo-router';
 import { ArrowLeft, Check, Flag, Plus, RotateCcw, Trash2, Trophy, X } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { TextInput } from '@/ui/components/TextInput';
 
 import { type Exercise, type SetRow, useDeleteSession, useDeleteSet, useExercises, useFinishSession, useSaveSet, useSession, useSetHistory } from '@/features/fitness/api';
 import { ExercisePicker } from '@/features/fitness/ExercisePicker';

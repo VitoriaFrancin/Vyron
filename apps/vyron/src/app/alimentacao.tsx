@@ -2,7 +2,8 @@ import { addDays, civilFromIso, civilToIso, formatLongDate, fromLocal, MEAL_LABE
 import { router, useLocalSearchParams } from 'expo-router';
 import { ArrowLeft, BarChart3, Check, ChevronLeft, ChevronRight, ClipboardList, Droplet, Plus, Star, Trash2, Undo2, X } from 'lucide-react-native';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { TextInput } from '@/ui/components/TextInput';
 
 import {
   type Entry,

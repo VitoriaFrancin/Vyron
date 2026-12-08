@@ -2,7 +2,8 @@ import { templateInputSchema } from '@vyron/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Archive, ArrowDown, ArrowLeft, ArrowUp, Check, Plus, X } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Switch, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Switch, View } from 'react-native';
+import { TextInput } from '@/ui/components/TextInput';
 
 import { type Exercise, type TemplateDraft, useArchiveTemplate, useExercises, useSaveTemplate, useTemplate } from '@/features/fitness/api';
 import { ExercisePicker } from '@/features/fitness/ExercisePicker';

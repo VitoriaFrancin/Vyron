@@ -1,7 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Archive, ArrowDown, ArrowLeft, ArrowUp, Plus, X } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Platform, Pressable, StyleSheet, Switch, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
+import { TextInput } from '@/ui/components/TextInput';
 
 import { routineInputSchema, useArchiveRoutine, useRoutines, useSaveRoutine } from '@/features/habits/api';
 import { WeekdayPicker } from '@/features/habits/WeekdayPicker';

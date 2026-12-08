@@ -2,7 +2,8 @@ import { foodInputSchema, MEAL_LABEL, MEALS, type Meal, mealForHour, nutrientsFo
 import { router, useLocalSearchParams } from 'expo-router';
 import { ArrowLeft, Check, Plus, Search } from 'lucide-react-native';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { TextInput } from '@/ui/components/TextInput';
 
 import { type Food, useAddEntries, useCreateFood, useFoods } from '@/features/nutrition/api';
 import { useProfile } from '@/features/profile/useProfile';
