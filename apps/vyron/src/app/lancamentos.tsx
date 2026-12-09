@@ -11,7 +11,7 @@ import {
   Plus,
 } from "lucide-react-native";
 import { useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import {
   type Transaction,
@@ -24,7 +24,7 @@ import { CategoryPicker } from "@/features/finance/CategoryPicker";
 import { TransactionRow } from "@/features/finance/TransactionRow";
 import { useProfile } from "@/features/profile/useProfile";
 import { confirmAction } from "@/lib/confirm";
-import { Card, Chip, Screen, Text } from "@/ui/components";
+import { Card, Chip, Screen, SkeletonCard, Text } from "@/ui/components";
 import { colors, space } from "@/ui/tokens";
 
 const MONTHS = [
@@ -151,7 +151,7 @@ export default function LancamentosScreen() {
       </View>
 
       <Card>
-        {tx.isPending ? <ActivityIndicator color={colors.accent} /> : null}
+        {tx.isPending ? <SkeletonCard /> : null}
         {tx.isError ? (
           <Text tone="danger">Não foi possível carregar.</Text>
         ) : null}

@@ -2,12 +2,12 @@ import { foodInputSchema, MEAL_LABEL, MEALS, type Meal, mealForHour, nutrientsFo
 import { router, useLocalSearchParams } from 'expo-router';
 import { Check, Plus, Search } from 'lucide-react-native';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { TextInput } from '@/ui/components/TextInput';
 
 import { type Food, useAddEntries, useCreateFood, useFoods } from '@/features/nutrition/api';
 import { useProfile } from '@/features/profile/useProfile';
-import { Button, Card, Chip, Screen, Text, TextField } from '@/ui/components';
+import { Button, Card, Chip, Screen, Text, TextField, SkeletonCard, useToast } from '@/ui/components';
 import { colors, fonts, fontSize, radius, space } from '@/ui/tokens';
 
 const num = (t: string) => Number(t.replace(',', '.'));
@@ -18,6 +18,7 @@ export default function AlimentoScreen() {
   const tz = useProfile().data?.timezone ?? 'America/Sao_Paulo';
   const foods = useFoods();
   const add = useAddEntries();
+  const toast = useToast();
   const [q, setQ] = useState('');
   const [food, setFood] = useState<Food | null>(null);
   const [grams, setGrams] = useState('100');
@@ -72,7 +73,7 @@ export default function AlimentoScreen() {
             icon={Check}
             disabled={!(g > 0 && g <= 5000)}
             loading={add.isPending}
-            onPress={() => add.mutate([{ date, meal, food, grams: g }], { onSuccess: back })}
+            onPress={() => add.mutate([{ date, meal, food, grams: g }], { onSuccess: () => (toast.success(`Adicionado em ${MEAL_LABEL[meal]}`), back()) })}
           />
           <Button label="Escolher outro" variant="ghost" compact onPress={() => setFood(null)} />
         </Card>
@@ -99,7 +100,7 @@ export default function AlimentoScreen() {
               autoFocus
             />
           </View>
-          {foods.isPending ? <ActivityIndicator color={colors.accent} /> : null}
+          {foods.isPending ? <SkeletonCard /> : null}
           {foods.isError ? <Text tone="danger">Não foi possível carregar os alimentos.</Text> : null}
           {q.trim() ? (
             <Card>

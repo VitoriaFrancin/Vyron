@@ -1,11 +1,11 @@
 import { addDays, civilToIso, forecastBalance, formatBRL, incomeVsExpense, lastMonths, netWorthByMonth, spendingByCategory, today as todayIn } from '@vyron/core';
 
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useAccounts, useBalances, useCards, useCategories, useOpenBills, useRecurring, useStatements, useTransactions } from '@/features/finance/api';
 import { useProfile } from '@/features/profile/useProfile';
-import { Card, Chip, Screen, Text } from '@/ui/components';
+import { Card, Chip, Screen, Text, SkeletonCard } from '@/ui/components';
 import { colors, radius, space } from '@/ui/tokens';
 
 const MONTH_SHORT = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -36,7 +36,7 @@ export default function RelatoriosScreen() {
   if (all.some((q) => q.isPending)) {
     return (
       <Screen title="Relatórios">
-        <ActivityIndicator color={colors.accent} />
+        <SkeletonCard />
       </Screen>
     );
   }

@@ -2,7 +2,7 @@ import { civilToIso, formatBRL, parseBRL, today as todayIn } from '@vyron/core';
 
 import { Pause, Pencil, Play, Plus, Repeat, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import {
   type RecurringRule,
@@ -18,7 +18,7 @@ import { CategoryPicker, moneyInput } from '@/features/finance/CategoryPicker';
 import { DateField } from '@/features/planner/DateTimeFields';
 import { useProfile } from '@/features/profile/useProfile';
 import { confirmAction } from '@/lib/confirm';
-import { Button, Card, Chip, Screen, Text, TextField, IconButton } from '@/ui/components';
+import { Button, Card, Chip, Screen, Text, TextField, IconButton, SkeletonCard, useToast } from '@/ui/components';
 import { colors, space } from '@/ui/tokens';
 
 export default function RecorrenciasScreen() {
@@ -44,7 +44,7 @@ export default function RecorrenciasScreen() {
         Lançadas sozinhas todo mês no dia escolhido (salário, aluguel em débito, assinaturas no cartão). Se num mês não acontecer, exclua o lançamento gerado.
       </Text>
       {editing ? <RuleForm rule={editing === 'new' ? null : editing} onDone={() => setEditing(null)} /> : null}
-      {rules.isPending ? <ActivityIndicator color={colors.accent} /> : null}
+      {rules.isPending ? <SkeletonCard /> : null}
       {rules.isError ? <Text tone="danger">Não foi possível carregar.</Text> : null}
 
       {rules.data?.length ? (
@@ -107,6 +107,7 @@ function RuleForm({ rule, onDone }: { rule: RecurringRule | null; onDone: () => 
   const cards = useCards();
   const categories = useCategories();
   const save = useSaveRecurring();
+  const toast = useToast();
   const [type, setType] = useState<'expense' | 'income'>(rule?.type ?? 'expense');
   const [description, setDescription] = useState(rule?.description ?? '');
   const [amount, setAmount] = useState(rule ? moneyInput(rule.amount_cents) : '');
@@ -209,7 +210,7 @@ function RuleForm({ rule, onDone }: { rule: RecurringRule | null; onDone: () => 
                   end_date: end,
                 },
               },
-              { onSuccess: onDone },
+              { onSuccess: () => (toast.success(rule ? 'Recorrência atualizada' : 'Recorrência criada'), onDone()) },
             )
           }
         />

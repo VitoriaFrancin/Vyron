@@ -16,7 +16,7 @@ import { TodayWorkoutCard } from '@/features/fitness/TodayWorkoutCard';
 import { router, useLocalSearchParams } from 'expo-router';
 import { CalendarDays, CalendarPlus, ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { type Task, useTasks } from '@/features/planner/api';
 import { EventRow } from '@/features/planner/EventRow';
@@ -28,7 +28,7 @@ import { useHabitLogs, useHabits, useRoutineLogs, useRoutines } from '@/features
 import { HabitRow } from '@/features/habits/HabitRow';
 import { RoutineCard } from '@/features/habits/RoutineCard';
 import { useProfile } from '@/features/profile/useProfile';
-import { Button, Card, Chip, Screen, Text, WeekStrip, type WeekDay } from '@/ui/components';
+import { Button, Card, Chip, Screen, Text, WeekStrip, type WeekDay, SkeletonCard } from '@/ui/components';
 import { colors, radius, space } from '@/ui/tokens';
 
 const WEEKDAY = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
@@ -206,7 +206,7 @@ export default function DiaScreen() {
         </View>
       ) : null}
 
-      {tasks.isPending ? <ActivityIndicator color={colors.accent} /> : null}
+      {tasks.isPending ? <SkeletonCard /> : null}
       {tasks.isError ? (
         <Card title="Erro">
           <Text tone="danger">Não foi possível carregar as tarefas. Verifique a conexão.</Text>

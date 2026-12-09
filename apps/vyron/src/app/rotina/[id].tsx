@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Archive, ArrowDown, ArrowUp, Plus, X } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Alert, Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
 import { TextInput } from '@/ui/components/TextInput';
 
 import { routineInputSchema, useArchiveRoutine, useRoutines, useSaveRoutine } from '@/features/habits/api';
@@ -9,7 +9,7 @@ import { WeekdayPicker } from '@/features/habits/WeekdayPicker';
 import { TimeField } from '@/features/planner/DateTimeFields';
 import { syncReminder } from '@/features/planner/reminders';
 import { useProfile } from '@/features/profile/useProfile';
-import { Button, Card, Chip, Screen, Text, TextField } from '@/ui/components';
+import { Button, Card, Chip, Screen, Text, TextField, SkeletonCard, useToast } from '@/ui/components';
 import { colors, fonts, fontSize, radius, space } from '@/ui/tokens';
 
 type Item = { key: string; id?: string; title: string };
@@ -31,7 +31,7 @@ export default function RotinaScreen() {
   const [reminder, setReminder] = useState(false);
   const [items, setItems] = useState<Item[]>([]);
   const [draft, setDraft] = useState('');
-  const [note, setNote] = useState<string | null>(null);
+  const toast = useToast();
 
   useEffect(() => {
     if (!existing) return;
@@ -49,7 +49,7 @@ export default function RotinaScreen() {
   if (!isNew && routines.isPending) {
     return (
       <Screen title="Rotina">
-        <ActivityIndicator color={colors.accent} />
+        <SkeletonCard />
       </Screen>
     );
   }
@@ -75,23 +75,24 @@ export default function RotinaScreen() {
 
   function onSave() {
     if (!validation.success) return;
-    setNote(null);
     save.mutate(
       { id: isNew ? null : id, input: validation.data },
       {
         onSuccess: async (saved) => {
+          let warning: string | null = null;
           try {
             const ok = await syncReminder({ kind: 'routine', id: saved.id }, saved.reminder ? 0 : null, {
               time: (saved.start_time ?? '00:00').slice(0, 5),
               weekdays: saved.weekdays,
               timezone: tz,
             });
-            if (!ok) setNote('Rotina salva, mas não há próximo horário para lembrar.');
+            if (!ok) (warning = 'Rotina salva, mas não há próximo horário para lembrar.');
           } catch {
-            setNote('Rotina salva, mas não foi possível agendar o lembrete.');
+            (warning = 'Rotina salva, mas não foi possível agendar o lembrete.');
           }
           if (isNew) router.replace(`/rotina/${saved.id}`);
-          else setNote((n) => n ?? 'Salvo.');
+          if (warning) toast.show(warning);
+          else toast.success(isNew ? 'Criado' : 'Salvo');
         },
       },
     );
@@ -181,7 +182,6 @@ export default function RotinaScreen() {
 
       {!validation.success && name ? <Text tone="danger">{validation.error.issues[0]?.message}</Text> : null}
       {save.isError ? <Text tone="danger">Não foi possível salvar.</Text> : null}
-      {note ? <Text tone="muted">{note}</Text> : null}
       <Button label={isNew ? 'Criar rotina' : 'Salvar'} disabled={!validation.success} loading={save.isPending} onPress={onSave} />
       {!isNew ? <Button label="Arquivar rotina" variant="danger" icon={Archive} loading={archive.isPending} onPress={onArchive} /> : null}
     </Screen>

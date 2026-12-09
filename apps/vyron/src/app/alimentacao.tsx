@@ -2,7 +2,7 @@ import { addDays, civilFromIso, civilToIso, formatLongDate, fromLocal, MEAL_LABE
 import { router, useLocalSearchParams } from 'expo-router';
 import { BarChart3, Check, ChevronLeft, ChevronRight, ClipboardList, Droplet, Plus, Star, Trash2, Undo2, X } from 'lucide-react-native';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { TextInput } from '@/ui/components/TextInput';
 
 import {
@@ -25,7 +25,7 @@ import {
 } from '@/features/nutrition/api';
 import { useProfile } from '@/features/profile/useProfile';
 import { confirmAction } from '@/lib/confirm';
-import { Button, Card, Chip, Dial, Screen, Text, TextField } from '@/ui/components';
+import { Button, Card, Chip, Dial, Screen, Text, TextField, SkeletonCard } from '@/ui/components';
 import { colors, fonts, fontSize, radius, space } from '@/ui/tokens';
 
 const fmt = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
@@ -204,7 +204,7 @@ export default function AlimentacaoScreen() {
         </Card>
       ) : null}
 
-      {entries.isPending ? <ActivityIndicator color={colors.accent} /> : null}
+      {entries.isPending ? <SkeletonCard /> : null}
       {entries.isError ? <Text tone="danger">Não foi possível carregar o diário.</Text> : null}
 
       {MEALS.map((meal) => {

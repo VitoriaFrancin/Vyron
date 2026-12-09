@@ -2,14 +2,14 @@ import { civilToIso, formatBRL, parseBRL, statementByKey, statementFor, today as
 import { useLocalSearchParams } from 'expo-router';
 import { Check } from 'lucide-react-native';
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useAccounts, useCards, useCategories, useDeleteTransaction, usePayStatement, useStatements, useTransactions } from '@/features/finance/api';
 import { TransactionRow } from '@/features/finance/TransactionRow';
 import { useProfile } from '@/features/profile/useProfile';
 import { confirmAction } from '@/lib/confirm';
-import { BigNumber, Button, Card, Chip, Screen, splitMoney, Text, TextField } from '@/ui/components';
-import { colors, space } from '@/ui/tokens';
+import { BigNumber, Button, Card, Chip, Screen, splitMoney, Text, TextField, SkeletonCard } from '@/ui/components';
+import { space } from '@/ui/tokens';
 
 const fmtDay = (d: { day: number; month: number }) => `${String(d.day).padStart(2, '0')}/${String(d.month).padStart(2, '0')}`;
 
@@ -35,7 +35,7 @@ export default function CartaoScreen() {
   if (cards.isPending || statements.isPending) {
     return (
       <Screen title="Cartão">
-        <ActivityIndicator color={colors.accent} />
+        <SkeletonCard />
       </Screen>
     );
   }
@@ -124,7 +124,7 @@ export default function CartaoScreen() {
       ) : null}
 
       <Card title="Lançamentos desta fatura">
-        {tx.isPending ? <ActivityIndicator color={colors.accent} /> : null}
+        {tx.isPending ? <SkeletonCard /> : null}
         {tx.data?.length === 0 ? <Text tone="muted">Nada nesta fatura.</Text> : null}
         {tx.data?.map((t) => (
           <TransactionRow

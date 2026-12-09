@@ -12,7 +12,7 @@ import { EventRow } from '@/features/planner/EventRow';
 import { useOccurrences } from '@/features/planner/events';
 import { TaskRow } from '@/features/planner/TaskRow';
 import { useProfile } from '@/features/profile/useProfile';
-import { Card, Dial, Screen, Text } from '@/ui/components';
+import { Card, Dial, Orb, Screen, Text } from '@/ui/components';
 import { colors, radius, space } from '@/ui/tokens';
 
 export default function HomeScreen() {
@@ -56,33 +56,55 @@ export default function HomeScreen() {
         </Card>
       ) : null}
 
-      <Pressable accessibilityRole="button" accessibilityLabel={`Progresso do dia: ${progress.done} de ${progress.total}. Abrir o Dia`} onPress={() => router.navigate('/dia')} style={styles.dial}>
-        <Dial progress={progress.ratio} size={200}>
-          {progress.total ? (
-            <>
-              <Text variant="display">
+      {/* Hoje em um cartão: progresso do dia + resumo do Vyron + acesso direto ao assistente */}
+      <Card highlight>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Progresso do dia: ${progress.done} de ${progress.total}. Abrir o Dia`}
+          onPress={() => router.navigate('/dia')}
+          style={styles.hero}
+        >
+          <Dial progress={progress.ratio} size={104}>
+            {progress.total ? (
+              <Text variant="title">
                 {progress.done}/{progress.total}
               </Text>
+            ) : (
               <Text variant="caption" tone="muted">
-                hábitos e tarefas
+                livre
               </Text>
-            </>
-          ) : (
-            <Text variant="caption" tone="muted" style={{ textAlign: 'center', maxWidth: 120 }}>
-              Nada programado para hoje
+            )}
+          </Dial>
+          <View style={{ flex: 1, gap: 4 }}>
+            <Text variant="overline" tone="muted">
+              Hoje
             </Text>
-          )}
-        </Dial>
-      </Pressable>
-
-      <Card highlight title="Vyron" right={summary.data?.source === 'ai' ? <Sparkles color={colors.accent} size={14} /> : null}>
-        {summary.isPending ? (
-          <Text tone="muted">Preparando o resumo do seu dia…</Text>
-        ) : summary.isError ? (
-          <Text tone="muted">Não consegui preparar o resumo agora.</Text>
-        ) : (
-          <Text>{summary.data.content}</Text>
-        )}
+            <Text variant="heading">
+              {progress.total ? `${progress.total - progress.done} ${progress.total - progress.done === 1 ? 'item' : 'itens'} para fazer` : 'Nada programado'}
+            </Text>
+            <Text variant="caption" tone="muted">
+              hábitos e tarefas do dia
+            </Text>
+          </View>
+        </Pressable>
+        {summary.isPending || summary.isError || summary.data?.content ? (
+          <>
+            <View style={styles.divider} />
+            <View style={styles.summaryRow}>
+              <Orb size={28} still active={summary.isPending} />
+              <Text style={{ flex: 1 }} tone={summary.isError ? 'muted' : 'default'}>
+                {summary.isPending ? 'Preparando o resumo do seu dia…' : summary.isError ? 'Não consegui preparar o resumo agora.' : summary.data?.content}
+              </Text>
+            </View>
+          </>
+        ) : null}
+        <Pressable accessibilityRole="button" onPress={() => router.navigate('/vyron')} style={styles.ask}>
+          <Sparkles color={colors.accent} size={16} />
+          <Text variant="label" tone="muted" style={{ flex: 1 }}>
+            Perguntar ou registrar algo…
+          </Text>
+          <ChevronRight color={colors.textFaint} size={16} />
+        </Pressable>
       </Card>
 
       <TodayWorkoutCard />
@@ -139,7 +161,6 @@ function SectionHeader({ title }: { title: string }) {
   );
 }
 
-
 const styles = StyleSheet.create({
   avatar: {
     width: 44,
@@ -151,7 +172,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  dial: { alignSelf: 'center' },
+  hero: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
+  divider: { height: 1, backgroundColor: colors.border },
+  summaryRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md },
+  ask: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    minHeight: 48,
+    paddingHorizontal: space.md,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface2,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
   link: { paddingVertical: 4 },
   section: { gap: space.sm },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

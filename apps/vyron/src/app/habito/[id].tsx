@@ -2,7 +2,7 @@ import { addDays, bestStreak, civilToIso, consistency, currentStreak, habitInput
 import { router, useLocalSearchParams } from 'expo-router';
 import { Archive } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Platform, StyleSheet, Switch, View } from 'react-native';
+import { Alert, Platform, StyleSheet, Switch, View } from 'react-native';
 
 import { useArchiveHabit, useHabit, useHabitLogs, useSaveHabit } from '@/features/habits/api';
 import { Heatmap } from '@/features/habits/Heatmap';
@@ -10,7 +10,7 @@ import { WeekdayPicker } from '@/features/habits/WeekdayPicker';
 import { TimeField } from '@/features/planner/DateTimeFields';
 import { syncReminder } from '@/features/planner/reminders';
 import { useProfile } from '@/features/profile/useProfile';
-import { BigNumber, Button, Card, Chip, Screen, Text, TextField } from '@/ui/components';
+import { BigNumber, Button, Card, Chip, Screen, Text, TextField, SkeletonCard, useToast } from '@/ui/components';
 import { colors, space } from '@/ui/tokens';
 
 export default function HabitoScreen() {
@@ -31,7 +31,7 @@ export default function HabitoScreen() {
   const [days, setDays] = useState<number[]>([1, 2, 3, 4, 5]);
   const [reminderOn, setReminderOn] = useState(false);
   const [reminderTime, setReminderTime] = useState<string | null>('08:00');
-  const [note, setNote] = useState<string | null>(null);
+  const toast = useToast();
 
   useEffect(() => {
     const h = habit.data;
@@ -60,30 +60,31 @@ export default function HabitoScreen() {
   if (!isNew && habit.isPending) {
     return (
       <Screen title="Hábito">
-        <ActivityIndicator color={colors.accent} />
+        <SkeletonCard />
       </Screen>
     );
   }
 
   function onSave() {
     if (!validation.success) return;
-    setNote(null);
     save.mutate(
       { id: isNew ? null : id, input: validation.data },
       {
         onSuccess: async (saved) => {
+          let warning: string | null = null;
           try {
             const ok = await syncReminder(
               { kind: 'habit', id: saved.id },
               validation.data.reminder_time ? 0 : null,
               { time: validation.data.reminder_time ?? '00:00', weekdays: validation.data.weekdays ?? null, timezone: tz },
             );
-            if (!ok) setNote('Hábito salvo, mas não há próximo horário para lembrar.');
+            if (!ok) (warning = 'Hábito salvo, mas não há próximo horário para lembrar.');
           } catch {
-            setNote('Hábito salvo, mas não foi possível agendar o lembrete.');
+            (warning = 'Hábito salvo, mas não foi possível agendar o lembrete.');
           }
           if (isNew) router.replace(`/habito/${saved.id}`);
-          else setNote((n) => n ?? 'Salvo.');
+          if (warning) toast.show(warning);
+          else toast.success(isNew ? 'Criado' : 'Salvo');
         },
       },
     );
@@ -175,7 +176,6 @@ export default function HabitoScreen() {
         {reminderOn ? <TimeField label="Horário do lembrete" value={reminderTime} onChange={setReminderTime} /> : null}
         {!validation.success && name ? <Text tone="danger">{validation.error.issues[0]?.message}</Text> : null}
         {save.isError ? <Text tone="danger">Não foi possível salvar.</Text> : null}
-        {note ? <Text tone="muted">{note}</Text> : null}
         <Button label={isNew ? 'Criar hábito' : 'Salvar'} disabled={!validation.success} loading={save.isPending} onPress={onSave} />
       </Card>
 

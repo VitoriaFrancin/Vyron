@@ -1,10 +1,10 @@
 import { addDays, civilToIso, today as todayIn, weeklySummary } from '@vyron/core';
 
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useEntries, useNutritionSettings, usePlan, usePlanChecks, useWater } from '@/features/nutrition/api';
 import { useProfile } from '@/features/profile/useProfile';
-import { Card, Screen, Text } from '@/ui/components';
+import { Card, Screen, Text, SkeletonCard } from '@/ui/components';
 import { colors, space } from '@/ui/tokens';
 
 const DOW = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
@@ -24,7 +24,7 @@ export default function NutricaoSemanaScreen() {
   if (all.some((q) => q.isPending)) {
     return (
       <Screen title="Semana">
-        <ActivityIndicator color={colors.accent} />
+        <SkeletonCard />
       </Screen>
     );
   }

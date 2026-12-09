@@ -2,10 +2,10 @@ import { bestOf, formatKg, formatPace, progressByDay } from '@vyron/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ChevronRight, Trophy } from 'lucide-react-native';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useExercises, useSetHistory } from '@/features/fitness/api';
-import { Card, Chip, Screen, Text } from '@/ui/components';
+import { Card, Chip, Screen, Text, SkeletonCard } from '@/ui/components';
 import { colors, space } from '@/ui/tokens';
 
 type Metric = 'maxWeight' | 'e1rm' | 'volume' | 'distanceM' | 'pace';
@@ -20,7 +20,7 @@ export default function ExercicioScreen() {
   if (exercises.isPending || history.isPending) {
     return (
       <Screen title="Evolução">
-        <ActivityIndicator color={colors.accent} />
+        <SkeletonCard />
       </Screen>
     );
   }

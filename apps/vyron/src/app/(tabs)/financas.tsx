@@ -2,7 +2,7 @@ import { addDays, civilToIso, daysInMonth, financeOverview, formatBRL, statement
 import { router } from 'expo-router';
 import { BarChart3, CalendarClock, ChevronRight, CreditCard, FileUp, Landmark, ListOrdered, PiggyBank, Plus, Repeat, Target } from 'lucide-react-native';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import {
   useAccounts,
@@ -18,7 +18,7 @@ import {
 } from '@/features/finance/api';
 import { TransactionRow } from '@/features/finance/TransactionRow';
 import { useProfile } from '@/features/profile/useProfile';
-import { BigNumber, Button, Card, Screen, splitMoney, Text, IconButton } from '@/ui/components';
+import { BigNumber, Button, Card, Screen, splitMoney, Text, IconButton, SkeletonCard } from '@/ui/components';
 import { colors, radius, space } from '@/ui/tokens';
 
 export default function FinancasScreen() {
@@ -47,7 +47,7 @@ export default function FinancasScreen() {
   if (loading) {
     return (
       <Screen title="Finanças">
-        <ActivityIndicator color={colors.accent} />
+        <SkeletonCard />
       </Screen>
     );
   }

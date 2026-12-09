@@ -1,11 +1,11 @@
 import { formatBRL, parseBRL } from '@vyron/core';
 
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { TextInput } from '@/ui/components/TextInput';
 
 import { type Budget, type Category, useBudgets, useCategories, useSetBudget } from '@/features/finance/api';
-import { Card, Screen, Text } from '@/ui/components';
+import { Card, Screen, Text, SkeletonCard } from '@/ui/components';
 import { colors, fonts, fontSize, radius, space } from '@/ui/tokens';
 
 export default function OrcamentosScreen() {
@@ -19,7 +19,7 @@ export default function OrcamentosScreen() {
         Valor máximo por mês em cada categoria. O limite de uma categoria inclui as subcategorias (ex.: Alimentação = Mercado + Restaurante + …). Deixe vazio para não
         controlar.
       </Text>
-      {categories.isPending || budgets.isPending ? <ActivityIndicator color={colors.accent} /> : null}
+      {categories.isPending || budgets.isPending ? <SkeletonCard /> : null}
       {categories.isError || budgets.isError ? <Text tone="danger">Não foi possível carregar.</Text> : null}
       {budgets.data ? (
         <Card>

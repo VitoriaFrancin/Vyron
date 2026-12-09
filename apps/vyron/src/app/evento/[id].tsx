@@ -15,15 +15,15 @@ import {
 import { router, useLocalSearchParams } from 'expo-router';
 import { Trash2 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Platform, StyleSheet, View } from 'react-native';
+import { Alert, Platform, StyleSheet, View } from 'react-native';
 
 import { DateField, TimeField } from '@/features/planner/DateTimeFields';
 import { useCancelOccurrence, useDeleteEvent, useEvent, useSaveEvent } from '@/features/planner/events';
 import { ReminderPicker } from '@/features/planner/ReminderPicker';
 import { syncReminder, useInvalidateReminder, useReminderOffset } from '@/features/planner/reminders';
 import { useProfile } from '@/features/profile/useProfile';
-import { Button, Card, Chip, Screen, Text, TextField } from '@/ui/components';
-import { colors, space } from '@/ui/tokens';
+import { Button, Card, Chip, Screen, Text, TextField, SkeletonCard, useToast } from '@/ui/components';
+import { space } from '@/ui/tokens';
 
 type Choice = { text: string; style?: 'destructive' | 'cancel'; onPress?: () => void };
 function ask(message: string, choices: Choice[]) {
@@ -58,7 +58,8 @@ export default function EventoScreen() {
   const [repeat, setRepeat] = useState<RepeatPreset>('none');
   const [until, setUntil] = useState<string | null>(null);
   const [customRule, setCustomRule] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
+  const [, setSaved] = useState(false);
+  const toast = useToast();
   const [reminder, setReminder] = useState<number | null>(null);
   const [reminderNote, setReminderNote] = useState<string | null>(null);
   const reminderQuery = useReminderOffset(isNew ? null : { kind: 'event', id: params.id });
@@ -117,7 +118,7 @@ export default function EventoScreen() {
   if (!isNew && event.isPending) {
     return (
       <Screen title="Evento">
-        <ActivityIndicator color={colors.accent} />
+        <SkeletonCard />
       </Screen>
     );
   }
@@ -217,7 +218,6 @@ export default function EventoScreen() {
         <>
           {error ? <Text tone="danger">{error}</Text> : null}
           {save.isError ? <Text tone="danger">Não foi possível salvar. Verifique a conexão.</Text> : null}
-          {saved ? <Text tone="success">Salvo.</Text> : null}
           <Button
             label={isNew ? 'Criar evento' : 'Salvar'}
             disabled={!validation?.success}
@@ -236,7 +236,7 @@ export default function EventoScreen() {
                     }
                     invalidateReminder({ kind: 'event', id: savedId });
                     if (isNew) back();
-                    else setSaved(true);
+                    else (setSaved(true), toast.success('Salvo'));
                   },
                 },
               )

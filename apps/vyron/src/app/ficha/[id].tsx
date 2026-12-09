@@ -2,7 +2,7 @@ import { templateInputSchema } from '@vyron/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Archive, ArrowDown, ArrowUp, Check, Plus, X } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, View } from 'react-native';
 import { TextInput } from '@/ui/components/TextInput';
 
 import { type Exercise, type TemplateDraft, useArchiveTemplate, useExercises, useSaveTemplate, useTemplate } from '@/features/fitness/api';
@@ -12,7 +12,7 @@ import { TimeField } from '@/features/planner/DateTimeFields';
 import { syncReminder } from '@/features/planner/reminders';
 import { useProfile } from '@/features/profile/useProfile';
 import { confirmAction } from '@/lib/confirm';
-import { Button, Card, Screen, Text, TextField } from '@/ui/components';
+import { Button, Card, Screen, Text, TextField, SkeletonCard, useToast } from '@/ui/components';
 import { colors, fonts, fontSize, radius, space } from '@/ui/tokens';
 
 type Item = TemplateDraft['exercises'][number];
@@ -33,7 +33,7 @@ export default function FichaScreen() {
   const [remind, setRemind] = useState(false);
   const [time, setTime] = useState<string | null>('07:00');
   const [picking, setPicking] = useState(false);
-  const [note, setNote] = useState<string | null>(null);
+  const toast = useToast();
 
   useEffect(() => {
     const t = tpl.data;
@@ -50,7 +50,7 @@ export default function FichaScreen() {
   if (!isNew && tpl.isPending) {
     return (
       <Screen title="Ficha">
-        <ActivityIndicator color={colors.accent} />
+        <SkeletonCard />
       </Screen>
     );
   }
@@ -84,23 +84,24 @@ export default function FichaScreen() {
 
   function onSave() {
     if (!parsed.success || !valid) return;
-    setNote(null);
     save.mutate(
       { id: isNew ? null : id, draft: { ...parsed.data, exercises: items } },
       {
         onSuccess: async (savedId) => {
+          let warning: string | null = null;
           try {
             const ok = await syncReminder(
               { kind: 'workout', id: savedId },
               parsed.data.reminder_time ? 0 : null,
               { time: parsed.data.reminder_time ?? '00:00', weekdays: parsed.data.weekdays, timezone: tz },
             );
-            if (!ok) setNote('Ficha salva, mas não há próximo horário para lembrar.');
+            if (!ok) (warning = 'Ficha salva, mas não há próximo horário para lembrar.');
           } catch {
-            setNote('Ficha salva, mas não foi possível agendar o lembrete.');
+            (warning = 'Ficha salva, mas não foi possível agendar o lembrete.');
           }
           if (isNew) router.replace(`/ficha/${savedId}`);
-          else setNote((n) => n ?? 'Salvo.');
+          if (warning) toast.show(warning);
+          else toast.success(isNew ? 'Criado' : 'Salvo');
         },
       },
     );
@@ -185,7 +186,6 @@ export default function FichaScreen() {
       </Card>
 
       {save.isError ? <Text tone="danger">Não foi possível salvar.</Text> : null}
-      {note ? <Text tone="success">{note}</Text> : null}
       <Button label="Salvar ficha" icon={Check} disabled={!valid} loading={save.isPending} onPress={onSave} />
       {!isNew ? (
         <Button

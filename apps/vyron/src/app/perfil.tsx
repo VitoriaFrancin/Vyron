@@ -2,21 +2,20 @@ import { displayNameSchema } from '@vyron/core';
 
 import { LogOut } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator } from 'react-native';
 
 import { useSession } from '@/features/auth/session';
 import { NotificationsCard } from '@/features/notifications/NotificationsCard';
 import { useProfile, useUpdateDisplayName } from '@/features/profile/useProfile';
 import { supabase } from '@/lib/supabase';
-import { Button, Card, Screen, Text, TextField } from '@/ui/components';
-import { colors } from '@/ui/tokens';
+import { Button, Card, Screen, Text, TextField, SkeletonCard, useToast } from '@/ui/components';
 
 export default function PerfilScreen() {
   const { session } = useSession();
   const profile = useProfile();
   const update = useUpdateDisplayName();
   const [name, setName] = useState('');
-  const [saved, setSaved] = useState(false);
+  const [, setSaved] = useState(false);
+  const toast = useToast();
 
   useEffect(() => {
     if (profile.data?.display_name) setName(profile.data.display_name);
@@ -28,12 +27,12 @@ export default function PerfilScreen() {
   function save() {
     if (!profile.data || !validation.success) return;
     setSaved(false);
-    update.mutate({ id: profile.data.id, name }, { onSuccess: () => setSaved(true) });
+    update.mutate({ id: profile.data.id, name }, { onSuccess: () => (setSaved(true), toast.success('Salvo')) });
   }
 
   return (
     <Screen title="Perfil">
-      {profile.isPending ? <ActivityIndicator color={colors.accent} /> : null}
+      {profile.isPending ? <SkeletonCard /> : null}
       {profile.isError ? <Text tone="danger">Não foi possível carregar o perfil.</Text> : null}
 
       {profile.data ? (
@@ -50,7 +49,6 @@ export default function PerfilScreen() {
             maxLength={80}
           />
           {update.isError ? <Text tone="danger">Não foi possível salvar. Tente novamente.</Text> : null}
-          {saved ? <Text tone="success">Salvo.</Text> : null}
           <Button label="Salvar" onPress={save} disabled={!validation.success || unchanged} loading={update.isPending} />
         </Card>
       ) : null}

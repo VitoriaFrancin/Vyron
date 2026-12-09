@@ -1,13 +1,13 @@
 import { addDays, civilToIso, describeWeekdays, today as todayIn, weeklyFrequency } from '@vyron/core';
 import { router } from 'expo-router';
 import { ChevronRight, Dumbbell, Flame, Minus, Play, Plus, TrendingUp } from 'lucide-react-native';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useSessions, useSetWeeklyGoal, useTemplates, useWorkoutSettings } from '@/features/fitness/api';
 import { TodayWorkoutCard } from '@/features/fitness/TodayWorkoutCard';
 import { useStartFromTemplate } from '@/features/fitness/useStartFromTemplate';
 import { useProfile } from '@/features/profile/useProfile';
-import { Button, Card, Screen, Text, IconButton } from '@/ui/components';
+import { Button, Card, Screen, Text, IconButton, SkeletonCard } from '@/ui/components';
 import { colors, radius, space } from '@/ui/tokens';
 
 const WEEKS = 8;
@@ -84,7 +84,7 @@ export default function TreinosScreen() {
       </Card>
 
       <Card title="Fichas">
-        {templates.isPending ? <ActivityIndicator color={colors.accent} /> : null}
+        {templates.isPending ? <SkeletonCard /> : null}
         {templates.isError ? <Text tone="danger">Não foi possível carregar.</Text> : null}
         {templates.data?.length === 0 ? (
           <>

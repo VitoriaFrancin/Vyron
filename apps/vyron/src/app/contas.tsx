@@ -1,11 +1,11 @@
 import { accountInputSchema, cardInputSchema, formatBRL, parseBRL } from '@vyron/core';
 import { Archive, CreditCard, Landmark, Pencil, Plus } from 'lucide-react-native';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { type Account, type CreditCard as Card_, useAccounts, useArchive, useBalances, useCards, useSaveAccount, useSaveCard } from '@/features/finance/api';
 import { confirmAction } from '@/lib/confirm';
-import { Button, Card, Chip, Screen, Text, TextField } from '@/ui/components';
+import { Button, Card, Chip, Screen, Text, TextField, SkeletonCard, useToast } from '@/ui/components';
 import { colors, space } from '@/ui/tokens';
 
 const KIND_LABEL = { checking: 'Corrente', savings: 'Poupança', cash: 'Dinheiro', other: 'Outra' } as const;
@@ -32,7 +32,7 @@ export default function ContasScreen() {
 
   return (
     <Screen title="Contas e cartões">
-      {accounts.isPending || cards.isPending ? <ActivityIndicator color={colors.accent} /> : null}
+      {accounts.isPending || cards.isPending ? <SkeletonCard /> : null}
       {accounts.isError || cards.isError ? <Text tone="danger">Não foi possível carregar.</Text> : null}
 
       <Card title="Contas">
@@ -114,6 +114,7 @@ export default function ContasScreen() {
 
 function AccountForm({ account, onDone }: { account: Account | null; onDone: () => void }) {
   const save = useSaveAccount();
+  const toast = useToast();
   const [name, setName] = useState(account?.name ?? '');
   const [kind, setKind] = useState<Account['kind']>(account?.kind ?? 'checking');
   const [opening, setOpening] = useState(account ? centsToInput(account.opening_balance_cents) : '');
@@ -149,7 +150,7 @@ function AccountForm({ account, onDone }: { account: Account | null; onDone: () 
           compact
           disabled={!parsed.success}
           loading={save.isPending}
-          onPress={() => parsed.success && save.mutate({ id: account?.id ?? null, input: parsed.data }, { onSuccess: onDone })}
+          onPress={() => parsed.success && save.mutate({ id: account?.id ?? null, input: parsed.data }, { onSuccess: () => (toast.success('Conta salva'), onDone()) })}
         />
       </View>
     </View>
@@ -158,6 +159,7 @@ function AccountForm({ account, onDone }: { account: Account | null; onDone: () 
 
 function CardForm({ card, onDone }: { card: Card_ | null; onDone: () => void }) {
   const save = useSaveCard();
+  const toast = useToast();
   const [name, setName] = useState(card?.name ?? '');
   const [closing, setClosing] = useState(card ? String(card.closing_day) : '');
   const [due, setDue] = useState(card ? String(card.due_day) : '');
@@ -192,7 +194,7 @@ function CardForm({ card, onDone }: { card: Card_ | null; onDone: () => void }) 
           compact
           disabled={!parsed.success || Boolean(limit.trim() && limitCents === null)}
           loading={save.isPending}
-          onPress={() => parsed.success && save.mutate({ id: card?.id ?? null, input: parsed.data }, { onSuccess: onDone })}
+          onPress={() => parsed.success && save.mutate({ id: card?.id ?? null, input: parsed.data }, { onSuccess: () => (toast.success('Cartão salvo'), onDone()) })}
         />
       </View>
     </View>

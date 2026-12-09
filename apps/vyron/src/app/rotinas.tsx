@@ -1,10 +1,10 @@
 import { describeWeekdays } from '@vyron/core';
 import { router } from 'expo-router';
 import { Bell, Plus } from 'lucide-react-native';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useRoutines } from '@/features/habits/api';
-import { Button, Card, Screen, Text, IconButton } from '@/ui/components';
+import { Button, Card, Screen, Text, IconButton, SkeletonCard } from '@/ui/components';
 import { colors, radius, space } from '@/ui/tokens';
 
 export default function RotinasScreen() {
@@ -16,7 +16,7 @@ export default function RotinasScreen() {
         <IconButton icon={Plus} label="Nova rotina" onPress={() => router.push('/rotina/novo')} variant="primary" />
       }
     >
-      {routines.isPending ? <ActivityIndicator color={colors.accent} /> : null}
+      {routines.isPending ? <SkeletonCard /> : null}
       {routines.isError ? <Text tone="danger">Não foi possível carregar as rotinas.</Text> : null}
       {routines.data?.length === 0 ? (
         <Card>

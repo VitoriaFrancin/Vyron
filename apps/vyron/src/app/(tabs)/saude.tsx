@@ -1,13 +1,13 @@
 import { describeWeekdays, doseSlots, formatUnits, fromLocal, needsRefill, stockDaysLeft, today as todayIn } from '@vyron/core';
 import { router } from 'expo-router';
 import { Check, ChevronRight, Dumbbell, HeartPulse, Pill, Plus, ShieldCheck, Undo2, Utensils, X } from 'lucide-react-native';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { TodayWorkoutCard } from '@/features/fitness/TodayWorkoutCard';
 import { type Dose, sameInstant, useDoses, useHealthConsent, useMarkDose, useMedications, useSetHealthConsent } from '@/features/health/api';
 import { useProfile } from '@/features/profile/useProfile';
 import { confirmAction } from '@/lib/confirm';
-import { Button, Card, Screen, Text, IconButton } from '@/ui/components';
+import { Button, Card, Screen, Text, IconButton, SkeletonCard } from '@/ui/components';
 import { colors, radius, space } from '@/ui/tokens';
 
 export default function SaudeScreen() {
@@ -17,7 +17,7 @@ export default function SaudeScreen() {
   if (consent.isPending) {
     return (
       <Screen title="Saúde">
-        <ActivityIndicator color={colors.accent} />
+        <SkeletonCard />
       </Screen>
     );
   }
@@ -78,7 +78,7 @@ function Medicines({ onRevoke }: { onRevoke: () => void }) {
       }
     >
       <WorkoutsSection />
-      {meds.isPending ? <ActivityIndicator color={colors.accent} /> : null}
+      {meds.isPending ? <SkeletonCard /> : null}
       {meds.isError || doses.isError ? <Text tone="danger">Não foi possível carregar.</Text> : null}
 
       {meds.data?.length === 0 ? (

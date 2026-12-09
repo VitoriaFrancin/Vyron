@@ -2,7 +2,7 @@ import { PRIORITY_LABELS, taskInputSchema, today as todayIn } from '@vyron/core'
 import { router, useLocalSearchParams } from 'expo-router';
 import { Trash2 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Platform, StyleSheet, View } from 'react-native';
+import { Alert, Platform, StyleSheet, View } from 'react-native';
 
 import { useCreateTask, useDeleteTask, useTask, useTasks, useUpdateTask } from '@/features/planner/api';
 import { DateField, TimeField } from '@/features/planner/DateTimeFields';
@@ -11,8 +11,8 @@ import { ReminderPicker } from '@/features/planner/ReminderPicker';
 import { syncReminder, useInvalidateReminder, useReminderOffset } from '@/features/planner/reminders';
 import { TaskRow } from '@/features/planner/TaskRow';
 import { useProfile } from '@/features/profile/useProfile';
-import { Button, Card, Chip, Screen, Text, TextField } from '@/ui/components';
-import { colors, space } from '@/ui/tokens';
+import { Button, Card, Chip, Screen, Text, TextField, SkeletonCard, useToast } from '@/ui/components';
+import { space } from '@/ui/tokens';
 
 function confirm(message: string, onYes: () => void) {
   if (Platform.OS === 'web') {
@@ -48,7 +48,8 @@ export default function TarefaScreen() {
     if (reminderQuery.data !== undefined) setReminder(reminderQuery.data);
   }, [reminderQuery.data]);
   const [subtitle, setSubtitle] = useState('');
-  const [saved, setSaved] = useState(false);
+  const [, setSaved] = useState(false);
+  const toast = useToast();
 
   useEffect(() => {
     if (!task.data) return;
@@ -76,7 +77,7 @@ export default function TarefaScreen() {
   if (task.isPending) {
     return (
       <Screen title="Tarefa">
-        <ActivityIndicator color={colors.accent} />
+        <SkeletonCard />
       </Screen>
     );
   }
@@ -168,7 +169,6 @@ export default function TarefaScreen() {
         />
         {update.isError ? <Text tone="danger">Não foi possível salvar.</Text> : null}
         {reminderNote ? <Text tone="muted">{reminderNote}</Text> : null}
-        {saved ? <Text tone="success">Salvo.</Text> : null}
         <Button
           label="Salvar"
           disabled={!validation.success}
@@ -178,7 +178,7 @@ export default function TarefaScreen() {
               { id, input },
               {
                 onSuccess: async () => {
-                  setSaved(true);
+                  (setSaved(true), toast.success('Salvo'));
                   try {
                     const ok = await syncReminder({ kind: 'task', id }, reminder, { due_date: dueDate, due_time: dueDate ? dueTime : null, timezone: tz });
                     setReminderNote(ok ? null : 'Lembrete não agendado: o horário já passou ou a tarefa não tem data.');

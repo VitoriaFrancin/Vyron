@@ -1,12 +1,12 @@
 import { addDays, civilToIso, consistency, currentStreak, describeWeekdays, heatmap, today as todayIn } from '@vyron/core';
 import { router } from 'expo-router';
 import { Flame, Plus } from 'lucide-react-native';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useHabitLogs, useHabits } from '@/features/habits/api';
 import { Heatmap } from '@/features/habits/Heatmap';
 import { useProfile } from '@/features/profile/useProfile';
-import { Button, Card, Screen, Text, IconButton } from '@/ui/components';
+import { Button, Card, Screen, Text, IconButton, SkeletonCard } from '@/ui/components';
 import { colors, radius, space } from '@/ui/tokens';
 
 export default function HabitosScreen() {
@@ -24,7 +24,7 @@ export default function HabitosScreen() {
         <IconButton icon={Plus} label="Novo hábito" onPress={() => router.push('/habito/novo')} variant="primary" />
       }
     >
-      {habits.isPending || logs.isPending ? <ActivityIndicator color={colors.accent} /> : null}
+      {habits.isPending || logs.isPending ? <SkeletonCard /> : null}
       {habits.isError || logs.isError ? <Text tone="danger">Não foi possível carregar os hábitos.</Text> : null}
 
       {habits.data && logs.data && habits.data.length > 0 ? (

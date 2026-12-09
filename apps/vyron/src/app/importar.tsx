@@ -3,12 +3,12 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import { Check, FileUp, Square, SquareCheck } from 'lucide-react-native';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { invalidateFinance, useAccounts, useCategories } from '@/features/finance/api';
 import { pickStatement } from '@/features/finance/pickStatement';
 import { supabase } from '@/lib/supabase';
-import { Button, Card, Chip, Screen, Text } from '@/ui/components';
+import { Button, Card, Chip, Screen, Text, SkeletonCard } from '@/ui/components';
 import { colors, space } from '@/ui/tokens';
 
 type Row = ImportedTx & { key: string; status: 'new' | 'imported' | 'maybe'; selected: boolean; categoryId: string | null };
@@ -127,7 +127,7 @@ export default function ImportarScreen() {
       </Text>
 
       <Card title="1. Conta do extrato">
-        {accounts.isPending ? <ActivityIndicator color={colors.accent} /> : null}
+        {accounts.isPending ? <SkeletonCard /> : null}
         <View style={styles.chips}>
           {(accounts.data ?? []).map((a) => (
             <Chip
@@ -149,7 +149,7 @@ export default function ImportarScreen() {
         {!account && file ? <Text variant="caption" tone="muted">Escolha a conta acima.</Text> : null}
       </Card>
 
-      {busy ? <ActivityIndicator color={colors.accent} /> : null}
+      {busy ? <SkeletonCard /> : null}
       {message ? <Text tone={message.tone}>{message.text}</Text> : null}
 
       {rows ? (

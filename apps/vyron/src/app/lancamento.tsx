@@ -2,13 +2,13 @@ import { civilFromIso, civilToIso, formatBRL, installmentRows, parseBRL, stateme
 import { router } from 'expo-router';
 import { ArrowLeft, Check } from 'lucide-react-native';
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useAccounts, useCards, useCategories, useCreateTransaction } from '@/features/finance/api';
 import { DateField } from '@/features/planner/DateTimeFields';
 import { useProfile } from '@/features/profile/useProfile';
-import { Button, Card, Chip, Screen, Text, TextField } from '@/ui/components';
-import { colors, space } from '@/ui/tokens';
+import { Button, Card, Chip, Screen, Text, TextField, SkeletonCard, useToast } from '@/ui/components';
+import { space } from '@/ui/tokens';
 
 type Kind = 'expense' | 'income' | 'transfer';
 const KIND_LABEL: Record<Kind, string> = { expense: 'Despesa', income: 'Receita', transfer: 'Transferência' };
@@ -20,6 +20,7 @@ export default function LancamentoScreen() {
   const cards = useCards();
   const categories = useCategories();
   const create = useCreateTransaction();
+  const toast = useToast();
 
   const [type, setType] = useState<Kind>('expense');
   const [amount, setAmount] = useState('');
@@ -36,7 +37,7 @@ export default function LancamentoScreen() {
   if (accounts.isPending || cards.isPending || categories.isPending) {
     return (
       <Screen title="Novo lançamento">
-        <ActivityIndicator color={colors.accent} />
+        <SkeletonCard />
       </Screen>
     );
   }
@@ -93,7 +94,7 @@ export default function LancamentoScreen() {
 
   function onSave() {
     if (!parsed.success) return;
-    create.mutate({ input: parsed.data, card }, { onSuccess: back });
+    create.mutate({ input: parsed.data, card }, { onSuccess: () => (toast.success('Lançamento registrado'), back()) });
   }
 
   const noSources = accounts.data.length === 0 && cards.data.length === 0;

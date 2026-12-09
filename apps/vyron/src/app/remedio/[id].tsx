@@ -2,14 +2,14 @@ import { civilToIso, formatUnits, medicationInputSchema, stockDaysLeft, today as
 import { router, useLocalSearchParams } from 'expo-router';
 import { Check, PackagePlus, Plus, Trash2, X } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, View } from 'react-native';
 
 import { WeekdayPicker } from '@/features/habits/WeekdayPicker';
 import { useAddStock, useDeleteMedication, useHealthConsent, useMedication, useSaveMedication } from '@/features/health/api';
 import { DateField, TimeField } from '@/features/planner/DateTimeFields';
 import { useProfile } from '@/features/profile/useProfile';
 import { confirmAction } from '@/lib/confirm';
-import { Button, Card, Chip, Screen, Text, TextField } from '@/ui/components';
+import { Button, Card, Chip, Screen, Text, TextField, SkeletonCard, useToast } from '@/ui/components';
 import { colors, space } from '@/ui/tokens';
 
 const num = (s: string) => Number(s.replace(',', '.'));
@@ -36,7 +36,7 @@ export default function RemedioScreen() {
   const [stock, setStock] = useState('');
   const [refillDays, setRefillDays] = useState(5);
   const [bought, setBought] = useState('');
-  const [note, setNote] = useState<string | null>(null);
+  const toast = useToast();
 
   useEffect(() => {
     const m = med.data;
@@ -58,7 +58,7 @@ export default function RemedioScreen() {
   if (!isNew && med.isPending) {
     return (
       <Screen title="Remédio">
-        <ActivityIndicator color={colors.accent} />
+        <SkeletonCard />
       </Screen>
     );
   }
@@ -87,10 +87,9 @@ export default function RemedioScreen() {
 
   function onSave() {
     if (!parsed.success) return;
-    setNote(null);
     save.mutate(
       { id: isNew ? null : id, input: parsed.data },
-      { onSuccess: (saved) => (isNew ? router.replace(`/remedio/${saved.id}`) : setNote('Salvo. Os próximos avisos já seguem os novos horários.')) },
+      { onSuccess: (saved) => (isNew ? (toast.success('Remédio cadastrado'), router.replace(`/remedio/${saved.id}`)) : toast.success('Salvo. Os próximos avisos seguem os novos horários.')) },
     );
   }
 
@@ -176,7 +175,7 @@ export default function RemedioScreen() {
                   {
                     onSuccess: () => {
                       setBought('');
-                      setNote('Estoque atualizado.');
+                      toast.success('Estoque atualizado');
                     },
                   },
                 )
@@ -192,7 +191,6 @@ export default function RemedioScreen() {
         </Text>
       ) : null}
       {save.isError || del.isError || addStock.isError ? <Text tone="danger">Não foi possível salvar.</Text> : null}
-      {note ? <Text tone="success">{note}</Text> : null}
       <Button label="Salvar" icon={Check} disabled={!parsed.success} loading={save.isPending} onPress={onSave} />
       {!isNew ? (
         <Button

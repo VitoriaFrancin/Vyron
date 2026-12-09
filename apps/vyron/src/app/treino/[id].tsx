@@ -2,13 +2,13 @@ import { bestOf, formatDuration, formatKg, formatPace, pace, personalRecords, ty
 import { router, useLocalSearchParams } from 'expo-router';
 import { Check, Flag, Plus, RotateCcw, Trash2, Trophy, X } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { TextInput } from '@/ui/components/TextInput';
 
 import { type Exercise, type SetRow, useDeleteSession, useDeleteSet, useExercises, useFinishSession, useSaveSet, useSession, useSetHistory } from '@/features/fitness/api';
 import { ExercisePicker } from '@/features/fitness/ExercisePicker';
 import { confirmAction } from '@/lib/confirm';
-import { Button, Card, Screen, Text } from '@/ui/components';
+import { Button, Card, Screen, Text, SkeletonCard } from '@/ui/components';
 import { colors, fonts, fontSize, radius, space } from '@/ui/tokens';
 
 const PR_LABEL: Record<PR, string> = { weight: 'maior carga', e1rm: 'melhor série', distance: 'maior distância', pace: 'melhor ritmo' };
@@ -36,7 +36,7 @@ export default function TreinoScreen() {
   if (q.isPending || exercises.isPending || history.isPending) {
     return (
       <Screen title="Treino">
-        <ActivityIndicator color={colors.accent} />
+        <SkeletonCard />
       </Screen>
     );
   }

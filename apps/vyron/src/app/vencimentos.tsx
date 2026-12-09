@@ -2,14 +2,14 @@ import { civilToIso, formatBRL, parseBRL, today as todayIn } from '@vyron/core';
 
 import { Check, Pencil, Plus, Trash2, Undo2 } from 'lucide-react-native';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { type Bill, type BillInput, useAccounts, useBills, useCategories, useDeleteBill, usePayBill, useSaveBill, useUnpayBill } from '@/features/finance/api';
 import { CategoryPicker, moneyInput } from '@/features/finance/CategoryPicker';
 import { DateField } from '@/features/planner/DateTimeFields';
 import { useProfile } from '@/features/profile/useProfile';
 import { confirmAction } from '@/lib/confirm';
-import { Button, Card, Chip, Screen, Text, TextField, IconButton } from '@/ui/components';
+import { Button, Card, Chip, Screen, Text, TextField, IconButton, SkeletonCard, useToast } from '@/ui/components';
 import { colors, space } from '@/ui/tokens';
 
 const REMIND = [
@@ -44,7 +44,7 @@ export default function VencimentosScreen() {
         Boletos e valores com data (aluguel, luz, um freela a receber). Gastos que se repetem sozinhos, como assinaturas e salário, ficam em Recorrências.
       </Text>
       {editing ? <BillForm bill={editing === 'new' ? null : editing} onDone={() => setEditing(null)} /> : null}
-      {bills.isPending ? <ActivityIndicator color={colors.accent} /> : null}
+      {bills.isPending ? <SkeletonCard /> : null}
       {bills.isError ? <Text tone="danger">Não foi possível carregar.</Text> : null}
 
       <Card title="Em aberto">
@@ -116,6 +116,7 @@ export default function VencimentosScreen() {
 function PayForm({ bill, today, onDone }: { bill: Bill; today: string; onDone: () => void }) {
   const accounts = useAccounts();
   const pay = usePayBill();
+  const toast = useToast();
   const [account, setAccount] = useState<string | null>(bill.account_id);
   const [amount, setAmount] = useState(moneyInput(bill.amount_cents));
   const [date, setDate] = useState<string | null>(today);
@@ -140,7 +141,7 @@ function PayForm({ bill, today, onDone }: { bill: Bill; today: string; onDone: (
           compact
           disabled={!account || !cents || !date}
           loading={pay.isPending}
-          onPress={() => account && cents && date && pay.mutate({ billId: bill.id, accountId: account, date, amountCents: cents }, { onSuccess: onDone })}
+          onPress={() => account && cents && date && pay.mutate({ billId: bill.id, accountId: account, date, amountCents: cents }, { onSuccess: () => (toast.success(bill.kind === 'payable' ? 'Marcada como paga' : 'Marcada como recebida'), onDone()) })}
         />
       </View>
     </View>
@@ -150,6 +151,7 @@ function PayForm({ bill, today, onDone }: { bill: Bill; today: string; onDone: (
 function BillForm({ bill, onDone }: { bill: Bill | null; onDone: () => void }) {
   const categories = useCategories();
   const save = useSaveBill();
+  const toast = useToast();
   const [kind, setKind] = useState<BillInput['kind']>(bill?.kind ?? 'payable');
   const [description, setDescription] = useState(bill?.description ?? '');
   const [amount, setAmount] = useState(bill ? moneyInput(bill.amount_cents) : '');
@@ -192,7 +194,7 @@ function BillForm({ bill, onDone }: { bill: Bill | null; onDone: () => void }) {
             valid &&
             save.mutate(
               { id: bill?.id ?? null, input: { kind, description: description.trim(), amount_cents: cents!, due_date: due!, category_id: category, remind_days_before: remind } },
-              { onSuccess: onDone },
+              { onSuccess: () => (toast.success(bill ? 'Conta atualizada' : 'Conta cadastrada'), onDone()) },
             )
           }
         />

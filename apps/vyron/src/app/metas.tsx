@@ -2,14 +2,14 @@ import { civilFromIso, civilToIso, formatBRL, parseBRL, today as todayIn } from 
 
 import { Archive, Minus, Pencil, Plus } from 'lucide-react-native';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { type GoalDetail, useAccounts, useAddContribution, useArchiveGoal, useGoals, useSaveGoal } from '@/features/finance/api';
 import { moneyInput } from '@/features/finance/CategoryPicker';
 import { DateField } from '@/features/planner/DateTimeFields';
 import { useProfile } from '@/features/profile/useProfile';
 import { confirmAction } from '@/lib/confirm';
-import { Button, Card, Chip, Screen, Text, TextField, IconButton } from '@/ui/components';
+import { Button, Card, Chip, Screen, Text, TextField, IconButton, SkeletonCard, useToast } from '@/ui/components';
 import { colors, radius, space } from '@/ui/tokens';
 
 /** Meses inteiros entre hoje e o prazo (mínimo 1). */
@@ -39,7 +39,7 @@ export default function MetasScreen() {
         O aporte mensal planejado é descontado do "disponível para gastar" até você registrar o aporte do mês. Contas do tipo Poupança não entram no disponível.
       </Text>
       {editing ? <GoalForm goal={editing === 'new' ? null : editing} onDone={() => setEditing(null)} /> : null}
-      {goals.isPending ? <ActivityIndicator color={colors.accent} /> : null}
+      {goals.isPending ? <SkeletonCard /> : null}
       {goals.isError ? <Text tone="danger">Não foi possível carregar.</Text> : null}
       {goals.data?.length === 0 && !editing ? (
         <Card>
@@ -106,6 +106,7 @@ export default function MetasScreen() {
 function ContributionForm({ goal, sign, today, onDone }: { goal: GoalDetail; sign: 1 | -1; today: string; onDone: () => void }) {
   const accounts = useAccounts();
   const add = useAddContribution();
+  const toast = useToast();
   const [amount, setAmount] = useState('');
   const [date, setDate] = useState<string | null>(today);
   const [from, setFrom] = useState<string | null>(null);
@@ -166,7 +167,7 @@ function ContributionForm({ goal, sign, today, onDone }: { goal: GoalDetail; sig
           compact
           disabled={!valid}
           loading={add.isPending}
-          onPress={() => valid && add.mutate({ goalId: goal.id, amountCents: sign * cents!, date: date!, fromAccount: from, toAccount: to }, { onSuccess: onDone })}
+          onPress={() => valid && add.mutate({ goalId: goal.id, amountCents: sign * cents!, date: date!, fromAccount: from, toAccount: to }, { onSuccess: () => (toast.success(sign === 1 ? 'Aporte registrado' : 'Resgate registrado'), onDone()) })}
         />
       </View>
     </View>
@@ -175,6 +176,7 @@ function ContributionForm({ goal, sign, today, onDone }: { goal: GoalDetail; sig
 
 function GoalForm({ goal, onDone }: { goal: GoalDetail | null; onDone: () => void }) {
   const save = useSaveGoal();
+  const toast = useToast();
   const [name, setName] = useState(goal?.name ?? '');
   const [target, setTarget] = useState(goal ? moneyInput(goal.target_cents) : '');
   const [plan, setPlan] = useState(goal?.monthly_plan_cents ? moneyInput(goal.monthly_plan_cents) : '');
@@ -198,7 +200,7 @@ function GoalForm({ goal, onDone }: { goal: GoalDetail | null; onDone: () => voi
           loading={save.isPending}
           onPress={() =>
             valid &&
-            save.mutate({ id: goal?.id ?? null, input: { name: name.trim(), target_cents: targetCents!, monthly_plan_cents: planCents, deadline } }, { onSuccess: onDone })
+            save.mutate({ id: goal?.id ?? null, input: { name: name.trim(), target_cents: targetCents!, monthly_plan_cents: planCents, deadline } }, { onSuccess: () => (toast.success(goal ? 'Meta atualizada' : 'Meta criada'), onDone()) })
           }
         />
       </View>

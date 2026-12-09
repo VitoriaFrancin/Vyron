@@ -2,11 +2,11 @@ import { MEAL_LABEL, MEALS, type Meal } from '@vyron/core';
 
 import { Plus, Star, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useArchivePlanItem, useDeleteSavedMeal, usePlan, useSavedMeals, useSavePlanItem } from '@/features/nutrition/api';
 import { confirmAction } from '@/lib/confirm';
-import { Button, Card, Chip, Screen, Text, TextField } from '@/ui/components';
+import { Button, Card, Chip, Screen, Text, TextField, SkeletonCard } from '@/ui/components';
 import { colors, space } from '@/ui/tokens';
 
 export default function PlanoScreen() {
@@ -22,7 +22,7 @@ export default function PlanoScreen() {
         Cadastre o cardápio da sua nutricionista, item por item (ex.: "2 ovos mexidos + 1 fatia de pão integral"). No diário você marca o que seguiu, e o resumo da semana mostra a
         adesão.
       </Text>
-      {plan.isPending ? <ActivityIndicator color={colors.accent} /> : null}
+      {plan.isPending ? <SkeletonCard /> : null}
       {plan.isError ? <Text tone="danger">Não foi possível carregar.</Text> : null}
 
       {MEALS.map((meal) => {
