@@ -1,6 +1,6 @@
 import { civilToIso, dayProgress, dayRange, formatLongDate, greetingFor, groupOpenTasks, isDone, isScheduled, today as todayIn } from '@vyron/core';
 import { Link, router } from 'expo-router';
-import { ChevronRight, CircleUserRound, Sparkles } from 'lucide-react-native';
+import { ChevronRight, CircleUserRound } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useDailySummary } from '@/features/assistant/summary';
@@ -98,13 +98,6 @@ export default function HomeScreen() {
             </View>
           </>
         ) : null}
-        <Pressable accessibilityRole="button" onPress={() => router.navigate('/vyron')} style={styles.ask}>
-          <Sparkles color={colors.accent} size={16} />
-          <Text variant="label" tone="muted" style={{ flex: 1 }}>
-            Perguntar ou registrar algo…
-          </Text>
-          <ChevronRight color={colors.textFaint} size={16} />
-        </Pressable>
       </Card>
 
       <TodayWorkoutCard />
@@ -175,17 +168,6 @@ const styles = StyleSheet.create({
   hero: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
   divider: { height: 1, backgroundColor: colors.border },
   summaryRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md },
-  ask: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.sm,
-    minHeight: 48,
-    paddingHorizontal: space.md,
-    borderRadius: radius.pill,
-    backgroundColor: colors.surface2,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
   link: { paddingVertical: 4 },
   section: { gap: space.sm },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
