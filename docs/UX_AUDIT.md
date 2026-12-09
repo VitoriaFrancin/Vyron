@@ -37,8 +37,14 @@
 - A IA do chat (Groq) só acessa agenda e hábitos, conforme as permissões; finanças e saúde nunca vão para ela.
 - Voz: fase final do roadmap; não há botão de microfone até existir de verdade.
 
+## Segunda rodada (2026-12-09)
+
+- Formulários (tarefa, evento, hábito, rotina, ficha, remédio, perfil, conta, cartão, recorrência, meta, aporte, conta a
+  pagar, lançamento, alimento) avisam com `Toast`; o "Salvo." solto saiu das telas.
+- 32 indicadores de carregamento trocados por `SkeletonCard`.
+- Início: progresso do dia + resumo do Vyron + campo "Perguntar ou registrar algo…" num único cartão.
+- Teste: 23 telas sem rolagem lateral em 320, 360, 390 e 430 px.
+
 ## Próximos passos de UX
 
-- Passar os formulários restantes para o `Toast` (hoje alguns ainda mostram texto de "Salvo" inline).
-- Trocar as rodinhas restantes por `SkeletonCard` nas telas de lista.
-- Tela Início: reduzir para o essencial (resumo do Vyron + próximos itens) agora que o assistente concentra os atalhos.
+- Validar no Android real (prints) — fonte, teclado e vibração só aparecem no aparelho.
