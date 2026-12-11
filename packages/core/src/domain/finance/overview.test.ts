@@ -5,7 +5,7 @@ import { financeAlerts } from './alerts.ts';
 import { installmentRows } from './cards.ts';
 import { pendingRecurrenceDates } from './recurrence.ts';
 import { decodeStatementBytes } from './statement-import.ts';
-import { committedCardCents, financeOverview, type OverviewTx } from './overview.ts';
+import { annualMonthlyProvision, committedCardCents, financeOverview, monthAllocation, type OverviewTx } from './overview.ts';
 
 const tx = (p: Partial<OverviewTx> & Pick<OverviewTx, 'amount_cents' | 'date'>): OverviewTx => ({
   type: 'expense',
@@ -185,5 +185,25 @@ describe('decodeStatementBytes', () => {
     expect(decodeStatementBytes(utf8)).toBe('Pão');
     expect(decodeStatementBytes(new Uint8Array([0x50, 0xe3, 0x6f]))).toBe('Pão'); // Latin-1
     expect(decodeStatementBytes(new Uint8Array([0x93, 0x41, 0x94]))).toBe('“A”'); // Windows-1252
+  });
+});
+
+describe('contas anuais e destino do dinheiro', () => {
+  it('provisão mensal conta o mês atual até o vencimento', () => {
+    const ipva = { name: 'IPVA', amount_cents: 252_000, due_month: 3, active: true };
+    expect(annualMonthlyProvision(ipva, { month: 12 })).toBe(63_000); // dez, jan, fev, mar
+    expect(annualMonthlyProvision(ipva, { month: 3 })).toBe(252_000); // vence este mês
+    expect(annualMonthlyProvision(ipva, { month: 4 })).toBe(21_000); // abr→mar = 12 meses
+    expect(annualMonthlyProvision({ ...ipva, active: false }, { month: 12 })).toBe(0);
+  });
+  it('fatias somam o total; Livre é o que sobra', () => {
+    const a = monthAllocation(
+      { parts: { accountsBalanceCents: 800_000, payablesCents: 185_000, cardDueCents: 179_440, receivablesCents: 200_000, goalsContributionCents: 60_000 }, projectedSpendCents: 150_000 },
+      63_000,
+    );
+    expect(a.totalCents).toBe(1_000_000);
+    expect(a.committedCents).toBe(637_440);
+    expect(a.livreCents).toBe(362_560);
+    expect(a.slices.reduce((s, x) => s + x.cents, 0)).toBe(a.totalCents);
   });
 });

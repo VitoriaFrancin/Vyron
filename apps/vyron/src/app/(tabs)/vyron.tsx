@@ -1,4 +1,4 @@
-import { greetingFor, parseCommand } from '@vyron/core';
+import { type ExpenseItem, greetingFor, parseCommand } from '@vyron/core';
 import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { CalendarDays, Droplet, History, MessageSquare, PenLine, Plus, RotateCcw, SendHorizontal, ShieldCheck, Wallet } from 'lucide-react-native';
@@ -23,9 +23,9 @@ type Item =
   | { id: string; kind: 'finance' }
   | { id: string; kind: 'day'; when: 'today' | 'tomorrow' }
   | { id: string; kind: 'water'; ml: number }
-  | { id: string; kind: 'expense'; amountCents: number; description: string; source: string | null };
+  | { id: string; kind: 'expense'; items: ExpenseItem[]; source: string | null };
 
-const SUGGESTIONS = ['O que tenho amanhã?', 'Crie uma tarefa para amanhã: ', 'gastei 25 no mercado', 'bebi 500 ml'];
+const SUGGESTIONS = ['O que tenho amanhã?', 'gastei 45 no almoço e 12 no uber', 'Crie uma tarefa para amanhã: ', 'bebi 500 ml'];
 const STEPS = ['Pensando…', 'Consultando seus dados…', 'Montando a resposta…'];
 let seq = 0;
 const nextId = () => `s${++seq}`;
@@ -98,7 +98,7 @@ export default function VyronScreen() {
           ? { id: nextId(), kind: 'day', when: cmd.when }
           : cmd.kind === 'water'
             ? { id: nextId(), kind: 'water', ml: cmd.ml }
-            : { id: nextId(), kind: 'expense', amountCents: cmd.amountCents, description: cmd.description, source: cmd.source };
+            : { id: nextId(), kind: 'expense', items: cmd.items, source: cmd.source };
     setItems((xs) => [...xs, user, result]);
   }
 
@@ -200,7 +200,7 @@ export default function VyronScreen() {
               case 'water':
                 return <WaterCard key={it.id} id={it.id} ml={it.ml} />;
               case 'expense':
-                return <ExpenseDraftCard key={it.id} amountCents={it.amountCents} description={it.description} source={it.source} />;
+                return <ExpenseDraftCard key={it.id} items={it.items} source={it.source} />;
             }
           })}
 

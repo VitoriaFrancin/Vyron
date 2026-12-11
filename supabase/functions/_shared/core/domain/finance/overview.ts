@@ -108,3 +108,41 @@ export function financeOverview(input: OverviewInput) {
 
   return { ...availableToSpend(parts, today), parts, budgets, variableSpentCents: variableSpent };
 }
+
+// --- Destino do dinheiro do mês (barra "já tem destino") ---------------------------------------
+
+export type AnnualExpense = { name: string; amount_cents: number; due_month: number; active: boolean };
+
+/**
+ * Quanto guardar por mês para uma conta anual: o valor dividido pelos meses até o vencimento,
+ * contando o mês atual (março, estando em dezembro → dez, jan, fev, mar = 4 meses).
+ * No mês do vencimento, guarda-se o valor inteiro que falta (aqui, simplificado: o valor ÷ 1).
+ */
+export function annualMonthlyProvision(e: AnnualExpense, today: { month: number }): number {
+  if (!e.active || e.amount_cents <= 0) return 0;
+  const months = ((e.due_month - today.month + 12) % 12) + 1;
+  return Math.ceil(e.amount_cents / months);
+}
+
+export type Allocation = { key: 'fixas' | 'faturas' | 'anuais' | 'metas' | 'diaadia' | 'livre'; label: string; cents: number };
+
+/**
+ * Divide o dinheiro do mês (saldo das contas + o que ainda entra) entre os destinos já conhecidos e o que sobra (Livre).
+ * A soma das fatias é sempre igual ao total; se faltar dinheiro, Livre fica negativo e é mostrado à parte.
+ */
+export function monthAllocation(
+  ov: { parts: { accountsBalanceCents: number; payablesCents: number; cardDueCents: number; receivablesCents: number; goalsContributionCents: number }; projectedSpendCents: number },
+  annualProvisionCents: number,
+) {
+  const total = ov.parts.accountsBalanceCents + ov.parts.receivablesCents;
+  const slices: Allocation[] = [
+    { key: 'fixas', label: 'Contas e fixas', cents: ov.parts.payablesCents },
+    { key: 'faturas', label: 'Faturas e parcelas', cents: ov.parts.cardDueCents },
+    { key: 'anuais', label: 'Contas anuais', cents: annualProvisionCents },
+    { key: 'metas', label: 'Objetivos', cents: ov.parts.goalsContributionCents },
+    { key: 'diaadia', label: 'Dia a dia previsto', cents: ov.projectedSpendCents },
+  ];
+  const committed = slices.reduce((s, x) => s + x.cents, 0);
+  const livre = total - committed;
+  return { totalCents: total, committedCents: committed, livreCents: livre, slices: [...slices, { key: 'livre' as const, label: 'Livre', cents: livre }] };
+}

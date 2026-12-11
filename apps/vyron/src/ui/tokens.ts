@@ -60,3 +60,13 @@ export const fonts = {
 export const fontSize = { xs: 12, sm: 14, md: 16, lg: 18, xl: 22, xxl: 28, display: 30, hero: 44 } as const;
 /** Limite do "tamanho da fonte" do sistema: acima disso o texto vaza dos cartões e botões. */
 export const MAX_FONT_SCALE = 1.2;
+
+// Cores do destino do dinheiro (barra "já tem destino"): tons suaves, legíveis no fundo escuro, sem neon.
+export const bucketColors = {
+  fixas: '#6E9FCF',
+  faturas: '#D9B44A',
+  anuais: '#9CC3E6',
+  metas: '#7CC48A',
+  diaadia: '#D9837A',
+  livre: '#28C5D2',
+} as const;

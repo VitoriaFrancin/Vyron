@@ -1,73 +1,45 @@
-import { addDays, civilToIso, daysInMonth, financeOverview, formatBRL, statementByKey, statementFor, today as todayIn } from '@vyron/core';
+import { addDays, civilToIso, daysInMonth, formatBRL, statementByKey, statementFor } from '@vyron/core';
 import { router } from 'expo-router';
-import { BarChart3, CalendarClock, ChevronRight, CreditCard, FileUp, Landmark, ListOrdered, PiggyBank, Plus, Repeat, Target } from 'lucide-react-native';
+import { BarChart3, CalendarClock, CalendarRange, ChevronRight, CreditCard, FileUp, Landmark, ListOrdered, PiggyBank, Plus, Repeat, Target } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import {
-  useAccounts,
-  useBalances,
-  useBudgets,
-  useCards,
-  useCategories,
-  useGoalsThisMonth,
-  useOpenBills,
-  useRecurring,
-  useStatements,
-  useTransactions,
-} from '@/features/finance/api';
+import { AllocationBar } from '@/features/finance/AllocationBar';
+import { useMonthOverview } from '@/features/finance/useMonthOverview';
 import { TransactionRow } from '@/features/finance/TransactionRow';
-import { useProfile } from '@/features/profile/useProfile';
 import { BigNumber, Button, Card, Screen, splitMoney, Text, IconButton, SkeletonCard } from '@/ui/components';
 import { colors, radius, space } from '@/ui/tokens';
 
 export default function FinancasScreen() {
-  const tz = useProfile().data?.timezone ?? 'America/Sao_Paulo';
-  const today = todayIn(tz);
-  const monthStart = { ...today, day: 1 };
-  const monthEnd = civilToIso({ ...today, day: daysInMonth(today.year, today.month) });
-  const lastMonthStart = civilToIso({ ...addDays(monthStart, -1), day: 1 });
-
-  const accounts = useAccounts();
-  const balances = useBalances();
-  const recurring = useRecurring();
-  const cards = useCards();
-  const statements = useStatements();
-  const bills = useOpenBills();
-  const tx = useTransactions(lastMonthStart, monthEnd);
-  const categories = useCategories();
-  const budgets = useBudgets();
-  const goals = useGoalsThisMonth(civilToIso(monthStart), monthEnd);
+  const month = useMonthOverview();
+  const today = month.today;
   const [showParts, setShowParts] = useState(false);
+  const { balances, cards, statements, bills, tx, categories } = month.queries;
 
-  const all = [accounts, balances, recurring, cards, statements, bills, tx, categories, budgets, goals];
-  const loading = all.some((q) => q.isPending);
-  const failed = all.some((q) => q.isError);
-
-  if (loading) {
+  if (month.loading) {
     return (
       <Screen title="Finanças">
+        <SkeletonCard lines={4} />
         <SkeletonCard />
       </Screen>
     );
   }
-  if (failed) {
+  if (month.error || !month.data) {
     return (
       <Screen title="Finanças">
         <Card>
           <Text tone="danger">Não foi possível carregar suas finanças. Verifique a conexão.</Text>
-          <Button label="Tentar de novo" variant="secondary" onPress={() => all.forEach((q) => q.refetch())} />
+          <Button label="Tentar de novo" variant="secondary" onPress={month.refetch} />
         </Card>
       </Screen>
     );
   }
 
-  const noAccounts = (balances.data ?? []).length === 0 && (cards.data ?? []).length === 0;
-  if (noAccounts) {
+  if (!month.data.hasSetup) {
     return (
       <Screen title="Finanças">
         <Card title="Comece por aqui">
-          <Text>Cadastre suas contas (com o saldo de hoje) e seus cartões. A partir disso o Vyron calcula quanto você pode gastar até o fim do mês.</Text>
+          <Text>Cadastre suas contas (com o saldo de hoje) e seus cartões. A partir disso o Vyron calcula quanto sobra até o fim do mês.</Text>
           <Text variant="caption" tone="muted">
             É só registro: o Vyron não acessa banco nem movimenta dinheiro.
           </Text>
@@ -77,22 +49,12 @@ export default function FinancasScreen() {
     );
   }
 
-  const savingsIds = new Set(accounts.data!.filter((a) => a.kind === 'savings').map((a) => a.id));
-  const ov = financeOverview({
-    today,
-    balancesCents: balances.data!.filter((b) => !savingsIds.has(b.account_id)).map((b) => b.balance_cents),
-    cards: cards.data!.map((c) => ({ id: c.id, closingDay: c.closing_day, dueDay: c.due_day })),
-    statements: statements.data!,
-    openBills: bills.data!,
-    transactions: tx.data!,
-    categories: categories.data!,
-    budgets: budgets.data!,
-    goals: goals.data!,
-    recurring: recurring.data!,
-  });
+  const { ov, allocation, annualProvision, savingsIds, livrePerDayCents } = month.data;
   const earlyMonth = today.day < 7 && ov.parts.lastMonthVariableDailyCents === null;
   const catName = new Map(categories.data!.map((c) => [c.id, c.name]));
-  const available = splitMoney(formatBRL(ov.availableCents));
+  const livre = splitMoney(formatBRL(allocation.livreCents));
+  const lastDay = daysInMonth(today.year, today.month);
+  const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   const todayIso = civilToIso(today);
   const in7 = civilToIso(addDays(today, 7));
   const upcoming = [
@@ -118,40 +80,46 @@ export default function FinancasScreen() {
     >
       <Card highlight>
         <Text variant="overline" tone="muted">
-          Disponível para gastar até o fim do mês
+          Livre para gastar até {lastDay} de {MONTHS[today.month - 1]}
         </Text>
-        <BigNumber main={available.main} fraction={available.fraction} size="display" />
-        <Text tone={ov.projectedEndCents < 0 ? 'danger' : 'muted'}>
-          {ov.remainingDays > 0
-            ? `Se continuar no ritmo atual, termina o mês com ${formatBRL(ov.projectedEndCents)}.`
-            : `Último dia do mês.`}
-        </Text>
-        {earlyMonth ? (
-          <Text variant="caption" tone="faint">
-            Início do mês e sem histórico do mês passado: a previsão ainda oscila muito e fica confiável depois da primeira semana.
+        <BigNumber main={livre.main} fraction={livre.fraction} size="display" />
+        {allocation.totalCents > 0 ? (
+          <Text variant="caption" tone="muted">
+            Já tem destino: {formatBRL(allocation.committedCents)} de {formatBRL(allocation.totalCents)} · {Math.round((allocation.committedCents / allocation.totalCents) * 100)}%
           </Text>
         ) : null}
-        {ov.availableCents > 0 ? (
+        <AllocationBar slices={allocation.slices} totalCents={allocation.totalCents} showValues={showParts} />
+        {allocation.livreCents < 0 ? (
+          <Text variant="caption" tone="danger">
+            O que já tem destino passa do dinheiro do mês em {formatBRL(-allocation.livreCents)}.
+          </Text>
+        ) : livrePerDayCents > 0 ? (
           <Text variant="caption" tone="faint">
-            ≈ {formatBRL(ov.perDayCents)} por dia nos {ov.remainingDays + 1} dias que faltam
+            ≈ {formatBRL(livrePerDayCents)} por dia até o fim do mês
+          </Text>
+        ) : null}
+        {earlyMonth ? (
+          <Text variant="caption" tone="faint">
+            Início do mês e sem histórico do mês passado: a previsão do dia a dia ainda oscila e fica confiável depois da primeira semana.
           </Text>
         ) : null}
         <Pressable accessibilityRole="button" onPress={() => setShowParts((v) => !v)} hitSlop={8}>
           <Text variant="label" tone="accent">
-            {showParts ? 'Esconder cálculo' : 'Ver como foi calculado'}
+            {showParts ? 'Esconder detalhes' : 'Ver detalhes'}
           </Text>
         </Pressable>
         {showParts ? (
           <View style={{ gap: 4 }}>
             <Line label="Saldo nas contas (sem poupança)" cents={ov.parts.accountsBalanceCents} />
-            <Line label="Contas a pagar e recorrências até o fim do mês" cents={-ov.parts.payablesCents} />
-            <Line label="Faturas em aberto (até a atual)" cents={-ov.parts.cardDueCents} />
             <Line label="A receber e recorrências até o fim do mês" cents={ov.parts.receivablesCents} />
-            <Line label="Aporte planejado em metas" cents={-ov.parts.goalsContributionCents} />
             <View style={styles.divider} />
-            <Line label="Disponível" cents={ov.availableCents} />
-            <Line label={`Gasto do dia a dia previsto (${ov.remainingDays} dias, no ritmo atual)`} cents={-ov.projectedSpendCents} />
-            <Line label="Fim do mês" cents={ov.projectedEndCents} />
+            <Line label="Contas a pagar e recorrências" cents={-ov.parts.payablesCents} />
+            <Line label="Faturas em aberto (até a atual)" cents={-ov.parts.cardDueCents} />
+            <Line label="Contas anuais (guardar este mês)" cents={-annualProvision} />
+            <Line label="Aporte planejado em objetivos" cents={-ov.parts.goalsContributionCents} />
+            <Line label={`Dia a dia previsto (${ov.remainingDays} dias, no ritmo atual)`} cents={-ov.projectedSpendCents} />
+            <View style={styles.divider} />
+            <Line label="Livre" cents={allocation.livreCents} />
             <Text variant="caption" tone="faint">
               Ritmo = despesas avulsas do mês ÷ dias passados. Contas fixas, recorrências e parcelas seguintes não entram no ritmo.
             </Text>
@@ -302,6 +270,7 @@ const NAV = [
   { href: '/lancamentos', label: 'Lançamentos', icon: ListOrdered },
   { href: '/vencimentos', label: 'Contas a pagar', icon: CalendarClock },
   { href: '/recorrencias', label: 'Recorrências', icon: Repeat },
+  { href: '/contas-anuais', label: 'Contas anuais', icon: CalendarRange },
   { href: '/orcamentos', label: 'Limites', icon: Target },
   { href: '/metas', label: 'Metas', icon: PiggyBank },
   { href: '/importar', label: 'Importar extrato', icon: FileUp },

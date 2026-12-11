@@ -4,11 +4,13 @@ import { parseBRL } from '../money/money.ts';
  * Comandos que o Vyron resolve no próprio aparelho, sem IA: rápidos, sem custo e sem enviar dados sensíveis
  * (finanças e saúde nunca vão para as IAs gratuitas). O que não casar aqui segue para a IA do chat.
  */
+export type ExpenseItem = { amountCents: number; description: string; category: string | null };
+
 export type Command =
   | { kind: 'finance_summary' }
   | { kind: 'day_summary'; when: 'today' | 'tomorrow' }
   | { kind: 'water'; ml: number }
-  | { kind: 'expense'; amountCents: number; description: string; source: string | null }
+  | { kind: 'expense'; items: ExpenseItem[]; source: string | null }
   | { kind: 'ai'; text: string };
 
 const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -42,15 +44,29 @@ export function parseCommand(input: string): Command {
     if (ml > 0 && ml <= 5000) return { kind: 'water', ml: Math.round(ml) };
   }
 
-  // gasto: "gastei 35,90 no mercado", "gastei R$ 120 com uber no nubank", "paguei 50 de farmácia"
-  const exp = /^(?:gastei|paguei|comprei)\s+(?:r\$\s*)?([\d.,]+)\s*(?:reais)?\s*(?:(?:no|na|em|com|de|do|da)\s+(.+?))?(?:\s+(?:no|na|pelo|pela|com o|com a|no cartao|na conta)\s+([^\s].*))?$/.exec(
-    text.toLowerCase().normalize('NFC'),
-  );
-  if (exp) {
-    const cents = money(exp[1]!);
-    if (cents && cents > 0) {
-      return { kind: 'expense', amountCents: cents, description: capitalize((exp[2] ?? 'Gasto').trim()).slice(0, 190), source: exp[3]?.trim() ?? null };
+  // gasto(s): "gastei 35,90 no mercado", "gastei 45 no almoço e 12 no uber no nubank", "paguei 50 de farmácia"
+  const verb = /^(?:gastei|paguei|comprei)\s+(.+)$/i.exec(text.normalize('NFC'));
+  if (verb) {
+    const rest = verb[1]!.trim();
+    // conta/cartão no fim vale para todos: "... no nubank", "... pelo itaú", "... no cartão 7163"
+    let source: string | null = null;
+    const parts = rest.split(/\s*(?:,\s+|\s+e\s+)(?=(?:r\$\s*)?\d)/i); // vírgula só separa se seguida de espaço (35,90 é decimal)
+    const last = parts.at(-1) ?? '';
+    const lastMatch = /^(?:r\$\s*)?[\d.,]+\s*(?:reais)?\s*(?:(?:no|na|em|com|de|do|da)\s+(.+?))?(?:\s+(?:no|na|pelo|pela|no cart[aã]o|na conta)\s+(.+))?$/i.exec(last);
+    if (lastMatch?.[2]) {
+      source = lastMatch[2].trim();
+      parts[parts.length - 1] = last.slice(0, last.length - lastMatch[2].length).replace(/\s+(?:no|na|pelo|pela|no cart[aã]o|na conta)\s*$/i, '');
     }
+    const items: ExpenseItem[] = [];
+    for (const part of parts) {
+      const m = /^(?:r\$\s*)?([\d.,]+)\s*(?:reais)?\s*(?:(?:no|na|em|com|de|do|da|nos|nas)\s+(.+))?$/i.exec(part.trim());
+      if (!m) return { kind: 'ai', text };
+      const cents = money(m[1]!);
+      if (!cents || cents <= 0) return { kind: 'ai', text };
+      const description = capitalize((m[2] ?? 'Gasto').trim()).slice(0, 190);
+      items.push({ amountCents: cents, description, category: guessCategory(description) });
+    }
+    if (items.length) return { kind: 'expense', items, source };
   }
 
   return { kind: 'ai', text };
@@ -67,4 +83,37 @@ export function matchSource<T extends { name: string }>(items: T[], hint: string
     if (score > 0 && (!best || score > best.score)) best = { item, score };
   }
   return best?.item ?? null;
+}
+
+// Palavra-chave → subcategoria (nomes da lista inicial de categorias do Vyron).
+const CATEGORY_HINTS: [RegExp, string][] = [
+  [/\b(ifood|delivery|rappi|ze delivery)\b/, 'Delivery'],
+  [/\b(almoco|jantar|restaurante|lanche|lanchonete|cafe|cafeteria|pizza|hamburguer|sushi|bar)\b/, 'Restaurante'],
+  [/\b(mercado|supermercado|feira|hortifruti|atacadao|assai)\b/, 'Mercado'],
+  [/\b(padaria|pao)\b/, 'Padaria'],
+  [/\b(uber|99|taxi|cabify|corrida)\b/, 'Aplicativo'],
+  [/\b(gasolina|combustivel|etanol|posto|alcool)\b/, 'Combustível'],
+  [/\b(onibus|metro|trem|passagem|bilhete unico)\b/, 'Transporte público'],
+  [/\b(farmacia|remedio|drogaria)\b/, 'Farmácia'],
+  [/\b(consulta|medico|dentista|exame)\b/, 'Consultas'],
+  [/\b(netflix|spotify|disney|prime video|hbo|max|youtube|deezer|globoplay)\b/, 'Streaming'],
+  [/\b(cinema|show|teatro|balada|festa)\b/, 'Saídas'],
+  [/\b(academia|smartfit|crossfit)\b/, 'Academia'],
+  [/\b(salao|cabelo|manicure|barbearia|estetica)\b/, 'Beleza'],
+  [/\b(roupa|roupas|sapato|tenis|camisa|vestido)\b/, 'Roupas'],
+  [/\b(aluguel)\b/, 'Aluguel'],
+  [/\b(condominio)\b/, 'Condomínio'],
+  [/\b(luz|energia|enel|cemig|cpfl)\b/, 'Luz'],
+  [/\b(agua|sabesp)\b/, 'Água'],
+  [/\b(internet|wifi|vivo fibra|claro net)\b/, 'Internet'],
+  [/\b(curso|faculdade|mensalidade escolar)\b/, 'Cursos'],
+  [/\b(livro|livros|kindle)\b/, 'Livros'],
+  [/\b(viagem|hotel|airbnb|passagem aerea)\b/, 'Viagem'],
+];
+
+/** Sugere a subcategoria pelo texto do gasto (ou null). A usuária pode trocar antes de confirmar. */
+export function guessCategory(description: string): string | null {
+  const t = fold(description);
+  for (const [re, name] of CATEGORY_HINTS) if (re.test(t)) return name;
+  return null;
 }

@@ -137,6 +137,14 @@ código de barras, macros como meta, lembrete de refeição, foto, cruzar com tr
 | Banco: TACO 4ª ed. (597 alimentos, por 100 g; fonte github.com/raulfdm/taco-api, MIT) + alimentos próprios; diário com cópia dos valores; favoritas; água; metas; plano e marcações; só o app acessa | ✅ aplicado (TACO conferida por checksum); 8 testes pgTAP |
 | App: Alimentação (dia, kcal/meta, macros, água, plano com segui/não segui, refeições, favoritas), adicionar alimento (busca, porções, cadastro pelo rótulo), plano, resumo da semana; card no Início; entrada na aba Saúde | ✅ testado no navegador |
 
+## Finanças — inspiração Qelos (2026-12-11)
+| Item | Status |
+|---|---|
+| "Livre" como número central + barra "já tem destino" (fixas, faturas, contas anuais, objetivos, dia a dia, livre) | ✅ |
+| Contas anuais: provisão mensal até o vencimento, descontada do Livre (`annual_expenses`, 4 testes pgTAP) | ✅ |
+| Vários gastos numa frase ("gastei 45 no almoço e 12 no uber"), categoria sugerida, confirmar item a item ou todos, Livre atualizado | ✅ |
+| Cálculo do mês centralizado (`useMonthOverview`) para aba Finanças e assistente | ✅ |
+
 ## Pendências
 - IA do chat: Mistral recusou (402, plano gratuito indisponível para a conta). Chat roda só no Groq, com 2 modelos (gpt-oss-120b → llama-3.3-70b). Apagar o segredo `MISTRAL_API_KEY`.
 - Advisor de performance (INFO): chaves estrangeiras compostas sem índice próprio — irrelevante no volume de uma usuária; revisar na fase de otimização.

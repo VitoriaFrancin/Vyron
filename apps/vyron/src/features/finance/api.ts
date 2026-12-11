@@ -534,3 +534,40 @@ export function useSetTransactionCategory() {
     onSuccess: () => invalidateFinance(qc),
   });
 }
+
+// --- Contas anuais ----------------------------------------------------------------------------
+
+export type AnnualExpense = { id: string; name: string; amount_cents: number; due_month: number; category_id: string | null; active: boolean };
+
+export function useAnnualExpenses() {
+  return useQuery({
+    queryKey: ['fin', 'annual'],
+    queryFn: async (): Promise<AnnualExpense[]> => {
+      const { data, error } = await supabase.from('annual_expenses').select('id, name, amount_cents, due_month, category_id, active').order('due_month');
+      if (error) throw error;
+      return (data as AnnualExpense[]).map((a) => ({ ...a, amount_cents: num(a.amount_cents) }));
+    },
+  });
+}
+
+export function useSaveAnnual() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, input }: { id: string | null; input: Omit<AnnualExpense, 'id'> }) => {
+      const { error } = id ? await supabase.from('annual_expenses').update(input).eq('id', id) : await supabase.from('annual_expenses').insert(input);
+      if (error) throw error;
+    },
+    onSuccess: () => invalidateFinance(qc),
+  });
+}
+
+export function useDeleteAnnual() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from('annual_expenses').delete().eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => invalidateFinance(qc),
+  });
+}
