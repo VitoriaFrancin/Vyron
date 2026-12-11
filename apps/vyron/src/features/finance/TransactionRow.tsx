@@ -1,9 +1,9 @@
 import { formatBRL } from '@vyron/core';
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CreditCard, Trash2 } from 'lucide-react-native';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable } from 'react-native';
 
-import { Text } from '@/ui/components';
-import { colors, space } from '@/ui/tokens';
+import { ListRow } from '@/ui/components';
+import { colors } from '@/ui/tokens';
 
 import type { Transaction } from './api';
 
@@ -19,27 +19,22 @@ export function TransactionRow({ tx, categoryName, onDelete }: { tx: Transaction
     tx.tags.length ? tx.tags.map((t) => `#${t}`).join(' ') : null,
   ].filter(Boolean);
   return (
-    <View style={styles.row}>
-      <Icon color={tx.type === 'income' ? colors.success : colors.petrolLight} size={18} />
-      <View style={{ flex: 1, gap: 2 }}>
-        <Text numberOfLines={1}>{tx.description}</Text>
-        <Text variant="caption" tone="faint" numberOfLines={1}>
-          {meta.join(' · ')}
-        </Text>
-      </View>
-      <Text tone={tx.type === 'income' ? 'success' : 'default'}>
-        {sign}
-        {formatBRL(tx.amount_cents)}
-      </Text>
-      {onDelete ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={`Excluir ${tx.description}`} onPress={onDelete} hitSlop={10}>
-          <Trash2 color={colors.textFaint} size={16} />
-        </Pressable>
-      ) : null}
-    </View>
+    <ListRow
+      icon={Icon}
+      iconColor={tx.type === 'income' ? colors.success : colors.petrolLight}
+      title={tx.description}
+      subtitle={meta.join(' · ')}
+      value={`${sign}${formatBRL(tx.amount_cents)}`}
+      valueTone={tx.type === 'income' ? 'success' : 'default'}
+      right={
+        onDelete ? (
+          <Pressable accessibilityRole="button" accessibilityLabel={`Excluir ${tx.description}`} onPress={onDelete} hitSlop={10}>
+            <Trash2 color={colors.textFaint} size={16} />
+          </Pressable>
+        ) : undefined
+      }
+    />
   );
 }
 
-const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: 4 },
-});
+

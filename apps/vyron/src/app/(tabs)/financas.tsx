@@ -1,19 +1,21 @@
 import { addDays, civilToIso, daysInMonth, formatBRL, statementByKey, statementFor } from '@vyron/core';
 import { router } from 'expo-router';
-import { BarChart3, CalendarClock, CalendarRange, ChevronRight, CreditCard, FileUp, Landmark, ListOrdered, PiggyBank, Plus, Repeat, Target } from 'lucide-react-native';
+import { BarChart3, CalendarClock, CalendarRange, LayoutGrid, type LucideIcon, CreditCard, FileUp, Landmark, ListOrdered, PiggyBank, Plus, Repeat, Target } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AllocationBar } from '@/features/finance/AllocationBar';
 import { useMonthOverview } from '@/features/finance/useMonthOverview';
 import { TransactionRow } from '@/features/finance/TransactionRow';
-import { BigNumber, Button, Card, Screen, splitMoney, Text, IconButton, SkeletonCard } from '@/ui/components';
+import { BigNumber, Button, Card, IconButton, ListRow, Screen, Sheet, SkeletonCard, Text, splitMoney } from '@/ui/components';
+import { haptic } from '@/ui/haptics';
 import { colors, radius, space } from '@/ui/tokens';
 
 export default function FinancasScreen() {
   const month = useMonthOverview();
   const today = month.today;
   const [showParts, setShowParts] = useState(false);
+  const [showMore, setShowMore] = useState(false);
   const { balances, cards, statements, bills, tx, categories } = month.queries;
 
   if (month.loading) {
@@ -69,7 +71,7 @@ export default function FinancasScreen() {
         .filter((s) => s.date <= in7),
     ),
   ].sort((a, b) => a.date.localeCompare(b.date));
-  const recent = tx.data!.filter((t) => t.date <= civilToIso(today)).slice(0, 6);
+  const recent = tx.data!.filter((t) => t.date <= civilToIso(today)).slice(0, 5);
 
   return (
     <Screen
@@ -126,6 +128,13 @@ export default function FinancasScreen() {
           </View>
         ) : null}
       </Card>
+
+      <View style={styles.shortcuts}>
+        {SHORTCUTS.map((n) => (
+          <Shortcut key={n.href} icon={n.icon} label={n.label} onPress={() => router.push(n.href)} />
+        ))}
+        <Shortcut icon={LayoutGrid} label="Mais" onPress={() => setShowMore(true)} />
+      </View>
 
       {upcoming.length ? (
         <Card
@@ -197,40 +206,30 @@ export default function FinancasScreen() {
         }
       >
         {balances.data!.map((b) => (
-          <View key={b.account_id} style={styles.between}>
-            <View style={styles.rowIcon}>
-              {savingsIds.has(b.account_id) ? <PiggyBank color={colors.petrolLight} size={16} /> : <Landmark color={colors.petrolLight} size={16} />}
-              <View>
-                <Text>{b.name}</Text>
-                {savingsIds.has(b.account_id) ? (
-                  <Text variant="caption" tone="faint">
-                    poupança · fora do disponível
-                  </Text>
-                ) : null}
-              </View>
-            </View>
-            <Text tone={b.balance_cents < 0 ? 'danger' : 'default'}>{formatBRL(b.balance_cents)}</Text>
-          </View>
+          <ListRow
+            key={b.account_id}
+            icon={savingsIds.has(b.account_id) ? PiggyBank : Landmark}
+            title={b.name}
+            titleLines={2}
+            subtitle={savingsIds.has(b.account_id) ? 'poupança · fora do Livre' : 'conta'}
+            value={formatBRL(b.balance_cents)}
+            valueTone={b.balance_cents < 0 ? 'danger' : 'default'}
+          />
         ))}
         {cards.data!.map((c) => {
           const key = statementFor({ closingDay: c.closing_day, dueDay: c.due_day }, today).key;
           const open = statements.data!.find((s) => s.card_id === c.id && s.statement_key === key)?.open_cents ?? 0;
           return (
-            <Pressable key={c.id} accessibilityRole="button" onPress={() => router.push(`/cartao/${c.id}`)} style={styles.between}>
-              <View style={styles.rowIcon}>
-                <CreditCard color={colors.petrolLight} size={16} />
-                <View>
-                  <Text>{c.name}</Text>
-                  <Text variant="caption" tone="faint">
-                    fatura atual · vence {String(c.due_day).padStart(2, '0')}/{key.slice(5)}
-                  </Text>
-                </View>
-              </View>
-              <View style={styles.rowIcon}>
-                <Text>{formatBRL(Math.max(0, open))}</Text>
-                <ChevronRight color={colors.textFaint} size={16} />
-              </View>
-            </Pressable>
+            <ListRow
+              key={c.id}
+              icon={CreditCard}
+              title={c.name}
+              titleLines={2}
+              subtitle={`fatura atual · vence ${String(c.due_day).padStart(2, '0')}/${key.slice(5)}`}
+              value={formatBRL(Math.max(0, open))}
+              chevron
+              onPress={() => router.push(`/cartao/${c.id}`)}
+            />
           );
         })}
       </Card>
@@ -251,32 +250,61 @@ export default function FinancasScreen() {
         ))}
       </Card>
 
-      <View style={styles.actions}>
-        <Button label="Novo lançamento" icon={Plus} onPress={() => router.push('/lancamento')} />
-        <View style={styles.grid}>
-          {NAV.map((n) => (
-            <Pressable key={n.href} accessibilityRole="button" onPress={() => router.push(n.href)} style={styles.tile}>
-              <n.icon color={colors.petrolLight} size={20} />
-              <Text variant="caption">{n.label}</Text>
-            </Pressable>
-          ))}
-        </View>
-      </View>
+      <Sheet visible={showMore} title="Finanças" onClose={() => setShowMore(false)}>
+        {MORE.map((n) => (
+          <ListRow
+            key={n.href}
+            icon={n.icon}
+            title={n.label}
+            subtitle={n.hint}
+            chevron
+            onPress={() => {
+              setShowMore(false);
+              router.push(n.href);
+            }}
+          />
+        ))}
+      </Sheet>
     </Screen>
   );
 }
 
-const NAV = [
-  { href: '/lancamentos', label: 'Lançamentos', icon: ListOrdered },
-  { href: '/vencimentos', label: 'Contas a pagar', icon: CalendarClock },
-  { href: '/recorrencias', label: 'Recorrências', icon: Repeat },
-  { href: '/contas-anuais', label: 'Contas anuais', icon: CalendarRange },
-  { href: '/orcamentos', label: 'Limites', icon: Target },
-  { href: '/metas', label: 'Metas', icon: PiggyBank },
-  { href: '/importar', label: 'Importar extrato', icon: FileUp },
+const SHORTCUTS = [
+  { href: '/lancamentos', label: 'Extrato', icon: ListOrdered },
+  { href: '/vencimentos', label: 'A pagar', icon: CalendarClock },
   { href: '/relatorios', label: 'Relatórios', icon: BarChart3 },
-  { href: '/contas', label: 'Contas e cartões', icon: Landmark },
 ] as const;
+
+const MORE = [
+  { href: '/contas', label: 'Contas e cartões', hint: 'Saldos, cartões e faturas', icon: Landmark },
+  { href: '/recorrencias', label: 'Recorrências', hint: 'Salário, assinaturas, débitos', icon: Repeat },
+  { href: '/contas-anuais', label: 'Contas anuais', hint: 'IPVA, IPTU, seguro…', icon: CalendarRange },
+  { href: '/orcamentos', label: 'Limites por categoria', hint: 'Quanto gastar em cada uma', icon: Target },
+  { href: '/metas', label: 'Metas', hint: 'Objetivos e aportes', icon: PiggyBank },
+  { href: '/importar', label: 'Importar extrato', hint: 'OFX ou CSV do banco', icon: FileUp },
+] as const;
+
+function Shortcut({ icon: Icon, label, onPress }: { icon: LucideIcon; label: string; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={() => {
+        haptic.tap();
+        onPress();
+      }}
+      style={({ pressed }) => [styles.shortcut, pressed && { opacity: 0.7 }]}
+    >
+      <View style={styles.shortcutIcon}>
+        <Icon color={colors.petrolLight} size={20} />
+      </View>
+      <Text variant="caption" numberOfLines={1} style={{ textAlign: 'center' }}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
 
 function Line({ label, cents }: { label: string; cents: number }) {
   return (
@@ -296,19 +324,8 @@ const styles = StyleSheet.create({
   rowIcon: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexShrink: 1 },
   track: { height: 6, borderRadius: radius.pill, backgroundColor: colors.surface3, overflow: 'hidden' },
   fill: { height: 6, borderRadius: radius.pill },
-  actions: { gap: space.md },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  tile: {
-    width: '48%',
-    flexGrow: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.sm,
-    padding: space.md,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface1,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
+  shortcuts: { flexDirection: 'row', justifyContent: 'space-between', gap: space.sm },
+  shortcut: { flex: 1, alignItems: 'center', gap: 6, paddingVertical: space.xs },
+  shortcutIcon: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.surface1, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
   divider: { height: 1, backgroundColor: colors.border, marginVertical: 4 },
 });
