@@ -10,6 +10,10 @@ import { haptic } from '@/ui/haptics';
 import { colors, fonts, fontSize, radius, space } from '@/ui/tokens';
 
 import { useCreateTask } from './api';
+import { syncReminder } from './reminders';
+
+/** Tarefa com horário avisa 30 min antes (dá para mudar ou tirar na própria tarefa). */
+const DEFAULT_REMINDER_MIN = 30;
 
 const DOW = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 function dateLabel(iso: string, todayIso: string) {
@@ -39,12 +43,22 @@ export function QuickAdd({ dueDate, placeholder }: { dueDate: string | null; pla
   function submit() {
     if (!parsed || !valid || create.isPending) return;
     haptic.press();
+    const p = parsed;
     create.mutate(
-      { title: parsed.title, due_date: parsed.due_date, due_time: parsed.due_time, priority: parsed.priority },
+      { title: p.title, due_date: p.due_date, due_time: p.due_time, priority: p.priority },
       {
-        onSuccess: () => {
+        onSuccess: async (id) => {
           setText('');
-          toast.success(`Tarefa criada${parsed.due_date ? ` para ${dateLabel(parsed.due_date, todayIso)}` : ''}${parsed.due_time ? ` às ${parsed.due_time}` : ''}`);
+          let reminder = '';
+          if (p.due_time && p.due_date) {
+            try {
+              const ok = await syncReminder({ kind: 'task', id }, DEFAULT_REMINDER_MIN, { due_date: p.due_date, due_time: p.due_time, timezone: tz });
+              if (ok) reminder = ' · aviso 30 min antes';
+            } catch {
+              reminder = ' · não consegui agendar o aviso';
+            }
+          }
+          toast.success(`Tarefa criada${p.due_date ? ` para ${dateLabel(p.due_date, todayIso)}` : ''}${p.due_time ? ` às ${p.due_time}` : ''}${reminder}`);
         },
         onError: () => toast.error('Não foi possível salvar. Verifique a conexão.'),
       },
@@ -88,7 +102,7 @@ export function QuickAdd({ dueDate, placeholder }: { dueDate: string | null; pla
             <View style={styles.pill}>
               <Clock color={colors.accent} size={12} />
               <Text variant="caption" tone="accent">
-                {parsed.due_time}
+                {parsed.due_time} · aviso 30 min antes
               </Text>
             </View>
           ) : null}

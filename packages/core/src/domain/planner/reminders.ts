@@ -5,6 +5,7 @@ import { civilFromIso, fromLocal } from './time.ts';
 export const REMINDER_OPTIONS = [
   { minutes: 0, label: 'Na hora' },
   { minutes: 10, label: '10 min antes' },
+  { minutes: 30, label: '30 min antes' },
   { minutes: 60, label: '1 h antes' },
   { minutes: 1440, label: '1 dia antes' },
 ] as const;
