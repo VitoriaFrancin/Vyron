@@ -3,7 +3,8 @@ import { router } from 'expo-router';
 import { Check } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Text } from '@/ui/components';
+import { Text, useToast } from '@/ui/components';
+import { haptic } from '@/ui/haptics';
 import { colors, radius, space } from '@/ui/tokens';
 
 import { type Task, useSetTaskStatus } from './api';
@@ -13,6 +14,7 @@ const PRIORITY_COLOR = ['transparent', colors.textMuted, colors.warning, colors.
 
 export function TaskRow({ task, today, subtasks = 0, project }: { task: Task; today: CivilDate; subtasks?: number; project?: { name: string; color: string } }) {
   const setStatus = useSetTaskStatus();
+  const toast = useToast();
   const done = task.status === 'done';
   const label = dueLabel(task.due_date, task.due_time, today);
   const overdue = !done && label?.startsWith('Atrasada');
@@ -24,7 +26,14 @@ export function TaskRow({ task, today, subtasks = 0, project }: { task: Task; to
         accessibilityState={{ checked: done }}
         accessibilityLabel={done ? `Reabrir ${task.title}` : `Concluir ${task.title}`}
         hitSlop={10}
-        onPress={() => setStatus.mutate({ id: task.id, status: done ? 'todo' : 'done' })}
+        onPress={() => {
+          if (done) return setStatus.mutate({ id: task.id, status: 'todo' });
+          haptic.success();
+          setStatus.mutate(
+            { id: task.id, status: 'done' },
+            { onSuccess: () => toast.show('Tarefa concluída', { tone: 'success', action: { label: 'Desfazer', onPress: () => setStatus.mutate({ id: task.id, status: 'todo' }) } }) },
+          );
+        }}
         style={[styles.check, done && styles.checkOn]}
       >
         {done ? <Check color={colors.bg} size={14} strokeWidth={3} /> : null}

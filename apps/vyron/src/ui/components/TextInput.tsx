@@ -9,7 +9,12 @@ export function TextInput({ style, ...props }: ComponentProps<typeof RNTextInput
     <RNTextInput
       maxFontSizeMultiplier={MAX_FONT_SCALE}
       {...props}
-      style={[Platform.OS === 'android' ? { includeFontPadding: false, textAlignVertical: props.multiline ? 'top' : 'center' } : null, style]}
+      style={[
+        Platform.OS === 'android' ? { includeFontPadding: false, textAlignVertical: props.multiline ? 'top' : 'center' } : null,
+        // web: sem o retângulo de foco do navegador; o campo já fica dentro de uma moldura própria
+        Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null,
+        style,
+      ]}
     />
   );
 }

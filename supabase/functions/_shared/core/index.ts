@@ -9,6 +9,7 @@ export * from './domain/planner/tasks.ts';
 export * from './domain/planner/events.ts';
 export * from './domain/planner/reminders.ts';
 export * from './domain/planner/ical.ts';
+export * from './domain/planner/quick.ts';
 export * from './domain/habits/habits.ts';
 export * from './domain/summary.ts';
 export * from './domain/finance/budget.ts';
