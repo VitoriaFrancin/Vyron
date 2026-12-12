@@ -1,13 +1,13 @@
 import { type ExpenseItem, greetingFor, parseCommand } from '@vyron/core';
 import { useQueryClient } from '@tanstack/react-query';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { CalendarDays, Droplet, History, MessageSquare, PenLine, Plus, RotateCcw, SendHorizontal, ShieldCheck, Wallet } from 'lucide-react-native';
-import { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, type ScrollViewInstance, StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState, KeyboardAvoidingView, Platform, Pressable, ScrollView, type ScrollViewInstance, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CanBuyCard, DaySummaryCard, ExpenseDraftCard, FinanceSummaryCard, WaterCard } from '@/features/assistant/cards';
-import { TOOL_LABELS, useConversations, useLatestConversation, useMessages, useSendMessage } from '@/features/assistant/chat';
+import { TOOL_LABELS, useConversations, useMessages, useSendMessage } from '@/features/assistant/chat';
 import { MessageText } from '@/features/assistant/MessageText';
 import { useProfile } from '@/features/profile/useProfile';
 import { ActionTile, Chip, IconButton, Orb, Sheet, Skeleton, Text } from '@/ui/components';
@@ -31,13 +31,15 @@ const STEPS = ['Pensando…', 'Consultando seus dados…', 'Montando a resposta�
 let seq = 0;
 const nextId = () => `s${++seq}`;
 
+const AWAY_MS = 10 * 60 * 1000;
+
 export default function VyronScreen() {
   const insets = useSafeAreaInsets();
   const keyboard = useKeyboardOpen();
   const profile = useProfile();
-  const latest = useLatestConversation();
-  const [conversationId, setConversationId] = useState<string | null | undefined>(undefined); // undefined = ainda não escolhida
-  const activeId = conversationId === undefined ? (latest.data ?? null) : conversationId;
+  // Sempre começa numa conversa nova; as antigas ficam no histórico.
+  const [conversationId, setConversationId] = useState<string | null>(null);
+  const activeId = conversationId;
   const history = useMessages(activeId);
   const send = useSendMessage();
   const [items, setItems] = useState<Item[]>([]);
@@ -47,6 +49,30 @@ export default function VyronScreen() {
   const conversations = useConversations(showHistory);
   const scroll = useRef<ScrollViewInstance>(null);
   const qc = useQueryClient();
+
+  // Ao voltar para a aba depois de um tempo fora (app em segundo plano ou outra tela), abre uma conversa nova.
+  // Idas rápidas (menos de 10 min) mantêm a conversa em andamento.
+  const leftAt = useRef<number | null>(null);
+  useFocusEffect(
+    useCallback(() => {
+      if (leftAt.current !== null && Date.now() - leftAt.current > AWAY_MS && !send.isPending) newConversation();
+      return () => {
+        leftAt.current = Date.now();
+      };
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []),
+  );
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st !== 'active') leftAt.current = Date.now();
+      else if (leftAt.current !== null && Date.now() - leftAt.current > AWAY_MS) {
+        leftAt.current = null;
+        newConversation();
+      }
+    });
+    return () => sub.remove();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     const t = setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 60);

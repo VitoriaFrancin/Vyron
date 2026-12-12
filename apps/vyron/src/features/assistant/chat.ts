@@ -4,18 +4,6 @@ import { supabase } from '@/lib/supabase';
 
 export type ChatBubble = { id: string; role: 'user' | 'assistant'; content: string; tools?: string[]; pending?: boolean; error?: boolean };
 
-/** Conversa mais recente (o chat abre nela). */
-export function useLatestConversation() {
-  return useQuery({
-    queryKey: ['ai_conversation_latest'],
-    queryFn: async (): Promise<string | null> => {
-      const { data, error } = await supabase.from('ai_conversations').select('id').order('updated_at', { ascending: false }).limit(1).maybeSingle();
-      if (error) throw error;
-      return data?.id ?? null;
-    },
-  });
-}
-
 /** Mensagens visíveis (a usuária e as respostas finais; chamadas de ferramenta viram etiquetas). */
 export function useMessages(conversationId: string | null) {
   return useQuery({
@@ -67,7 +55,6 @@ export function useSendMessage() {
     },
     onSuccess: () => {
       // A conversa da sessão é mostrada direto da resposta; aqui só atualiza listas e o que a IA pode ter mudado.
-      void qc.invalidateQueries({ queryKey: ['ai_conversation_latest'] });
       void qc.invalidateQueries({ queryKey: ['ai_conversations'] });
       for (const key of ['tasks', 'events', 'habits', 'habit_logs', 'routine_item_logs', 'daily_summary']) void qc.invalidateQueries({ queryKey: [key] });
     },
