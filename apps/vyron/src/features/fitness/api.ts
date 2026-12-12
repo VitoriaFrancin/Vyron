@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { supabase } from '@/lib/supabase';
 
-export type Exercise = { id: string; user_id: string | null; name: string; muscle_group: string; kind: ExerciseKind };
+export type Exercise = { id: string; user_id: string | null; name: string; muscle_group: string; kind: ExerciseKind; demo: string | null };
 export type TemplateExercise = {
   id: string;
   exercise_id: string;
@@ -43,7 +43,7 @@ export function useExercises() {
     queryKey: ['fit', 'exercises'],
     staleTime: 10 * 60_000,
     queryFn: async (): Promise<Exercise[]> => {
-      const { data, error } = await supabase.from('exercises').select('id, user_id, name, muscle_group, kind').is('archived_at', null).order('name');
+      const { data, error } = await supabase.from('exercises').select('id, user_id, name, muscle_group, kind, demo').is('archived_at', null).order('name');
       if (error) throw error;
       return data as Exercise[];
     },

@@ -70,7 +70,7 @@ export function ExercisePicker({ onPick, onClose }: { onPick: (e: Exercise) => v
               if (!parsed.success) return;
               setCreating(true);
               create.mutate(parsed.data, {
-                onSuccess: ({ id }) => onPick({ id, user_id: 'me', ...parsed.data }),
+                onSuccess: ({ id }) => onPick({ id, user_id: 'me', demo: null, ...parsed.data }),
                 onSettled: () => setCreating(false),
               });
             }}

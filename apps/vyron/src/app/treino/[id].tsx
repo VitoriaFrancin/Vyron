@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { TextInput } from '@/ui/components/TextInput';
 
 import { type Exercise, type SetRow, useDeleteSession, useDeleteSet, useExercises, useFinishSession, useSaveSet, useSession, useSetHistory } from '@/features/fitness/api';
+import { DemoButton } from '@/features/fitness/ExerciseDemo';
 import { ExercisePicker } from '@/features/fitness/ExercisePicker';
 import { confirmAction } from '@/lib/confirm';
 import { Button, Card, Screen, Text, SkeletonCard } from '@/ui/components';
@@ -120,7 +121,7 @@ export default function TreinoScreen() {
         const ex = exOf(mine[0]!.exercise_id);
         const cardio = ex?.kind === 'cardio';
         return (
-          <Card key={slot} title={ex?.name ?? 'Exercício'}>
+          <Card key={slot} title={ex?.name ?? 'Exercício'} right={<DemoButton exercise={ex} />}>
             {mine.map((s) => {
               const prs = prsOf(s);
               const p = cardio ? pace(s) : null;

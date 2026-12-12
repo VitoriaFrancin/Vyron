@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useExercises, useSetHistory } from '@/features/fitness/api';
+import { DemoAnimation } from '@/features/fitness/ExerciseDemo';
 import { Card, Chip, Screen, Text, SkeletonCard } from '@/ui/components';
 import { colors, space } from '@/ui/tokens';
 
@@ -55,10 +56,10 @@ export default function ExercicioScreen() {
     );
   }
 
-  return <Progress id={id} name={exercises.data.find((e) => e.id === id)?.name ?? 'Exercício'} cardio={exercises.data.find((e) => e.id === id)?.kind === 'cardio'} history={history.data} onBack={back} />;
+  return <Progress id={id} name={exercises.data.find((e) => e.id === id)?.name ?? 'Exercício'} cardio={exercises.data.find((e) => e.id === id)?.kind === 'cardio'} demo={exercises.data.find((e) => e.id === id)?.demo ?? null} history={history.data} onBack={back} />;
 }
 
-function Progress({ id, name, cardio, history, onBack }: { id: string; name: string; cardio: boolean; history: Parameters<typeof progressByDay>[0]; onBack: () => void }) {
+function Progress({ id, name, cardio, demo, history, onBack }: { id: string; name: string; cardio: boolean; demo: string | null; history: Parameters<typeof progressByDay>[0]; onBack: () => void }) {
   const [metric, setMetric] = useState<Metric>(cardio ? 'distanceM' : 'maxWeight');
   const points = progressByDay(history, id).slice(-20);
   const best = bestOf(history.filter((h) => h.exercise_id === id));
@@ -72,6 +73,11 @@ function Progress({ id, name, cardio, history, onBack }: { id: string; name: str
 
   return (
     <Screen title={name}>
+      {demo ? (
+        <Card title="Como fazer">
+          <DemoAnimation demo={demo} label={name} />
+        </Card>
+      ) : null}
       <Card title="Recordes">
         <View style={styles.row}>
           <Trophy color={colors.warning} size={18} />
