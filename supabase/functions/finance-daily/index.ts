@@ -6,7 +6,8 @@ import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 
 import { createClient } from '@supabase/supabase-js';
 
-import { financeAlerts } from '../_shared/core/domain/finance/alerts.ts';
+import { budgetAlerts, financeAlerts } from '../_shared/core/domain/finance/alerts.ts';
+import { financeOverview } from '../_shared/core/domain/finance/overview.ts';
 import { statementFor } from '../_shared/core/domain/finance/cards.ts';
 import { pendingRecurrenceDates } from '../_shared/core/domain/finance/recurrence.ts';
 import { civilToIso, toLocal, today } from '../_shared/core/domain/planner/time.ts';
@@ -97,10 +98,21 @@ async function sendAlerts(now: Date) {
     const zone = tz.get(userId) ?? 'America/Sao_Paulo';
     if (toLocal(now, zone).hour !== ALERT_HOUR) continue;
     const t = today(zone, now);
-    const [bills, cards, statements] = await Promise.all([
+    const month = civilToIso(t).slice(0, 7);
+    const [bills, cards, statements, budgetRows, categories, monthTx, sentRows] = await Promise.all([
       admin.from('bills').select('kind, description, amount_cents, due_date, remind_days_before').eq('user_id', userId).is('paid_at', null).is('deleted_at', null),
       admin.from('credit_cards').select('id, name, closing_day, due_day').eq('user_id', userId).is('archived_at', null),
       admin.from('card_statements').select('card_id, statement_key, open_cents').eq('user_id', userId),
+      admin.from('budgets').select('category_id, month, limit_cents').eq('user_id', userId),
+      admin.from('financial_categories').select('id, parent_id, name').eq('user_id', userId),
+      admin
+        .from('financial_transactions')
+        .select('type, amount_cents, date, category_id, recurring_rule_id, bill_id, installment_no')
+        .eq('user_id', userId)
+        .is('deleted_at', null)
+        .gte('date', `${month}-01`)
+        .lte('date', civilToIso(t)),
+      admin.from('budget_alerts_sent').select('key').eq('user_id', userId).like('key', `${month}:%`),
     ]);
     const lines = financeAlerts(
       t,
@@ -112,13 +124,41 @@ async function sendAlerts(now: Date) {
         openByKey: Object.fromEntries((statements.data ?? []).filter((s) => s.card_id === c.id).map((s) => [s.statement_key, Number(s.open_cents)])),
       })),
     );
+    // Limites por categoria (mesma conta da tela: subcategorias somam na principal; limite do mês vale sobre o fixo).
+    let budgetKeys: string[] = [];
+    if (budgetRows.data?.length) {
+      const ov = financeOverview({
+        today: t,
+        balancesCents: [],
+        cards: [],
+        statements: [],
+        openBills: [],
+        transactions: (monthTx.data ?? []).map((x) => ({ ...x, amount_cents: Number(x.amount_cents) })),
+        categories: categories.data ?? [],
+        budgets: budgetRows.data.map((b) => ({ ...b, limit_cents: Number(b.limit_cents) })),
+        goals: [],
+      });
+      const names = new Map((categories.data ?? []).map((c) => [c.id as string, c.name as string]));
+      const sent = new Set((sentRows.data ?? []).map((r) => r.key as string));
+      const b = budgetAlerts(
+        month,
+        ov.budgets.map((x) => ({ categoryId: x.categoryId, name: names.get(x.categoryId) ?? 'Categoria', limitCents: x.limitCents, spentCents: x.spentCents })),
+        sent,
+      );
+      lines.push(...b.lines);
+      budgetKeys = b.keys;
+    }
     if (!lines.length) continue;
     const body = lines.slice(0, 3).join('\n') + (lines.length > 3 ? `\n+${lines.length - 3} outros` : '');
     try {
-      const results = await sendPush(tokens, { title: 'Vencimentos', body, channelId: 'lembretes', data: { type: 'finance' } });
+      const results = await sendPush(tokens, { title: 'Vyron · finanças', body, channelId: 'lembretes', data: { type: 'finance' } });
       const dead = results.filter((x) => x.unregistered).map((x) => x.token);
       if (dead.length) await admin.from('push_tokens').delete().eq('user_id', userId).in('token', dead);
-      if (results.some((x) => x.ok)) sent++;
+      if (results.some((x) => x.ok)) {
+        sent++;
+        // só marca como avisado se a notificação saiu
+        if (budgetKeys.length) await admin.from('budget_alerts_sent').upsert(budgetKeys.map((key) => ({ user_id: userId, key })), { ignoreDuplicates: true });
+      }
     } catch (e) {
       console.error('finance-daily: push', e instanceof Error ? e.message : e);
     }

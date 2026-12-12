@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { civilToIso } from '../planner/time.ts';
-import { financeAlerts } from './alerts.ts';
+import { budgetAlerts, financeAlerts } from './alerts.ts';
 import { installmentRows } from './cards.ts';
 import { pendingRecurrenceDates } from './recurrence.ts';
 import { decodeStatementBytes } from './statement-import.ts';
@@ -205,5 +205,19 @@ describe('contas anuais e destino do dinheiro', () => {
     expect(a.committedCents).toBe(637_440);
     expect(a.livreCents).toBe(362_560);
     expect(a.slices.reduce((s, x) => s + x.cents, 0)).toBe(a.totalCents);
+  });
+});
+
+describe('budgetAlerts', () => {
+  const b = (spent: number) => [{ categoryId: 'lazer', name: 'Lazer', limitCents: 40_000, spentCents: spent }];
+  it('avisa em 85% e ao passar, uma vez cada no mês', () => {
+    const a = budgetAlerts('2026-12', b(35_000), new Set());
+    expect(a.lines.map(norm)).toEqual(['Lazer chegou em 88% do limite. Ainda cabem R$ 50,00']);
+    expect(a.keys).toEqual(['2026-12:lazer:85']);
+    expect(budgetAlerts('2026-12', b(36_000), new Set(a.keys)).lines).toEqual([]);
+    const over = budgetAlerts('2026-12', b(46_000), new Set(a.keys));
+    expect(over.lines.map(norm)).toEqual(['Lazer passou do limite: R$ 460,00 de R$ 400,00']);
+    expect(budgetAlerts('2026-12', b(50_000), new Set([...a.keys, ...over.keys])).lines).toEqual([]);
+    expect(budgetAlerts('2026-12', b(10_000), new Set()).lines).toEqual([]);
   });
 });

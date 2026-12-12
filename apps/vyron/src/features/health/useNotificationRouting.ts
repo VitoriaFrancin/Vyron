@@ -15,7 +15,7 @@ export function useNotificationRouting(signedIn: boolean) {
       const data = response.notification.request.content.data as Record<string, unknown> | undefined;
       const type = data?.type;
       if (type === 'dose' || type === 'medication') router.navigate('/saude');
-      else if (type === 'finance') router.navigate('/vencimentos');
+      else if (type === 'finance') router.navigate('/financas');
       else if (type === 'task' && typeof data?.id === 'string') router.navigate(`/tarefa/${data.id}`);
       else if (type === 'event' && typeof data?.id === 'string') router.navigate(`/evento/${data.id}`);
       else if (type === 'habit' && typeof data?.id === 'string') router.navigate(`/habito/${data.id}`);

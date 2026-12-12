@@ -38,3 +38,28 @@ export function financeAlerts(today: CivilDate, bills: AlertBill[], cards: Alert
   }
   return [...new Set(out)];
 }
+
+export type BudgetForAlert = { categoryId: string; name: string; limitCents: number; spentCents: number };
+
+/**
+ * Avisos de limite por categoria, no máximo dois por mês cada: ao chegar em 85% e ao passar de 100%.
+ * `sent` tem as chaves já avisadas ("AAAA-MM:categoria:85" / ":100"); devolve as linhas e as chaves novas.
+ */
+export function budgetAlerts(month: string, budgets: BudgetForAlert[], sent: Set<string>): { lines: string[]; keys: string[] } {
+  const lines: string[] = [];
+  const keys: string[] = [];
+  for (const b of budgets) {
+    if (b.limitCents <= 0) continue;
+    const ratio = b.spentCents / b.limitCents;
+    const over = `${month}:${b.categoryId}:100`;
+    const warn = `${month}:${b.categoryId}:85`;
+    if (ratio > 1 && !sent.has(over)) {
+      lines.push(`${b.name} passou do limite: ${formatBRL(b.spentCents)} de ${formatBRL(b.limitCents)}`);
+      keys.push(over, warn); // passou direto: não manda o de 85% depois
+    } else if (ratio >= 0.85 && ratio <= 1 && !sent.has(warn)) {
+      lines.push(`${b.name} chegou em ${Math.round(ratio * 100)}% do limite. Ainda cabem ${formatBRL(b.limitCents - b.spentCents)}`);
+      keys.push(warn);
+    }
+  }
+  return { lines, keys };
+}
