@@ -145,6 +145,15 @@ código de barras, macros como meta, lembrete de refeição, foto, cruzar com tr
 | Vários gastos numa frase ("gastei 45 no almoço e 12 no uber"), categoria sugerida, confirmar item a item ou todos, Livre atualizado | ✅ |
 | Cálculo do mês centralizado (`useMonthOverview`) para aba Finanças e assistente | ✅ |
 
+## Finanças — inspiração SPI Finance (2026-12-12)
+| Item | Status |
+|---|---|
+| "Precisa da sua atenção": limite estourado/85%, mês que não fecha, aporte do mês, gastos que se repetem (viram recorrência num toque), "você está indo bem"; "foi pontual" dispensa no mês | ✅ |
+| "Posso comprar?" (tela, atalho e comando no assistente): Pode ir / Cabe com custo / Não recomendo, com motivo; "Decidir amanhã" cria tarefa com lembrete às 9h | ✅ |
+| Mês por categoria: entrou, saiu, sobrou e categorias com ícone e cor | ✅ |
+| Reserva de emergência pelos gastos reais (média dos últimos meses × 6; guardado = contas Poupança) | ✅ |
+| Core: `detectRecurring`, `financeInsights`, `canIBuy`, `emergencyReserve` + comando "posso comprar" | ✅ 5 testes |
+
 ## Pendências
 - IA do chat: Mistral recusou (402, plano gratuito indisponível para a conta). Chat roda só no Groq, com 2 modelos (gpt-oss-120b → llama-3.3-70b). Apagar o segredo `MISTRAL_API_KEY`.
 - Advisor de performance (INFO): chaves estrangeiras compostas sem índice próprio — irrelevante no volume de uma usuária; revisar na fase de otimização.

@@ -1,6 +1,8 @@
-import { addDays, annualMonthlyProvision, civilToIso, daysInMonth, financeOverview, monthAllocation, today as todayIn } from '@vyron/core';
+import { addDays, annualMonthlyProvision, civilToIso, daysInMonth, detectRecurring, financeInsights, financeOverview, monthAllocation, today as todayIn } from '@vyron/core';
 
 import { useProfile } from '@/features/profile/useProfile';
+
+import { useDismissed } from './useDismissed';
 
 import {
   useAccounts,
@@ -25,8 +27,10 @@ export function useMonthOverview() {
   const today = todayIn(tz);
   const monthStart = civilToIso({ ...today, day: 1 });
   const monthEnd = civilToIso({ ...today, day: daysInMonth(today.year, today.month) });
-  const lastMonthStart = civilToIso({ ...addDays({ ...today, day: 1 }, -1), day: 1 });
+  // 4 meses: o mês passado entra no ritmo de gasto; os anteriores servem para achar gastos que se repetem.
+  const historyStart = civilToIso({ ...addDays({ ...today, day: 1 }, -100), day: 1 });
 
+  const ignoredRecurring = useDismissed('vyron.recurring.ignored');
   const queries = {
     accounts: useAccounts(),
     balances: useBalances(),
@@ -34,7 +38,7 @@ export function useMonthOverview() {
     cards: useCards(),
     statements: useStatements(),
     bills: useOpenBills(),
-    tx: useTransactions(lastMonthStart, monthEnd),
+    tx: useTransactions(historyStart, monthEnd),
     categories: useCategories(),
     budgets: useBudgets(),
     goals: useGoalsThisMonth(monthStart, monthEnd),
@@ -63,6 +67,15 @@ export function useMonthOverview() {
   const annualProvision = q.annual.data!.reduce((s, e) => s + annualMonthlyProvision(e, today), 0);
   const allocation = monthAllocation(ov, annualProvision);
   const remainingDays = daysInMonth(today.year, today.month) - today.day + 1;
+  const catName = new Map(q.categories.data!.map((c) => [c.id, c.name]));
+  const recurring = detectRecurring(q.tx.data!, today, ignoredRecurring.ids);
+  const insights = financeInsights({
+    today,
+    budgets: ov.budgets.map((b) => ({ ...b, name: catName.get(b.categoryId) ?? 'Categoria' })),
+    goals: q.goals.data!,
+    recurring,
+    livreCents: allocation.livreCents,
+  });
   return {
     loading,
     error,
@@ -75,6 +88,9 @@ export function useMonthOverview() {
       annualProvision,
       savingsIds: savings,
       livrePerDayCents: allocation.livreCents > 0 ? Math.floor(allocation.livreCents / remainingDays) : 0,
+      insights,
+      recurring,
+      ignoreRecurring: ignoredRecurring.dismiss,
       hasSetup: q.balances.data!.length > 0 || q.cards.data!.length > 0,
     },
   };

@@ -1,10 +1,12 @@
 import { addDays, civilToIso, daysInMonth, formatBRL, statementByKey, statementFor } from '@vyron/core';
 import { router } from 'expo-router';
-import { BarChart3, CalendarClock, CalendarRange, LayoutGrid, type LucideIcon, CreditCard, FileUp, Landmark, ListOrdered, PiggyBank, Plus, Repeat, Target } from 'lucide-react-native';
+import { BarChart3, ShoppingCart, CalendarClock, CalendarRange, LayoutGrid, type LucideIcon, CreditCard, FileUp, Landmark, ListOrdered, PiggyBank, Plus, Repeat, Target } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AllocationBar } from '@/features/finance/AllocationBar';
+import { InsightsCard } from '@/features/finance/InsightsCard';
+import { MonthFlowCard } from '@/features/finance/MonthFlowCard';
 import { useMonthOverview } from '@/features/finance/useMonthOverview';
 import { TransactionRow } from '@/features/finance/TransactionRow';
 import { BigNumber, Button, Card, IconButton, ListRow, Screen, Sheet, SkeletonCard, Text, splitMoney } from '@/ui/components';
@@ -136,6 +138,8 @@ export default function FinancasScreen() {
         <Shortcut icon={LayoutGrid} label="Mais" onPress={() => setShowMore(true)} />
       </View>
 
+      <InsightsCard insights={month.data.insights} recurring={month.data.recurring} transactions={tx.data!} onIgnoreRecurring={month.data.ignoreRecurring} />
+
       {upcoming.length ? (
         <Card
           title="Próximos vencimentos"
@@ -194,6 +198,13 @@ export default function FinancasScreen() {
           );
         })}
       </Card>
+
+      <MonthFlowCard
+        transactions={tx.data!.filter((t) => t.date <= civilToIso(today))}
+        categories={categories.data!}
+        month={civilToIso(today).slice(0, 7)}
+        monthLabel={MONTHS[today.month - 1]![0]!.toUpperCase() + MONTHS[today.month - 1]!.slice(1)}
+      />
 
       <Card
         title="Contas"
@@ -272,10 +283,11 @@ export default function FinancasScreen() {
 const SHORTCUTS = [
   { href: '/lancamentos', label: 'Extrato', icon: ListOrdered },
   { href: '/vencimentos', label: 'A pagar', icon: CalendarClock },
-  { href: '/relatorios', label: 'Relatórios', icon: BarChart3 },
+  { href: '/posso-comprar', label: 'Posso comprar?', icon: ShoppingCart },
 ] as const;
 
 const MORE = [
+  { href: '/relatorios', label: 'Relatórios', hint: 'Mês a mês, categorias, patrimônio, previsão', icon: BarChart3 },
   { href: '/contas', label: 'Contas e cartões', hint: 'Saldos, cartões e faturas', icon: Landmark },
   { href: '/recorrencias', label: 'Recorrências', hint: 'Salário, assinaturas, débitos', icon: Repeat },
   { href: '/contas-anuais', label: 'Contas anuais', hint: 'IPVA, IPTU, seguro…', icon: CalendarRange },
@@ -298,7 +310,7 @@ function Shortcut({ icon: Icon, label, onPress }: { icon: LucideIcon; label: str
       <View style={styles.shortcutIcon}>
         <Icon color={colors.petrolLight} size={20} />
       </View>
-      <Text variant="caption" numberOfLines={1} style={{ textAlign: 'center' }}>
+      <Text variant="caption" numberOfLines={2} style={{ textAlign: "center" }}>
         {label}
       </Text>
     </Pressable>

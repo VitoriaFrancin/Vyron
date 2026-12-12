@@ -34,6 +34,7 @@ import { useAddWater, useDeleteWater, useNutritionSettings, useWater } from '@/f
 import { useTasks } from '@/features/planner/api';
 import { useOccurrences } from '@/features/planner/events';
 import { AllocationBar } from '@/features/finance/AllocationBar';
+import { CanIBuyPanel } from '@/features/finance/CanIBuy';
 import { useMonthOverview } from '@/features/finance/useMonthOverview';
 import { haptic } from '@/ui/haptics';
 import { useProfile } from '@/features/profile/useProfile';
@@ -382,6 +383,16 @@ export function ExpenseDraftCard({ items, source }: { items: ExpenseItem[]; sour
           </Text>
         </View>
       ) : null}
+    </ResultCard>
+  );
+}
+
+// --- Posso comprar? -----------------------------------------------------------------------------
+
+export function CanBuyCard({ item, priceCents }: { item: string; priceCents: number }) {
+  return (
+    <ResultCard title="Posso comprar?">
+      <CanIBuyPanel initialItem={item} initialPriceCents={priceCents} />
     </ResultCard>
   );
 }

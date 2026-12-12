@@ -40,6 +40,11 @@ describe('comandos locais do Vyron', () => {
     // "pão e leite" não é outro gasto (não começa com número)
     expect(parseCommand('gastei 20 em pão e leite')).toMatchObject({ items: [{ amountCents: 2000, description: 'Pão e leite' }] });
   });
+  it('posso comprar?', () => {
+    expect(parseCommand('posso comprar um tênis de 380?')).toEqual({ kind: 'can_buy', item: 'Tênis', priceCents: 38000 });
+    expect(parseCommand('Posso comprar fone por R$ 1.299,90')).toEqual({ kind: 'can_buy', item: 'Fone', priceCents: 129990 });
+    expect(parseCommand('posso gastar 200 num jantar?')).toEqual({ kind: 'can_buy', item: 'Jantar', priceCents: 20000 });
+  });
   it('o resto vai para a IA', () => {
     expect(parseCommand('crie uma tarefa para amanhã: ligar para o banco')).toEqual({ kind: 'ai', text: 'crie uma tarefa para amanhã: ligar para o banco' });
   });

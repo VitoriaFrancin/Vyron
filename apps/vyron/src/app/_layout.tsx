@@ -53,6 +53,7 @@ function RootNavigator() {
         <Stack.Screen name="importar" />
         <Stack.Screen name="relatorios" />
         <Stack.Screen name="contas-anuais" />
+        <Stack.Screen name="posso-comprar" />
         <Stack.Screen name="remedio/[id]" />
         <Stack.Screen name="treinos" />
         <Stack.Screen name="ficha/[id]" />

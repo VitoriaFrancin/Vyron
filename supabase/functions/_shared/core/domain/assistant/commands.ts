@@ -10,6 +10,7 @@ export type Command =
   | { kind: 'finance_summary' }
   | { kind: 'day_summary'; when: 'today' | 'tomorrow' }
   | { kind: 'water'; ml: number }
+  | { kind: 'can_buy'; item: string; priceCents: number }
   | { kind: 'expense'; items: ExpenseItem[]; source: string | null }
   | { kind: 'ai'; text: string };
 
@@ -34,6 +35,20 @@ export function parseCommand(input: string): Command {
 
   if (/^(meu dia|resumo do dia|o que tenho hoje|agenda (de )?hoje|como esta meu dia|hoje)\??$/.test(t)) return { kind: 'day_summary', when: 'today' };
   if (/^(o que tenho amanha|agenda (de )?amanha|meu dia amanha|amanha)\??$/.test(t)) return { kind: 'day_summary', when: 'tomorrow' };
+
+  // "posso comprar um tênis de 380?", "posso comprar tênis por R$ 380", "posso gastar 200 num jantar?"
+  const buy =
+    /^(?:posso|da pra|dá pra|consigo)\s+comprar\s+(?:um|uma|uns|umas|o|a)?\s*(.+?)\s+(?:de|por|que custa|custando)\s+(?:r\$\s*)?([\d.,]+)\s*(?:reais)?\??$/i.exec(text) ??
+    null;
+  if (buy) {
+    const cents = money(buy[2]!);
+    if (cents) return { kind: 'can_buy', item: capitalize(buy[1]!.trim()), priceCents: cents };
+  }
+  const spend = /^(?:posso|da pra|dá pra)\s+gastar\s+(?:r\$\s*)?([\d.,]+)\s*(?:reais)?\s*(?:(?:num|numa|no|na|em|com)\s+(.+?))?\??$/i.exec(text);
+  if (spend) {
+    const cents = money(spend[1]!);
+    if (cents) return { kind: 'can_buy', item: capitalize((spend[2] ?? 'Gasto').trim()), priceCents: cents };
+  }
 
   // água: "bebi 300 ml", "água 500", "+250ml de agua", "bebi 1 litro", "bebi 1,5 l"
   const water = /^(?:\+|bebi|tomei|agua|registrar agua|registra agua)\s*(?:de agua\s*)?(\d+(?:[.,]\d+)?)\s*(ml|l|litros?|copos?)?(?:\s*de agua)?$/.exec(t);

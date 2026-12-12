@@ -19,6 +19,7 @@ export * from './domain/finance/statement-import.ts';
 export * from './domain/finance/overview.ts';
 export * from './domain/finance/alerts.ts';
 export * from './domain/finance/reports.ts';
+export * from './domain/finance/insights.ts';
 export * from './domain/health/medications.ts';
 export * from './domain/fitness/workouts.ts';
 export * from './domain/nutrition/nutrition.ts';

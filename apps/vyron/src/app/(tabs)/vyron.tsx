@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, type ScrollViewInstance, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { DaySummaryCard, ExpenseDraftCard, FinanceSummaryCard, WaterCard } from '@/features/assistant/cards';
+import { CanBuyCard, DaySummaryCard, ExpenseDraftCard, FinanceSummaryCard, WaterCard } from '@/features/assistant/cards';
 import { TOOL_LABELS, useConversations, useLatestConversation, useMessages, useSendMessage } from '@/features/assistant/chat';
 import { MessageText } from '@/features/assistant/MessageText';
 import { useProfile } from '@/features/profile/useProfile';
@@ -23,9 +23,10 @@ type Item =
   | { id: string; kind: 'finance' }
   | { id: string; kind: 'day'; when: 'today' | 'tomorrow' }
   | { id: string; kind: 'water'; ml: number }
+  | { id: string; kind: 'can_buy'; item: string; priceCents: number }
   | { id: string; kind: 'expense'; items: ExpenseItem[]; source: string | null };
 
-const SUGGESTIONS = ['O que tenho amanhã?', 'gastei 45 no almoço e 12 no uber', 'Crie uma tarefa para amanhã: ', 'bebi 500 ml'];
+const SUGGESTIONS = ['posso comprar um tênis de 380?', 'gastei 45 no almoço e 12 no uber', 'O que tenho amanhã?', 'Crie uma tarefa para amanhã: '];
 const STEPS = ['Pensando…', 'Consultando seus dados…', 'Montando a resposta…'];
 let seq = 0;
 const nextId = () => `s${++seq}`;
@@ -98,7 +99,9 @@ export default function VyronScreen() {
           ? { id: nextId(), kind: 'day', when: cmd.when }
           : cmd.kind === 'water'
             ? { id: nextId(), kind: 'water', ml: cmd.ml }
-            : { id: nextId(), kind: 'expense', items: cmd.items, source: cmd.source };
+            : cmd.kind === 'can_buy'
+              ? { id: nextId(), kind: 'can_buy', item: cmd.item, priceCents: cmd.priceCents }
+              : { id: nextId(), kind: 'expense', items: cmd.items, source: cmd.source };
     setItems((xs) => [...xs, user, result]);
   }
 
@@ -199,6 +202,8 @@ export default function VyronScreen() {
                 return <DaySummaryCard key={it.id} when={it.when} />;
               case 'water':
                 return <WaterCard key={it.id} id={it.id} ml={it.ml} />;
+              case 'can_buy':
+                return <CanBuyCard key={it.id} item={it.item} priceCents={it.priceCents} />;
               case 'expense':
                 return <ExpenseDraftCard key={it.id} items={it.items} source={it.source} />;
             }

@@ -58,10 +58,11 @@ function useInvalidate() {
 export function useCreateTask() {
   const invalidate = useInvalidate();
   return useMutation({
-    mutationFn: async (input: TaskInput) => {
+    mutationFn: async (input: TaskInput): Promise<string> => {
       const valid = taskInputSchema.parse(input);
-      const { error } = await supabase.from('tasks').insert(valid);
+      const { data, error } = await supabase.from('tasks').insert(valid).select('id').single();
       if (error) throw error;
+      return (data as { id: string }).id;
     },
     onSuccess: invalidate,
   });

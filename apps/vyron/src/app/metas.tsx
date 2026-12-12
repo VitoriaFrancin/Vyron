@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { type GoalDetail, useAccounts, useAddContribution, useArchiveGoal, useGoals, useSaveGoal } from '@/features/finance/api';
 import { moneyInput } from '@/features/finance/CategoryPicker';
+import { ReserveCard } from '@/features/finance/ReserveCard';
 import { DateField } from '@/features/planner/DateTimeFields';
 import { useProfile } from '@/features/profile/useProfile';
 import { confirmAction } from '@/lib/confirm';
@@ -38,6 +39,7 @@ export default function MetasScreen() {
       <Text variant="caption" tone="muted">
         O aporte mensal planejado é descontado do "disponível para gastar" até você registrar o aporte do mês. Contas do tipo Poupança não entram no disponível.
       </Text>
+      <ReserveCard />
       {editing ? <GoalForm goal={editing === 'new' ? null : editing} onDone={() => setEditing(null)} /> : null}
       {goals.isPending ? <SkeletonCard /> : null}
       {goals.isError ? <Text tone="danger">Não foi possível carregar.</Text> : null}
