@@ -151,3 +151,57 @@ export function templatesFor<T extends { weekdays: number[] | null }>(templates:
   const wd = weekday(civilFromIso(date));
   return templates.filter((t) => t.weekdays?.includes(wd));
 }
+
+// --- Fila de treinos (1 → 2 → 3) --------------------------------------------------------------------
+
+export type RotationSession = { template_id: string | null; local_date: string; finished_at: string | null };
+export type RotationTemplate = { id: string; weekdays: number[] | null };
+
+/**
+ * Plano do dia no modo fila: os treinos com dia marcado formam uma sequência (na ordem das fichas) e os dias
+ * marcados viram "dias de treino" genéricos. Quem falta não perde o treino: ele passa para o próximo dia em que
+ * você treinar. Fora dos dias de treino, o card só aparece se ficou treino para trás (remarcação).
+ */
+export function rotationPlan<T extends RotationTemplate>(templates: T[], sessions: RotationSession[], today: CivilDate) {
+  const queue = templates.filter((t) => t.weekdays?.length);
+  const todayIso = civilToIso(today);
+  const days = new Set(queue.flatMap((t) => t.weekdays ?? []));
+  const isTrainingDay = days.has(weekday(today));
+  const ids = new Set(queue.map((t) => t.id));
+  const finished = sessions
+    .filter((s) => s.finished_at && s.template_id && ids.has(s.template_id))
+    .sort((a, b) => (b.local_date + b.finished_at).localeCompare(a.local_date + a.finished_at));
+  const last = finished[0];
+  const doneToday = last?.local_date === todayIso ? queue.find((t) => t.id === last.template_id) ?? null : null;
+  const lastIdx = last ? queue.findIndex((t) => t.id === last.template_id) : -1;
+  const next = queue.length ? queue[(lastIdx + 1) % queue.length]! : null;
+
+  // Ficou para trás se algum dia de treino passou (depois do último treino, antes de hoje) sem treino.
+  let behind = false;
+  if (next && !doneToday) {
+    const from = last ? addDays(civilFromIso(last.local_date), 1) : addDays(today, -7);
+    for (let d = from; civilToIso(d) < todayIso; d = addDays(d, 1)) {
+      if (days.has(weekday(d))) {
+        behind = true;
+        break;
+      }
+    }
+  }
+  return { queue, next, doneToday, isTrainingDay, behind, suggest: !doneToday && next !== null && (isTrainingDay || behind) ? next : null };
+}
+
+/** Treino previsto numa data (hoje ou futura) no modo fila, para a agenda. */
+export function rotationFor<T extends RotationTemplate>(templates: T[], sessions: RotationSession[], date: string, today: CivilDate): T | null {
+  const plan = rotationPlan(templates, sessions, today);
+  const todayIso = civilToIso(today);
+  if (date < todayIso || !plan.next) return null;
+  if (date === todayIso) return plan.doneToday ?? plan.suggest;
+  const days = new Set(plan.queue.flatMap((t) => t.weekdays ?? []));
+  const target = civilFromIso(date);
+  if (!days.has(weekday(target))) return null;
+  // Conta quantos treinos acontecem antes dessa data a partir do próximo da fila.
+  let idx = plan.queue.indexOf(plan.next);
+  if (plan.suggest) idx += 1; // hoje ainda vai treinar o próximo
+  for (let d = addDays(today, 1); civilToIso(d) < date; d = addDays(d, 1)) if (days.has(weekday(d))) idx += 1;
+  return plan.queue[idx % plan.queue.length]!;
+}

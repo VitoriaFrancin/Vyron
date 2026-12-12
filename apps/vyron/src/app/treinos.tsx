@@ -1,9 +1,9 @@
 import { addDays, civilToIso, describeWeekdays, today as todayIn, weeklyFrequency } from '@vyron/core';
 import { router } from 'expo-router';
 import { ChevronRight, Dumbbell, Flame, Minus, Play, Plus, TrendingUp } from 'lucide-react-native';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, View } from 'react-native';
 
-import { useSessions, useSetWeeklyGoal, useTemplates, useWorkoutSettings } from '@/features/fitness/api';
+import { useSessions, useSetRotation, useSetWeeklyGoal, useTemplates, useWorkoutSettings } from '@/features/fitness/api';
 import { TodayWorkoutCard } from '@/features/fitness/TodayWorkoutCard';
 import { useStartFromTemplate } from '@/features/fitness/useStartFromTemplate';
 import { useProfile } from '@/features/profile/useProfile';
@@ -19,6 +19,9 @@ export default function TreinosScreen() {
   const sessions = useSessions(civilToIso(addDays(today, -7 * WEEKS)));
   const settings = useWorkoutSettings();
   const setGoal = useSetWeeklyGoal();
+  const setRotation = useSetRotation();
+  const rotation = settings.data?.rotation ?? false;
+  const queue = (templates.data ?? []).filter((t) => t.weekdays?.length);
   const start = useStartFromTemplate();
 
   const goal = settings.data?.weekly_goal ?? 3;
@@ -81,6 +84,30 @@ export default function TreinosScreen() {
             </Pressable>
           </View>
         </View>
+      </Card>
+
+      <Card title="Sequência">
+        <View style={styles.between}>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text>Treinar em sequência</Text>
+            <Text variant="caption" tone="muted">
+              {queue.length > 1 ? queue.map((t) => t.name).join(' → ') : 'Marque dias nas fichas para formar a sequência.'}
+            </Text>
+          </View>
+          <Switch
+            value={rotation}
+            disabled={setRotation.isPending}
+            onValueChange={(v) => setRotation.mutate(v)}
+            trackColor={{ true: colors.petrol, false: colors.surface3 }}
+            thumbColor={rotation ? colors.accent : colors.textMuted}
+            accessibilityLabel="Treinar em sequência"
+          />
+        </View>
+        <Text variant="caption" tone="faint">
+          {rotation
+            ? 'Os dias marcados nas fichas viram dias de treino. Se faltar, o treino não é pulado: ele aparece no próximo dia.'
+            : 'Desligado: cada ficha vale só no dia da semana dela.'}
+        </Text>
       </Card>
 
       <Card title="Fichas">

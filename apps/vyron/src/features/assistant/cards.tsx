@@ -12,7 +12,6 @@ import {
   matchSource,
   statementByKey,
   statementFor,
-  templatesFor,
   today as todayIn,
   toLocal,
 } from '@vyron/core';
@@ -28,6 +27,7 @@ import {
   useCreateTransaction,
 } from '@/features/finance/api';
 import { useSessions, useTemplates } from '@/features/fitness/api';
+import { useWorkoutPlan } from '@/features/fitness/useWorkoutPlan';
 import { useHabitLogs, useHabits } from '@/features/habits/api';
 import { useHealthConsent, useMedications } from '@/features/health/api';
 import { useAddWater, useDeleteWater, useNutritionSettings, useWater } from '@/features/nutrition/api';
@@ -147,8 +147,9 @@ export function DaySummaryCard({ when }: { when: 'today' | 'tomorrow' }) {
   const consent = useHealthConsent();
   const meds = useMedications();
   const templates = useTemplates();
+  const workoutPlan = useWorkoutPlan();
   const sessions = useSessions(iso);
-  if ([tasks, occ, habits, logs, templates, sessions].some((q) => q.isPending)) return <SkeletonCard lines={4} />;
+  if ([tasks, occ, habits, logs, templates, sessions].some((q) => q.isPending) || !workoutPlan.ready) return <SkeletonCard lines={4} />;
   if ([tasks, occ, habits, logs].some((q) => q.isError)) return <ErrorLine text="Não consegui carregar sua agenda agora." />;
 
   const dayTasks = (tasks.data ?? []).filter((t) => !t.parent_task_id && (t.status === 'todo' || t.status === 'doing') && (t.due_date === iso || (when === 'today' && t.due_date && t.due_date < iso)));
@@ -158,7 +159,7 @@ export function DaySummaryCard({ when }: { when: 'today' | 'tomorrow' }) {
   const dayStart = fromLocal({ ...day, hour: 0, minute: 0, second: 0 }, tz);
   const dayEnd = fromLocal({ ...day, hour: 23, minute: 59, second: 59 }, tz);
   const doses = consent.data ? (meds.data ?? []).reduce((n, m) => n + doseSlots(m, dayStart, dayEnd, tz).length, 0) : 0;
-  const workouts = templatesFor(templates.data ?? [], iso).filter((t) => !(sessions.data ?? []).some((s) => s.template_id === t.id && s.finished_at));
+  const workouts = workoutPlan.forDate(iso).filter((t) => !(sessions.data ?? []).some((s) => s.template_id === t.id && s.local_date === iso && s.finished_at));
   const hhmm = (d: Date) => {
     const l = toLocal(d, tz);
     return `${String(l.hour).padStart(2, '0')}:${String(l.minute).padStart(2, '0')}`;

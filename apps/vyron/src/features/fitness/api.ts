@@ -262,10 +262,10 @@ export function useDeleteSession() {
 export function useWorkoutSettings() {
   return useQuery({
     queryKey: ['fit', 'settings'],
-    queryFn: async (): Promise<{ weekly_goal: number }> => {
-      const { data, error } = await supabase.from('workout_settings').select('weekly_goal').maybeSingle();
+    queryFn: async (): Promise<{ weekly_goal: number; rotation: boolean }> => {
+      const { data, error } = await supabase.from('workout_settings').select('weekly_goal, rotation').maybeSingle();
       if (error) throw error;
-      return { weekly_goal: data?.weekly_goal ?? 3 };
+      return { weekly_goal: data?.weekly_goal ?? 3, rotation: data?.rotation ?? false };
     },
   });
 }
@@ -275,6 +275,17 @@ export function useSetWeeklyGoal() {
   return useMutation({
     mutationFn: async (goal: number) => {
       const { error } = await supabase.from('workout_settings').upsert({ weekly_goal: goal });
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['fit', 'settings'] }),
+  });
+}
+
+export function useSetRotation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (rotation: boolean) => {
+      const { error } = await supabase.from('workout_settings').upsert({ rotation });
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['fit', 'settings'] }),

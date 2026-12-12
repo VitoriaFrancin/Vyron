@@ -11,7 +11,6 @@ import {
   groupOpenTasks,
   isDone,
   isScheduled,
-  templatesFor,
   today as todayIn,
   toLocal,
   weekday,
@@ -22,7 +21,8 @@ import { CalendarDays, CalendarPlus, ChevronDown, ChevronLeft, ChevronRight, Che
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { useSessions, useTemplates } from '@/features/fitness/api';
+import { useSessions } from '@/features/fitness/api';
+import { useWorkoutPlan } from '@/features/fitness/useWorkoutPlan';
 import { useHabitLogs, useHabits, useRoutineLogs, useRoutines } from '@/features/habits/api';
 import { HabitRow } from '@/features/habits/HabitRow';
 import { RoutineCard } from '@/features/habits/RoutineCard';
@@ -91,7 +91,7 @@ export default function DiaScreen() {
   const consent = useHealthConsent();
   const meds = useMedications();
   const doses = useDoses(range.from.toISOString(), range.to.toISOString());
-  const templates = useTemplates();
+  const workoutPlan = useWorkoutPlan();
   const sessions = useSessions(selected);
   const [projectFilter, setProjectFilter] = useState<string | null>(null);
   const [showSomeday, setShowSomeday] = useState(false);
@@ -183,13 +183,13 @@ export default function DiaScreen() {
           }),
         )
       : []),
-    ...templatesFor(templates.data ?? [], selected).map((w) => ({
+    ...workoutPlan.forDate(selected).map((w) => ({
       key: `w${w.id}`,
       time: w.reminder_time,
       kind: 'workout' as const,
       title: `Treino: ${w.name}`,
       subtitle: `${w.workout_template_exercises.length} exercícios`,
-      done: (sessions.data ?? []).some((s) => s.template_id === w.id && s.finished_at),
+      done: (sessions.data ?? []).some((s) => s.template_id === w.id && s.local_date === selected && s.finished_at),
       href: '/treinos',
     })),
   ];
