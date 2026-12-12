@@ -21,11 +21,11 @@ type Props = {
 export function Button({ label, onPress, variant = 'primary', icon: Icon, disabled = false, loading = false, compact = false }: Props) {
   const inactive = disabled || loading;
   const content = loading ? (
-    <ActivityIndicator color={colors.text} />
+    <ActivityIndicator color={variant === 'primary' ? colors.onPrimary : colors.text} />
   ) : (
     <View style={styles.row}>
-      {Icon ? <Icon color={variant === 'danger' ? colors.danger : colors.text} size={18} /> : null}
-      <Text numberOfLines={1} style={[styles.label, variant === 'danger' && { color: colors.danger }]}>{label}</Text>
+      {Icon ? <Icon color={variant === 'danger' ? colors.danger : variant === 'primary' ? colors.onPrimary : colors.text} size={18} /> : null}
+      <Text numberOfLines={1} style={[styles.label, variant === 'danger' && { color: colors.danger }, variant === 'primary' && { color: colors.onPrimary }]}>{label}</Text>
     </View>
   );
   const pad = compact ? styles.padCompact : styles.pad;

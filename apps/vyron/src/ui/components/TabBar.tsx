@@ -59,7 +59,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
 }
 
 const styles = StyleSheet.create({
-  wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(8,13,18,0.94)', borderTopWidth: 1, borderTopColor: colors.border },
+  wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: colors.tabBar, borderTopWidth: 1, borderTopColor: colors.border },
   bar: { flexDirection: 'row', width: '100%', maxWidth: 560, alignSelf: 'center', paddingTop: 6, paddingHorizontal: space.xs },
   item: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', gap: 2, minHeight: 56 },
   icon: { width: 48, height: 32, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },

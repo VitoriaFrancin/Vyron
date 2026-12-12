@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { ScrollView, type ScrollViewInstance, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/ui/components';
+import { isDark } from '@/ui/theme';
 import { colors, space } from '@/ui/tokens';
 
 const CELL = 11;
@@ -12,7 +13,7 @@ const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', '
 function shade(v: number | null | undefined) {
   if (v === null || v === undefined) return colors.surface2;
   if (v === 0) return colors.surface3;
-  if (v < 0.5) return '#0B4A57';
+  if (v < 0.5) return isDark ? '#0B4A57' : '#A9DDE3';
   if (v < 1) return colors.primary;
   return colors.accent;
 }

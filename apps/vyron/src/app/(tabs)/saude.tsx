@@ -130,7 +130,7 @@ function Medicines({ onRevoke }: { onRevoke: () => void }) {
                       style={styles.takeBtn}
                       hitSlop={6}
                     >
-                      <Check color={colors.text} size={18} />
+                      <Check color={colors.onPrimary} size={18} />
                     </Pressable>
                   </>
                 ) : (

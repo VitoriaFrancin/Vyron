@@ -175,7 +175,7 @@ export default function RotinaScreen() {
             accessibilityLabel="Novo passo"
           />
           <Pressable accessibilityRole="button" accessibilityLabel="Adicionar passo" onPress={addItem} disabled={!draft.trim()} style={[styles.addItem, !draft.trim() && { opacity: 0.4 }]}>
-            <Plus color={colors.text} size={18} />
+            <Plus color={colors.onPrimary} size={18} />
           </Pressable>
         </View>
       </Card>

@@ -78,7 +78,7 @@ export function DaySheet({ habit, date, log, today, onClose }: { habit: Habit; d
             </Text>
           </View>
           <Pressable accessibilityRole="button" accessibilityLabel="Aumentar" onPress={() => setValue(value + step)} style={[styles.round, { backgroundColor: colors.petrol }]}>
-            <Plus color={colors.text} size={18} />
+            <Plus color={colors.onPrimary} size={18} />
           </Pressable>
         </View>
       )}

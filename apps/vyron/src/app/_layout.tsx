@@ -11,6 +11,7 @@ import '@/features/health/doseActions';
 import { useNotificationRouting } from '@/features/health/useNotificationRouting';
 import { ToastProvider } from '@/ui/components';
 import { fontAssets } from '@/ui/fonts';
+import { isDark } from '@/ui/theme';
 import { colors } from '@/ui/tokens';
 
 function RootNavigator() {
@@ -79,7 +80,7 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <SessionProvider>
         <ToastProvider>
-          <StatusBar style="light" />
+          <StatusBar style={isDark ? 'light' : 'dark'} />
           <RootNavigator />
         </ToastProvider>
       </SessionProvider>

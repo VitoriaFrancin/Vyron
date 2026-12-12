@@ -64,7 +64,7 @@ export function HabitRow({ habit, date, value, streak }: { habit: Habit; date: s
             onPress={() => set.mutate({ habitId: habit.id, date, value: value + step })}
             style={[styles.round, styles.plus]}
           >
-            <Plus color={colors.text} size={16} />
+            <Plus color={colors.onPrimary} size={16} />
           </Pressable>
         </View>
       ) : null}

@@ -21,7 +21,7 @@ export function WeekdayPicker({ value, onChange }: { value: number[]; onChange: 
             onPress={() => onChange(on ? value.filter((x) => x !== d) : [...value, d])}
             style={[styles.day, on && styles.on]}
           >
-            <Text variant="label" tone={on ? 'default' : 'muted'}>
+            <Text variant="label" tone={on ? 'default' : 'muted'} style={on ? { color: colors.onPrimary } : undefined}>
               {LABEL[d]}
             </Text>
           </Pressable>

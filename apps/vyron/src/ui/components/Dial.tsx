@@ -28,7 +28,7 @@ export function Dial({ progress, size = 220, ticks = 72, children }: {
               y1={c + Math.sin(a) * (outer - len)}
               x2={c + Math.cos(a) * outer}
               y2={c + Math.sin(a) * outer}
-              stroke={on ? (i === filled - 1 ? colors.accent : colors.petrolLight) : 'rgba(255,255,255,0.12)'}
+              stroke={on ? (i === filled - 1 ? colors.accent : colors.petrolLight) : colors.tick}
               strokeWidth={on ? 2.5 : 2}
               strokeLinecap="round"
             />

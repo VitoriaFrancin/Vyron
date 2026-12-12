@@ -103,7 +103,7 @@ export default function TreinosScreen() {
               </Text>
             </Pressable>
             <Pressable accessibilityRole="button" accessibilityLabel={`Começar ${t.name}`} onPress={() => start.start(t)} style={styles.play} hitSlop={6}>
-              <Play color={colors.text} size={16} />
+              <Play color={colors.onPrimary} size={16} />
             </Pressable>
           </View>
         ))}

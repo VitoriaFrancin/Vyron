@@ -34,7 +34,7 @@ export function IconButton({ icon: Icon, label, onPress, variant = 'surface', si
         disabled && { opacity: 0.4 },
       ]}
     >
-      <Icon color={colors.text} size={Math.round(size * 0.45)} />
+      <Icon color={variant === 'primary' ? colors.onPrimary : colors.text} size={Math.round(size * 0.45)} />
     </Pressable>
   );
 }

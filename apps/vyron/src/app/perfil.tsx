@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 
 import { useSession } from '@/features/auth/session';
 import { NotificationsCard } from '@/features/notifications/NotificationsCard';
+import { ThemeCard } from '@/features/profile/ThemeCard';
 import { useProfile, useUpdateDisplayName } from '@/features/profile/useProfile';
 import { supabase } from '@/lib/supabase';
 import { Button, Card, Screen, Text, TextField, SkeletonCard, useToast } from '@/ui/components';
@@ -61,6 +62,8 @@ export default function PerfilScreen() {
           </Text>
         ) : null}
       </Card>
+
+      <ThemeCard />
 
       <NotificationsCard />
 

@@ -257,7 +257,7 @@ export default function VyronScreen() {
               onPress={() => submit()}
               style={({ pressed }) => [styles.send, (!text.trim() || send.isPending) && styles.sendOff, pressed && { transform: [{ scale: 0.92 }] }]}
             >
-              <SendHorizontal color={colors.text} size={20} />
+              <SendHorizontal color={colors.onPrimary} size={20} />
             </Pressable>
           </View>
         </View>

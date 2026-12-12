@@ -86,7 +86,7 @@ export default function LancamentosScreen() {
           onPress={() => router.push("/lancamento")}
           style={styles.add}
         >
-          <Plus color={colors.text} size={20} />
+          <Plus color={colors.onPrimary} size={20} />
         </Pressable>
       }
     >

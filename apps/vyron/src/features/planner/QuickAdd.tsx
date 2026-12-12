@@ -82,7 +82,7 @@ export function QuickAdd({ dueDate, placeholder }: { dueDate: string | null; pla
           accessibilityHint='Pode escrever a data e a hora juntas, como "dentista amanhã 15h"'
         />
         <Pressable accessibilityRole="button" accessibilityLabel="Adicionar tarefa" disabled={!valid} onPress={submit} style={[styles.add, !valid && { opacity: 0.4 }]}>
-          {create.isPending ? <ActivityIndicator color={colors.text} /> : <Plus color={colors.text} size={20} />}
+          {create.isPending ? <ActivityIndicator color={colors.onPrimary} /> : <Plus color={colors.onPrimary} size={20} />}
         </Pressable>
       </View>
       {parsed && (parsed.matched.length || parsed.due_date) ? (
