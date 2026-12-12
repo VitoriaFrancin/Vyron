@@ -84,9 +84,14 @@ const logHabit = defineTool({
     else if (input.add !== undefined) next = Math.max(0, current + input.add);
     else return fail('Para hábito de quantidade, informe add ou set.');
 
+    // Zerar mantém o registro se o dia tiver nota (a nota é da usuária; a IA não apaga).
+    if (next === 0) {
+      const kept = await ctx.db.from('habit_logs').update({ value: 0 }).eq('habit_id', h.id).eq('local_date', iso).not('note', 'is', null);
+      if (kept.error) throw kept.error;
+    }
     const { error } =
       next === 0
-        ? await ctx.db.from('habit_logs').delete().eq('habit_id', h.id).eq('local_date', iso)
+        ? await ctx.db.from('habit_logs').delete().eq('habit_id', h.id).eq('local_date', iso).is('note', null)
         : await ctx.db.from('habit_logs').upsert({ habit_id: h.id, local_date: iso, value: next }, { onConflict: 'habit_id,local_date' });
     if (error) throw error;
     await ctx.db.from('audit_logs').insert({ action: 'habit_logged', entity: 'habits', entity_id: h.id, metadata: { date: iso } });

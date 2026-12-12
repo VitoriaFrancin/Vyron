@@ -164,3 +164,11 @@ código de barras, macros como meta, lembrete de refeição, foto, cruzar com tr
 
 ## Próxima etapa
 Fase 2 — Planner: tarefas, projetos, subtarefas, agenda dia/semana/mês, recorrência, lembretes, leitura do Google Calendar (iCal) e as ferramentas MCP do Planner com confirmação.
+
+## Hábitos inspirados no HabitNow (2026-12-12)
+
+- Cartão por hábito com ícone e cor, últimos 7 dias em círculos (feito, parcial, não feito, pendente, folga). Tocar marca/desmarca; segurar abre o dia.
+- Dia do hábito: marcar ou ajustar quantidade e nota (até 500 caracteres). Zerar um dia com nota mantém a nota.
+- Tela do hábito: pontuação 0–100 (média móvel exponencial dos dias programados, meia-vida ~13 dias), calendário do mês navegável (12 meses), barras semanais (12 semanas), notas recentes, escolha de ícone e cor.
+- Banco: `habits.icon`, `habits.color` (chaves de listas fixas), `habit_logs.note`.
+- Fora de propósito: cronômetro, listas, "X vezes por semana", temas coloridos.

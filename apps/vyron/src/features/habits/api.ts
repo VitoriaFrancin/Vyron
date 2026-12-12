@@ -12,13 +12,15 @@ export type Habit = {
   unit: string | null;
   weekdays: number[] | null;
   reminder_time: string | null;
+  icon: string | null;
+  color: string | null;
   created_at: string;
 };
-export type HabitLogRow = { habit_id: string; local_date: string; value: number };
+export type HabitLogRow = { habit_id: string; local_date: string; value: number; note?: string | null };
 export type RoutineItem = { id: string; title: string; sort_order: number };
 export type Routine = { id: string; name: string; weekdays: number[]; start_time: string | null; reminder: boolean; routine_items: RoutineItem[] };
 
-const HABIT_COLS = 'id, name, kind, target, unit, weekdays, reminder_time, created_at';
+const HABIT_COLS = 'id, name, kind, target, unit, weekdays, reminder_time, icon, color, created_at';
 
 export function useHabits() {
   return useQuery({
@@ -48,7 +50,7 @@ export function useHabitLogs(from: string, to: string, habitId?: string) {
   return useQuery({
     queryKey: ['habit_logs', from, to, habitId ?? 'all'],
     queryFn: async (): Promise<HabitLogRow[]> => {
-      let q = supabase.from('habit_logs').select('habit_id, local_date, value').gte('local_date', from).lte('local_date', to);
+      let q = supabase.from('habit_logs').select('habit_id, local_date, value, note').gte('local_date', from).lte('local_date', to);
       if (habitId) q = q.eq('habit_id', habitId);
       const { data, error } = await q;
       if (error) throw error;
@@ -57,26 +59,68 @@ export function useHabitLogs(from: string, to: string, habitId?: string) {
   });
 }
 
-/** Grava o valor do dia (0 apaga o registro). Atualização otimista em todas as listas de registros. */
+/** Troca a linha (habitId, date) em todas as listas de registros em cache; null remove. */
+function patchLogs(qc: ReturnType<typeof useQueryClient>, habitId: string, date: string, patch: (row: HabitLogRow | undefined) => HabitLogRow | null) {
+  const snapshots = qc.getQueriesData<HabitLogRow[]>({ queryKey: ['habit_logs'] });
+  for (const [key, rows] of snapshots) {
+    if (!rows) continue;
+    const current = rows.find((r) => r.habit_id === habitId && r.local_date === date);
+    const rest = rows.filter((r) => r !== current);
+    const next = patch(current);
+    qc.setQueryData(key, next ? [...rest, next] : rest);
+  }
+  return snapshots;
+}
+
+/**
+ * Grava o valor do dia. 0 apaga o registro, a não ser que o dia tenha nota (aí fica com valor 0 e a nota).
+ * Atualização otimista em todas as listas de registros.
+ */
 export function useSetHabitValue() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ habitId, date, value }: { habitId: string; date: string; value: number }) => {
       const v = z.number().min(0).max(1_000_000).parse(value);
-      const { error } =
-        v === 0
-          ? await supabase.from('habit_logs').delete().eq('habit_id', habitId).eq('local_date', date)
-          : await supabase.from('habit_logs').upsert({ habit_id: habitId, local_date: date, value: v }, { onConflict: 'habit_id,local_date' });
+      if (v === 0) {
+        const kept = await supabase.from('habit_logs').update({ value: 0 }).eq('habit_id', habitId).eq('local_date', date).not('note', 'is', null);
+        if (kept.error) throw kept.error;
+        const { error } = await supabase.from('habit_logs').delete().eq('habit_id', habitId).eq('local_date', date).is('note', null);
+        if (error) throw error;
+        return;
+      }
+      const { error } = await supabase.from('habit_logs').upsert({ habit_id: habitId, local_date: date, value: v }, { onConflict: 'habit_id,local_date' });
       if (error) throw error;
     },
     onMutate: async ({ habitId, date, value }) => {
       await qc.cancelQueries({ queryKey: ['habit_logs'] });
-      const snapshots = qc.getQueriesData<HabitLogRow[]>({ queryKey: ['habit_logs'] });
-      for (const [key, rows] of snapshots) {
-        if (!rows) continue;
-        const rest = rows.filter((r) => !(r.habit_id === habitId && r.local_date === date));
-        qc.setQueryData(key, value === 0 ? rest : [...rest, { habit_id: habitId, local_date: date, value }]);
-      }
+      const snapshots = patchLogs(qc, habitId, date, (row) =>
+        value === 0 && !row?.note ? null : { habit_id: habitId, local_date: date, value, note: row?.note ?? null },
+      );
+      return { snapshots };
+    },
+    onError: (_e, _v, ctx) => ctx?.snapshots.forEach(([key, data]) => qc.setQueryData(key, data)),
+    onSettled: () => qc.invalidateQueries({ queryKey: ['habit_logs'] }),
+  });
+}
+
+/** Nota do dia (até 500 caracteres). Vazia apaga a nota; sem nota e sem valor, o registro some. */
+export function useSetHabitNote() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ habitId, date, note, value }: { habitId: string; date: string; note: string; value: number }) => {
+      const text = z.string().trim().max(500, 'Nota muito longa').parse(note);
+      const { error } =
+        !text && value === 0
+          ? await supabase.from('habit_logs').delete().eq('habit_id', habitId).eq('local_date', date)
+          : await supabase
+              .from('habit_logs')
+              .upsert({ habit_id: habitId, local_date: date, value, note: text || null }, { onConflict: 'habit_id,local_date' });
+      if (error) throw error;
+    },
+    onMutate: async ({ habitId, date, note, value }) => {
+      await qc.cancelQueries({ queryKey: ['habit_logs'] });
+      const text = note.trim();
+      const snapshots = patchLogs(qc, habitId, date, () => (!text && value === 0 ? null : { habit_id: habitId, local_date: date, value, note: text || null }));
       return { snapshots };
     },
     onError: (_e, _v, ctx) => ctx?.snapshots.forEach(([key, data]) => qc.setQueryData(key, data)),

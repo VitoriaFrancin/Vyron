@@ -22,6 +22,8 @@ export const habitInputSchema = z
     unit: z.string().trim().max(20).nullish(),
     weekdays: z.array(z.number().int().min(0).max(6)).min(1, 'Escolha ao menos um dia').max(7).nullable(),
     reminder_time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Hora inválida').nullish(),
+    icon: z.string().regex(/^[a-z][a-z0-9-]{0,29}$/).nullish(),
+    color: z.string().regex(/^[a-z]{1,16}$/).nullish(),
   })
   .refine((h) => h.kind === 'quantity' || h.target === 1, { message: 'Hábito sim/não tem meta 1', path: ['target'] })
   .refine((h) => h.kind === 'boolean' || (h.unit ?? '').length > 0, { message: 'Informe a unidade (ex.: copos, páginas)', path: ['unit'] });
@@ -116,4 +118,66 @@ export function dayProgress(input: { habitsDue: number; habitsDone: number; task
   const total = input.habitsDue + input.tasksDue;
   const done = input.habitsDone + input.tasksDone;
   return { done, total, ratio: total ? done / total : 0 };
+}
+
+// --- Visão por hábito (calendário, semana, pontuação) --------------------------------------------
+
+export type DayStatus = 'done' | 'partial' | 'missed' | 'pending' | 'off' | 'future' | 'before';
+
+/**
+ * Situação de um dia para o hábito:
+ * done (cumpriu), partial (quantidade abaixo da meta), missed (dia programado que passou sem cumprir),
+ * pending (hoje, ainda dá tempo), off (não programado), future, before (antes de o hábito existir).
+ */
+export function dayStatus(h: HabitLike, value: number | undefined, d: CivilDate, today: CivilDate): DayStatus {
+  if (compareCivil(d, startDate(h)) < 0) return 'before';
+  if (compareCivil(d, today) > 0) return 'future';
+  if (!isScheduled(h, d)) return (value ?? 0) > 0 && isDone(h, value) ? 'done' : 'off';
+  if (isDone(h, value)) return 'done';
+  if ((value ?? 0) > 0) return 'partial';
+  return compareCivil(d, today) === 0 ? 'pending' : 'missed';
+}
+
+/** Os `n` dias até hoje (do mais antigo ao mais recente), com a situação de cada um. */
+export function recentDays(h: HabitLike, logs: HabitLog[], today: CivilDate, n = 7) {
+  const byDate = new Map(logs.map((l) => [l.local_date, l.value]));
+  return Array.from({ length: n }, (_, i) => {
+    const d = addDays(today, i - (n - 1));
+    const iso = civilToIso(d);
+    return { date: iso, day: d.day, weekday: weekday(d), value: byDate.get(iso) ?? 0, status: dayStatus(h, byDate.get(iso), d, today) };
+  });
+}
+
+/** Calendário do mês: semanas (domingo a sábado) com a situação de cada dia; null = fora do mês. */
+export function monthCalendar(h: HabitLike, logs: HabitLog[], year: number, month: number, today: CivilDate) {
+  const byDate = new Map(logs.map((l) => [l.local_date, l.value]));
+  const first: CivilDate = { year, month, day: 1 };
+  const days = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const cells: ({ date: string; day: number; value: number; status: DayStatus } | null)[] = Array.from({ length: weekday(first) }, () => null);
+  for (let day = 1; day <= days; day++) {
+    const d = { year, month, day };
+    const iso = civilToIso(d);
+    cells.push({ date: iso, day, value: byDate.get(iso) ?? 0, status: dayStatus(h, byDate.get(iso), d, today) });
+  }
+  while (cells.length % 7) cells.push(null);
+  return Array.from({ length: cells.length / 7 }, (_, i) => cells.slice(i * 7, i * 7 + 7));
+}
+
+/**
+ * Pontuação do hábito (0–100): média móvel exponencial dos dias programados, como no Loop Habit Tracker.
+ * Cada dia cumprido puxa para cima e cada falha puxa para baixo aos poucos; uma falha não zera o progresso.
+ * Quantidade conta proporcional à meta. Hoje só entra se já foi cumprido.
+ */
+export function habitScore(h: HabitLike, logs: HabitLog[], today: CivilDate): number {
+  const byDate = new Map(logs.map((l) => [l.local_date, l.value]));
+  const m = Math.pow(0.5, 1 / 13); // meia-vida de ~13 dias programados
+  let score = 0;
+  for (let d = startDate(h); compareCivil(d, today) <= 0; d = addDays(d, 1)) {
+    if (!isScheduled(h, d)) continue;
+    const v = byDate.get(civilToIso(d)) ?? 0;
+    if (compareCivil(d, today) === 0 && !isDone(h, v)) break;
+    const check = Math.min(1, v / h.target);
+    score = score * m + (1 - m) * check;
+  }
+  return Math.round(score * 100);
 }
