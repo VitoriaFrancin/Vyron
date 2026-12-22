@@ -1,4 +1,4 @@
-import { civilToIso, formatBRL, parseBRL, today as todayIn } from '@vyron/core';
+import { formatBRL } from '@vyron/core';
 
 import { Pause, Pencil, Play, Plus, Repeat, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
@@ -8,17 +8,13 @@ import {
   type RecurringRule,
   useAccounts,
   useCards,
-  useCategories,
   useDeleteRecurring,
   useRecurring,
-  useSaveRecurring,
   useSetRecurringActive,
 } from '@/features/finance/api';
-import { CategoryPicker, moneyInput } from '@/features/finance/CategoryPicker';
-import { DateField } from '@/features/planner/DateTimeFields';
-import { useProfile } from '@/features/profile/useProfile';
+import { RuleForm } from '@/features/finance/RuleForm';
 import { confirmAction } from '@/lib/confirm';
-import { Button, Card, Chip, Screen, Text, TextField, IconButton, SkeletonCard, useToast } from '@/ui/components';
+import { Card, Screen, Text, IconButton, SkeletonCard } from '@/ui/components';
 import { colors, space } from '@/ui/tokens';
 
 export default function RecorrenciasScreen() {
@@ -68,6 +64,7 @@ export default function RecorrenciasScreen() {
               <Text tone={r.active ? 'default' : 'faint'}>{r.description}</Text>
               <Text variant="caption" tone="faint">
                 dia {r.day_of_month} · {sourceName(r)}
+                {r.subscription ? ' · assinatura' : ''}
                 {r.active ? '' : ' · pausada'}
                 {r.end_date ? ` · até ${r.end_date.slice(8, 10)}/${r.end_date.slice(5, 7)}/${r.end_date.slice(0, 4)}` : ''}
               </Text>
@@ -98,124 +95,6 @@ export default function RecorrenciasScreen() {
       {setActive.isError || del.isError ? <Text tone="danger">Não foi possível concluir.</Text> : null}
 
     </Screen>
-  );
-}
-
-function RuleForm({ rule, onDone }: { rule: RecurringRule | null; onDone: () => void }) {
-  const tz = useProfile().data?.timezone ?? 'America/Sao_Paulo';
-  const accounts = useAccounts();
-  const cards = useCards();
-  const categories = useCategories();
-  const save = useSaveRecurring();
-  const toast = useToast();
-  const [type, setType] = useState<'expense' | 'income'>(rule?.type ?? 'expense');
-  const [description, setDescription] = useState(rule?.description ?? '');
-  const [amount, setAmount] = useState(rule ? moneyInput(rule.amount_cents) : '');
-  const [day, setDay] = useState(rule ? String(rule.day_of_month) : '');
-  const [source, setSource] = useState<{ kind: 'account' | 'card'; id: string } | null>(
-    rule ? (rule.card_id ? { kind: 'card', id: rule.card_id } : { kind: 'account', id: rule.account_id! }) : null,
-  );
-  const [category, setCategory] = useState<string | null>(rule?.category_id ?? null);
-  const [start, setStart] = useState<string | null>(rule?.start_date ?? civilToIso(todayIn(tz)));
-  const [end, setEnd] = useState<string | null>(rule?.end_date ?? null);
-  const cents = parseBRL(amount);
-  const dayN = Number(day);
-  const valid = description.trim() && cents && dayN >= 1 && dayN <= 31 && source && start && (!end || end >= start);
-
-  return (
-    <Card title={rule ? 'Editar recorrência' : 'Nova recorrência'} highlight>
-      <View style={styles.chips}>
-        <Chip
-          label="Despesa"
-          selected={type === 'expense'}
-          onPress={() => {
-            setType('expense');
-            setCategory(null);
-          }}
-        />
-        <Chip
-          label="Receita"
-          selected={type === 'income'}
-          onPress={() => {
-            setType('income');
-            setCategory(null);
-            if (source?.kind === 'card') setSource(null);
-          }}
-        />
-      </View>
-      <TextField label="Descrição" value={description} onChangeText={setDescription} maxLength={200} placeholder="Ex.: Salário, Netflix, Academia" />
-      <View style={styles.formActions}>
-        <View style={{ flex: 1 }}>
-          <TextField label="Valor (R$)" value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="0,00" />
-        </View>
-        <View style={{ width: 110 }}>
-          <TextField label="Todo dia" value={day} onChangeText={setDay} keyboardType="number-pad" maxLength={2} placeholder="5" />
-        </View>
-      </View>
-      {dayN > 28 ? (
-        <Text variant="caption" tone="faint">
-          Nos meses sem o dia {dayN}, lança no último dia do mês.
-        </Text>
-      ) : null}
-      <Text variant="label" tone="muted">
-        {type === 'income' ? 'Entra em' : 'Pago com'}
-      </Text>
-      <View style={styles.chips}>
-        {(accounts.data ?? []).map((a) => (
-          <Chip key={a.id} label={a.name} selected={source?.kind === 'account' && source.id === a.id} onPress={() => setSource({ kind: 'account', id: a.id })} />
-        ))}
-        {type === 'expense'
-          ? (cards.data ?? []).map((c) => (
-              <Chip key={c.id} label={`💳 ${c.name}`} selected={source?.kind === 'card' && source.id === c.id} onPress={() => setSource({ kind: 'card', id: c.id })} />
-            ))
-          : null}
-      </View>
-      <Text variant="label" tone="muted">
-        Categoria
-      </Text>
-      <CategoryPicker categories={categories.data ?? []} kind={type} value={category} onChange={setCategory} />
-      <DateField label="Começa em" value={start} onChange={setStart} />
-      <DateField label="Termina em (opcional)" value={end} onChange={setEnd} />
-      {rule ? (
-        <Text variant="caption" tone="faint">
-          Mudanças valem para os próximos lançamentos; os já feitos não mudam.
-        </Text>
-      ) : (
-        <Text variant="caption" tone="faint">
-          Se o início for no passado, os meses anteriores também são lançados.
-        </Text>
-      )}
-      {save.isError ? <Text tone="danger">Não foi possível salvar.</Text> : null}
-      <View style={styles.formActions}>
-        <Button label="Cancelar" variant="ghost" compact onPress={onDone} />
-        <Button
-          label="Salvar"
-          compact
-          disabled={!valid}
-          loading={save.isPending}
-          onPress={() =>
-            valid &&
-            save.mutate(
-              {
-                id: rule?.id ?? null,
-                input: {
-                  type,
-                  description: description.trim(),
-                  amount_cents: cents!,
-                  day_of_month: dayN,
-                  account_id: source!.kind === 'account' ? source!.id : null,
-                  card_id: source!.kind === 'card' ? source!.id : null,
-                  category_id: category,
-                  start_date: start!,
-                  end_date: end,
-                },
-              },
-              { onSuccess: () => (toast.success(rule ? 'Recorrência atualizada' : 'Recorrência criada'), onDone()) },
-            )
-          }
-        />
-      </View>
-    </Card>
   );
 }
 

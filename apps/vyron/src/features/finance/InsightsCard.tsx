@@ -121,6 +121,7 @@ function RecurringSheet({ visible, onClose, candidates, transactions, onIgnore }
           category_id: last.category_id,
           start_date: start,
           end_date: null,
+          subscription: false,
         },
       },
       { onSuccess: () => (toast.success(`${c.description} virou recorrência`), onIgnore(c.key)) },

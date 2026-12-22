@@ -400,6 +400,7 @@ export type RecurringRule = {
   end_date: string | null;
   generated_until: string | null;
   active: boolean;
+  subscription: boolean;
 };
 export type RecurringInput = Omit<RecurringRule, 'id' | 'generated_until' | 'active'>;
 
@@ -409,7 +410,7 @@ export function useRecurring() {
     queryFn: async (): Promise<RecurringRule[]> => {
       const { data, error } = await supabase
         .from('recurring_rules')
-        .select('id, type, description, amount_cents, day_of_month, account_id, card_id, category_id, start_date, end_date, generated_until, active')
+        .select('id, type, description, amount_cents, day_of_month, account_id, card_id, category_id, start_date, end_date, generated_until, active, subscription')
         .order('day_of_month');
       if (error) throw error;
       return (data as RecurringRule[]).map((r) => ({ ...r, amount_cents: num(r.amount_cents) }));
@@ -597,6 +598,27 @@ export function useInstallmentPlans() {
         total_cents: num(p.total_cents),
         financial_transactions: p.financial_transactions.map((t) => ({ ...t, amount_cents: num(t.amount_cents) })),
       }));
+    },
+  });
+}
+
+/** Quanto cada recorrência já lançou (soma dos lançamentos gerados por ela). */
+export function useRecurringSpent() {
+  return useQuery({
+    queryKey: ['fin', 'recurring_spent'],
+    queryFn: async (): Promise<Map<string, { cents: number; count: number }>> => {
+      const { data, error } = await supabase
+        .from('financial_transactions')
+        .select('recurring_rule_id, amount_cents')
+        .not('recurring_rule_id', 'is', null)
+        .is('deleted_at', null);
+      if (error) throw error;
+      const out = new Map<string, { cents: number; count: number }>();
+      for (const t of data as { recurring_rule_id: string; amount_cents: number }[]) {
+        const cur = out.get(t.recurring_rule_id) ?? { cents: 0, count: 0 };
+        out.set(t.recurring_rule_id, { cents: cur.cents + num(t.amount_cents), count: cur.count + 1 });
+      }
+      return out;
     },
   });
 }
