@@ -54,3 +54,49 @@ export function installmentRows(cycle: CardCycle, purchase: CivilDate, totalCent
     return { ...p, date: civilToIso(clampDay(ym.year, ym.month, purchase.day)) };
   });
 }
+
+// --- Parcelamentos (visão por compra) ---------------------------------------------------------------
+
+export type InstallmentRow = { installment_no: number; statement_key: string; amount_cents: number };
+export type InstallmentMonth = { key: string; no: number; cents: number; state: 'paid' | 'current' | 'future' };
+
+/**
+ * Situação de uma compra parcelada: quantas parcelas já foram, qual está em aberto, quanto falta e quando acaba.
+ * Uma parcela conta como paga quando a fatura dela foi paga no Vyron ou já venceu (quem não registra o pagamento
+ * da fatura não fica com parcelas "presas"). Parcelas anteriores às registradas (ex.: começou a usar o app na 3ª)
+ * contam como pagas.
+ */
+export function installmentProgress(
+  plan: { installments: number },
+  rows: InstallmentRow[],
+  cycle: CardCycle,
+  today: CivilDate,
+  paidStatementKeys: Set<string> = new Set(),
+) {
+  const sorted = [...rows].sort((a, b) => a.installment_no - b.installment_no);
+  const before = sorted.length ? sorted[0]!.installment_no - 1 : 0;
+  let current: number | null = null;
+  const months: InstallmentMonth[] = sorted.map((r) => {
+    const due = statementByKey(cycle, r.statement_key).due;
+    const paid = paidStatementKeys.has(r.statement_key) || compareCivil(due, today) < 0;
+    let state: InstallmentMonth['state'] = paid ? 'paid' : 'future';
+    if (!paid && current === null) {
+      current = r.installment_no;
+      state = 'current';
+    }
+    return { key: r.statement_key, no: r.installment_no, cents: r.amount_cents, state };
+  });
+  const paid = before + months.filter((m) => m.state === 'paid').length;
+  const remainingCents = months.filter((m) => m.state !== 'paid').reduce((s, m) => s + m.cents, 0);
+  const currentRow = months.find((m) => m.state === 'current');
+  return {
+    paid,
+    total: plan.installments,
+    done: current === null && paid >= plan.installments,
+    current: currentRow ?? null,
+    perInstallmentCents: sorted[0]?.amount_cents ?? 0,
+    remainingCents,
+    endKey: sorted.at(-1)?.statement_key ?? null,
+    months,
+  };
+}

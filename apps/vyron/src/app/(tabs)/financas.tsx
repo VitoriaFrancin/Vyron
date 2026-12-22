@@ -1,6 +1,6 @@
 import { addDays, civilToIso, daysInMonth, formatBRL, statementByKey, statementFor } from '@vyron/core';
 import { router } from 'expo-router';
-import { BarChart3, ShoppingCart, CalendarClock, CalendarRange, LayoutGrid, type LucideIcon, CreditCard, FileUp, Landmark, ListOrdered, PiggyBank, Plus, Repeat, Target } from 'lucide-react-native';
+import { BarChart3, ShoppingCart, CalendarClock, CalendarRange, LayoutGrid, type LucideIcon, CreditCard, FileUp, Landmark, ListOrdered, PiggyBank, Plus, Repeat, Target, Layers } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -289,6 +289,7 @@ const SHORTCUTS = [
 const MORE = [
   { href: '/relatorios', label: 'Relatórios', hint: 'Mês a mês, categorias, patrimônio, previsão', icon: BarChart3 },
   { href: '/contas', label: 'Contas e cartões', hint: 'Saldos, cartões e faturas', icon: Landmark },
+  { href: '/parcelamentos', label: 'Parcelamentos', hint: 'Em qual parcela está e quando acaba', icon: Layers },
   { href: '/recorrencias', label: 'Recorrências', hint: 'Salário, assinaturas, débitos', icon: Repeat },
   { href: '/contas-anuais', label: 'Contas anuais', hint: 'IPVA, IPTU, seguro…', icon: CalendarRange },
   { href: '/orcamentos', label: 'Limites por categoria', hint: 'Quanto gastar em cada uma', icon: Target },

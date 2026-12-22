@@ -571,3 +571,32 @@ export function useDeleteAnnual() {
     onSuccess: () => invalidateFinance(qc),
   });
 }
+
+export type InstallmentPlan = {
+  id: string;
+  card_id: string;
+  description: string;
+  total_cents: number;
+  installments: number;
+  purchase_date: string;
+  financial_transactions: { installment_no: number; statement_key: string; amount_cents: number }[];
+};
+
+/** Compras parceladas no cartão, com as parcelas lançadas. */
+export function useInstallmentPlans() {
+  return useQuery({
+    queryKey: ['fin', 'installment_plans'],
+    queryFn: async (): Promise<InstallmentPlan[]> => {
+      const { data, error } = await supabase
+        .from('installment_plans')
+        .select('id, card_id, description, total_cents, installments, purchase_date, financial_transactions(installment_no, statement_key, amount_cents)')
+        .order('purchase_date', { ascending: false });
+      if (error) throw error;
+      return (data as InstallmentPlan[]).map((p) => ({
+        ...p,
+        total_cents: num(p.total_cents),
+        financial_transactions: p.financial_transactions.map((t) => ({ ...t, amount_cents: num(t.amount_cents) })),
+      }));
+    },
+  });
+}
